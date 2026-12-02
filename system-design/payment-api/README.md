@@ -2,6 +2,10 @@
 
 Session: December 1, 2026 (America/Los_Angeles). Status: active teaching checkpoint, not a completed design.
 
+## Latest checkpoint
+
+Continue with [Automatic capture and reliable webhook delivery](automatic-capture-and-webhooks.md), which adds the current five-box diagram, everyday Checkout example, notification retries and worker crash recovery. [RESUME.md](RESUME.md) is the current resumption point. The authorization-only sections below preserve our earlier learning sequence, rather than the full current checkout flow.
+
 ## Goal and teaching approach
 
 Prepare Minh for system design technical interviews for his next software engineering job. Teach reasoning, not a memorized architecture. Start with the real interview source, explain WHAT and WHY, then develop HOW one node and one arrow at a time. Do not assume backend knowledge. Continue without repeatedly asking whether the explanation is clear; Minh will explicitly interrupt when something needs clarification. This replaces the earlier habit of asking understanding checks after each small step. Ask a focused question only when a substantive design decision or missing requirement needs Minh's input.
@@ -215,13 +219,7 @@ Interview reasoning: follow the action across each boundary. Receiving a request
 
 ## 7. Resume here
 
-Current position: completed a teaching walkthrough of basic authorization, merchant retries with K1, concurrent key reservation, and external uncertainty with A1. This remains a partial design.
-
-Next discussion: revisit the external lost-reply diagram slowly and introduce how unresolved pending payments are recovered without relying on a restaurant retry. Motivate a background worker/status check or a provider notification only after explaining its responsibility. Do not present all recovery machinery at once.
-
-Later topics, still open: crash recovery and operation ownership; webhook verification and duplicate delivery; reconciliation; authorize versus capture versus settlement; actual payment-method handling and security; API endpoints and HTTP contracts; durable state transitions; database design; AWS deployment and 10,000 TPS scaling. No AWS services or complete production architecture have been selected.
-
-Useful later exercise, when Minh wants practice: trace the same payment through a lost external reply and say what the restaurant, our database, and external processing each know. This is a suggested exercise, not a completed understanding check.
+The current stopping point, learning evidence and next lesson are in [RESUME.md](RESUME.md). See the [latest lesson](automatic-capture-and-webhooks.md) for automatic capture, webhook duplicate handling and worker recovery. The initial authorization flow above is a historical teaching step, not a finished interview solution.
 
 ## Glossary
 
