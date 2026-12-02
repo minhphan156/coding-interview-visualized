@@ -2,6 +2,8 @@
 
 Checkpoint: December 1, 2026, America/Los_Angeles. This extends the [initial authorization lesson](README.md). It records discussion, not a complete production design.
 
+Later completion: [solution.md](solution.md) addresses the open design items recorded here. This lesson is preserved as the teaching checkpoint, not the final reference.
+
 ## What and why
 
 We are designing a Stripe-like payment platform for interview preparation. The merchant wants to accept an ordinary online card payment, learn the result, and fulfill the order once. Payment and notification requests can time out or be delivered again.

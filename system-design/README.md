@@ -5,6 +5,6 @@ Documentation-only study notes for backend APIs and system design interviews. St
 ## Problems
 
 - [URL shortener](url-shortener/README.md): prior study guide and checkpoint.
-- [Payment system](payment-api/README.md): active Hello Interview lesson; authorization flow, two lost-reply cases, merchant and external idempotency, concurrent duplicate protection. [Resume here](payment-api/RESUME.md).
+- [Payment system](payment-api/README.md): [complete proposed interview reference](payment-api/solution.md) and [requirements coverage](payment-api/coverage.md); teacher-led lessons remain in progress. [Resume here](payment-api/RESUME.md).
 
-The payment system is a partial design, saved and pushed at Minh's explicit request. Further lessons will cover recovery, capture/settlement, security, API details and AWS scaling. A saved checkpoint does not mark a topic mastered.
+The payment reference now covers the source’s publicly visible core and reliability/security/scale topics. It is documentation, not an implemented or load-tested system. Earlier checkpoints retain the actual teaching history; reference completion does not mark a topic mastered.

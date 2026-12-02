@@ -1,8 +1,10 @@
 # Payment system resumption checkpoint
 
-Session: December 1, 2026, America/Los_Angeles. Active partial design; saved/pushed by explicit request.
+Session: December 1, 2026, America/Los_Angeles. Complete proposed reference added by request; teaching remains in progress.
 
 - Source: https://www.hellointerview.com/learn/system-design/problem-breakdowns/payment-system
+- Complete proposed reference: [solution.md](solution.md)
+- Requirements coverage and limitations: [coverage.md](coverage.md)
 - Initial study guide: [README.md](README.md)
 - Latest lesson and diagrams: [automatic-capture-and-webhooks.md](automatic-capture-and-webhooks.md)
 
@@ -10,7 +12,7 @@ Session: December 1, 2026, America/Los_Angeles. Active partial design; saved/pus
 
 Prepare Minh for system design interviews for his next engineering job. Teacher first, clear short explanations, one node/arrow at a time. Do not assume backend knowledge. Continue without repeated clarity/permission checks or surprise quizzes; Minh will interrupt or request practice.
 
-## Current design
+## Latest teaching checkpoint (historical five-box view)
 
 Five conceptual boxes: merchant backend, payment API, platform database, external payment processing, webhook delivery worker. Frontend and merchant-owned storage may be shown when needed, but are outside our platform boundary.
 
@@ -32,6 +34,8 @@ Minh recalled the main request path, pending before the external request, and up
 
 Introduce payment status retrieval when a webhook is delayed: one merchant-to-payment-API read arrow, then a database lookup. Explain the payment ID and merchant ownership check. This is a proposed next lesson, not already taught.
 
-## Open work
+## Reference completion versus learning progress
 
-Uncertain external outcome recovery; status/API contracts; detailed capture/settlement/payout flow; webhook backoff/limits, ordering, security and monitoring; fulfillment reliability; schema; AWS services and scaling. No concrete production architecture has been finalized.
+Minh requested that the repository contain a complete solution satisfying Hello Interview’s problem. The new solution.md addresses the earlier open API, recovery, schema, security, webhook and scaling areas. It proposes AWS deployment and sharding with explicit capacity assumptions. The core uses automatic capture; settlement is distinguished and payout remains out of scope. See coverage.md for fault-model, provider and load-validation limits.
+
+Do not restart or treat this document as proof of mastery. Continue the next teaching step above slowly, using the reference as needed. New reference content has not yet been taught. No software implementation or load tests were requested or performed.

@@ -1,8 +1,12 @@
 # Payment system interview study guide
 
-Session: December 1, 2026 (America/Los_Angeles). Status: active teaching checkpoint, not a completed design.
+Session: December 1, 2026 (America/Los_Angeles). Status: complete proposed interview reference added; teaching remains in progress.
 
-## Latest checkpoint
+## Complete reference and requirement review
+
+Start with [the complete proposed solution](solution.md) and [requirement coverage review](coverage.md). These finish the documentation against Hello Interview’s publicly visible scope. They are new reference material, not a claim that the entire design has already been taught or implemented. The earlier sections below preserve the learning sequence; their open items are addressed in the reference unless explicitly identified there as implementation limits.
+
+## Latest teaching checkpoint
 
 Continue with [Automatic capture and reliable webhook delivery](automatic-capture-and-webhooks.md), which adds the current five-box diagram, everyday Checkout example, notification retries and worker crash recovery. [RESUME.md](RESUME.md) is the current resumption point. The authorization-only sections below preserve our earlier learning sequence, rather than the full current checkout flow.
 
@@ -18,11 +22,11 @@ Exact title: "Design a Payment System like Stripe."
 
 Permitted short excerpt, not the full statement: "Merchants should be able to initiate payment requests (charge a customer for a specific amount)."
 
-Remaining core requirements, summarized: accept credit/debit card payments and allow merchants to check payment status. The source describes a peak-load example of about 10,000 transactions per second. We have not designed for that scale yet.
+Remaining core requirements, summarized: accept credit/debit card payments and allow merchants to check payment status. The source describes a peak-load example of about 10,000 transactions per second. The later reference includes a capacity plan for that peak; it has not been load-tested.
 
-The source sets aside saved payment methods, refunds, reporting/history, alternative payment methods, subscriptions, and merchant payouts. Our current lesson covers the authorization journey and retries. Full payment collection, capture, settlement, detailed API contracts, security, and scaling are still to be taught.
+The source sets aside saved payment methods, refunds, reporting/history, alternative payment methods, subscriptions, and merchant payouts. The historical lesson below covers authorization and retries. The complete reference adds collection, API contracts, recovery, security and scaling; detailed teaching of those additions remains ahead. Settlement and payout are distinguished from capture, and a payout subsystem is outside the source scope.
 
-The earlier saved exercise about collecting money through an external provider was our own exercise. It is superseded as the main prompt by the Hello Interview problem. Using a processing partner is a proposed integration choice within the lesson, not the wording of the original problem. No specific partner or guarantee has been selected.
+The earlier saved exercise about collecting money through an external provider was our own exercise. It is superseded as the main prompt by the Hello Interview problem. Using a processing partner is our integration proposal, not source wording. The complete reference makes its required guarantees explicit; a production partner has not been selected.
 
 ## WHAT, WHY, HOW
 
