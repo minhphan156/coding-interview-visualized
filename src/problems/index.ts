@@ -5,6 +5,7 @@ import { mergeStringsAlternately } from "./merge-strings-alternately";
 import { moveZeroes } from "./move-zeroes";
 import { numberOfIslands } from "./number-of-islands";
 import { rateLimiter } from "./rate-limiter";
+import { reverseLinkedList } from "./reverse-linked-list";
 import { twoSum } from "./two-sum";
 import { validParentheses } from "./valid-parentheses";
 
@@ -17,6 +18,7 @@ export const problems: Problem[] = [
   moveZeroes,
   maximumAverageSubarrayI,
   rateLimiter,
+  reverseLinkedList,
 ].sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity));
 
 export function getProblem(slug: string): Problem | undefined {
