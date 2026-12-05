@@ -166,8 +166,29 @@ export function updatePlanningEntries(entries: PlanningEntry[]) {
 }
 
 /** Get problems that aren't in the user's done list (not yet completed) */
-export function getUncompletedProblems(availableProblems: { slug: string }[], done: Record<string, number>): string[] {
+export function getUncompletedProblems(
+  availableProblems: { slug: string }[],
+  done: Record<string, number>,
+  entries: PlanningEntry[]
+): string[] {
+  // Get all completed problems from done list and completed planning entries
+  const completedSlugs = new Set<string>();
+  
+  // Add completed problems from done list
+  for (const slug in done) {
+    completedSlugs.add(slug);
+  }
+  
+  // Add completed problems from planning entries
+  for (const entry of entries) {
+    if (entry.leetcode.completed) {
+      for (const slug of entry.leetcode.problems) {
+        completedSlugs.add(slug);
+      }
+    }
+  }
+  
   return availableProblems
-    .filter(p => !(p.slug in done))
+    .filter(p => !completedSlugs.has(p.slug))
     .map(p => p.slug);
 }

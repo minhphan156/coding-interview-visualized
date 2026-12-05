@@ -13,16 +13,20 @@ import type { Problem } from "@/lib/viz/types";
 function ProblemSelector({ 
   selected, 
   onSelect,
-  done
+  done,
+  entries,
+  todayEntry
 }: { 
   selected: string[], 
   onSelect: (problems: string[]) => void,
-  done: Record<string, number>
+  done: Record<string, number>,
+  entries: PlanningEntry[],
+  todayEntry: PlanningEntry
 }) {
   const [search, setSearch] = useState("");
   const [manualSlug, setManualSlug] = useState(""); // For manual override
   
-  const uncompletedProblems = getUncompletedProblems(problems, done);
+  const uncompletedProblems = getUncompletedProblems(problems, done, [todayEntry, ...entries]);
   const availableProblems = problems.filter(p => {
     if (!uncompletedProblems.includes(p.slug)) return false; // Only show uncompleted
     return p.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -131,10 +135,10 @@ export function DailyPlanningCard() {
     
     const newEntry: PlanningEntry = {
       date,
-      leetcode: { problems: validProblems, minutes: 30, completed: false },
-      systemDesign: { topic: "Review system design", notes: [], completed: false },
-      backendProject: { project: "MUSE Project", tasks, completed: false },
-      review: { completed: false, notes: "" },
+      leetcode: { problems: validProblems, minutes: 30, completed: true }, // Mark as completed to inform suggestions
+      systemDesign: { topic: "Review system design", notes: [], completed: true },
+      backendProject: { project: "MUSE Project", tasks, completed: true },
+      review: { completed: true, notes: "" },
     };
     
     // Check if entry for this date already exists
@@ -331,6 +335,8 @@ export function DailyPlanningCard() {
                   selected={todayEntry.leetcode.problems}
                   onSelect={(problems: string[]) => updateEntry({ leetcode: { ...todayEntry.leetcode, problems } })}
                   done={done}
+                  entries={entries}
+                  todayEntry={todayEntry}
                 />
               </div>
             )}
