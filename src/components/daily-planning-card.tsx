@@ -100,6 +100,9 @@ function ProblemSelector({
 export function DailyPlanningCard() {
   const [today, setToday] = useState<string>("2026-01-01");
   const [targetDate, setTargetDate] = useState<string>(today); // Date to load from
+  const [priorDate, setPriorDate] = useState<string>(""); // Date for new entry
+  const [priorLeetCode, setPriorLeetCode] = useState<string>(""); // Prior leetcode slugs
+  const [priorBackendTasks, setPriorBackendTasks] = useState<string>(""); // Prior backend tasks
   const entries = usePlanningEntries();
   const done = useDoneProblems(); // Get completed problems
   
@@ -108,6 +111,45 @@ export function DailyPlanningCard() {
     setToday(new Date().toISOString().split("T")[0]);
     setTargetDate(new Date().toISOString().split("T")[0]);
   }, []);
+  
+  // Add new entry for a prior date
+  const addPriorEntry = () => {
+    const date = priorDate.trim();
+    if (!date) return;
+    
+    // Parse leetcode problems - validate against known problems
+    const validProblems = priorLeetCode
+      .split(",")
+      .map(s => s.trim().toLowerCase())
+      .filter(s => s && problems.some((p: Problem) => p.slug === s));
+    
+    // Parse backend tasks
+    const tasks = priorBackendTasks
+      .split(",")
+      .map(s => s.trim())
+      .filter(s => s);
+    
+    const newEntry: PlanningEntry = {
+      date,
+      leetcode: { problems: validProblems, minutes: 30, completed: false },
+      systemDesign: { topic: "Review system design", notes: [], completed: false },
+      backendProject: { project: "MUSE Project", tasks, completed: false },
+      review: { completed: false, notes: "" },
+    };
+    
+    // Check if entry for this date already exists
+    const existingIndex = entries.findIndex((e: PlanningEntry) => e.date === date);
+    const newEntries = existingIndex >= 0
+      ? entries.map((e: PlanningEntry, i: number) => i === existingIndex ? newEntry : e)
+      : [...entries, newEntry];
+    
+    updatePlanningEntries(newEntries);
+    
+    // Reset form
+    setPriorDate("");
+    setPriorLeetCode("");
+    setPriorBackendTasks("");
+  };
   
   // Use targetDate from state for loading baseline
   let todayEntry = entries.find((e: PlanningEntry) => e.date === targetDate);
@@ -405,6 +447,58 @@ export function DailyPlanningCard() {
                   className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 min-h-[100px]"
                 />
               </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      
+      {/* Add Prior Study Entry - for entering historical study data */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Enter Prior Study</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="border rounded-lg p-4">
+            <h3 className="font-medium mb-3">Add Study Entry for a Different Date</h3>
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <label className="text-sm font-medium">Date:</label>
+                <input
+                  type="text"
+                  placeholder="YYYY-MM-DD"
+                  value={priorDate}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriorDate(e.target.value)}
+                  className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">LeetCode Problems (comma-separated slugs):</label>
+                <input
+                  type="text"
+                  placeholder="two-sum, merge-strings-alternately"
+                  value={priorLeetCode}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriorLeetCode(e.target.value)}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Backend Project Tasks (comma-separated):</label>
+                <input
+                  type="text"
+                  placeholder="Implement API, Write SQL queries"
+                  value={priorBackendTasks}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriorBackendTasks(e.target.value)}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                />
+              </div>
+              <Button
+                size="sm"
+                onClick={() => addPriorEntry()}
+                disabled={!priorDate.trim()}
+                className="mt-2"
+              >
+                Save Prior Entry
+              </Button>
             </div>
           </div>
         </CardContent>
