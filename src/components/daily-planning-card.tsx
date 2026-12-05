@@ -99,21 +99,23 @@ function ProblemSelector({
 
 export function DailyPlanningCard() {
   const [today, setToday] = useState<string>("2026-01-01");
+  const [targetDate, setTargetDate] = useState<string>(today); // Date to load from
   const entries = usePlanningEntries();
   const done = useDoneProblems(); // Get completed problems
   
   // Update today to current date on client after initial render
   useEffect(() => {
     setToday(new Date().toISOString().split("T")[0]);
+    setTargetDate(new Date().toISOString().split("T")[0]);
   }, []);
   
-  // Use today from state for all comparisons
-  let todayEntry = entries.find((e: PlanningEntry) => e.date === today);
+  // Use targetDate from state for loading baseline
+  let todayEntry = entries.find((e: PlanningEntry) => e.date === targetDate);
   
-  // Create default entry if none exists for today
+  // Create default entry if none exists for target date
   if (!todayEntry) {
     todayEntry = {
-      date: today,
+      date: targetDate,
       leetcode: { problems: [], minutes: 30, completed: false },
       systemDesign: { topic: "System Design Basics", notes: [], completed: false },
       backendProject: { project: "MUSE Project", tasks: [], completed: false },
@@ -163,6 +165,49 @@ export function DailyPlanningCard() {
           <CardTitle>Daily Study Plan</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          {/* Baseline Loader - for loading historical study data */}
+          <div className="border rounded-lg p-4 bg-muted/30">
+            <h3 className="font-medium mb-3">Historical Baseline</h3>
+            <div className="flex items-center gap-2">
+              <label className="text-sm font-medium">Load from date:</label>
+              <input
+                type="text"
+                placeholder="YYYY-MM-DD"
+                value={targetDate}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTargetDate(e.target.value)}
+                className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              />
+              <Button
+                size="sm"
+                onClick={() => {
+                  const existing = entries.find((e: PlanningEntry) => e.date === targetDate);
+                  if (existing) {
+                    // Update today entry with loaded baseline
+                    const newEntries = entries.map((e: PlanningEntry) =>
+                      e.date === today ? { ...existing, date: today } : e
+                    );
+                    updatePlanningEntries(newEntries);
+                  } else {
+                    // Create new entry for today with default values
+                    const newEntry: PlanningEntry = {
+                      date: today,
+                      leetcode: { problems: [], minutes: 30, completed: false },
+                      systemDesign: { topic: "System Design Basics", notes: [], completed: false },
+                      backendProject: { project: "MUSE Project", tasks: [], completed: false },
+                      review: { completed: false, notes: "" },
+                    };
+                    updatePlanningEntries([...entries, newEntry]);
+                  }
+                }}
+              >
+                Load Baseline
+              </Button>
+              <span className="text-xs text-muted-foreground">
+                This sets today's plan from a previous date's data
+              </span>
+            </div>
+          </div>
+          
           {/* LeetCode Section */}
           <div className="border rounded-lg p-4">
             <div className="flex items-center justify-between mb-2">
