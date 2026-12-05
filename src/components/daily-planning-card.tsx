@@ -20,6 +20,7 @@ function ProblemSelector({
   done: Record<string, number>
 }) {
   const [search, setSearch] = useState("");
+  const [manualSlug, setManualSlug] = useState(""); // For manual override
   
   const uncompletedProblems = getUncompletedProblems(problems, done);
   const availableProblems = problems.filter(p => {
@@ -35,6 +36,14 @@ function ProblemSelector({
       onSelect(selected.filter((s: string) => s !== slug));
     } else {
       onSelect([...selected, slug]);
+    }
+  };
+
+  const handleManualAdd = () => {
+    const slug = manualSlug.trim().toLowerCase();
+    if (slug && !selected.includes(slug) && problems.some(p => p.slug === slug)) {
+      onSelect([...selected, slug]);
+      setManualSlug("");
     }
   };
 
@@ -62,6 +71,27 @@ function ProblemSelector({
             <span className="text-sm">{p.number}. {p.title}</span>
           </div>
         ))}
+      </div>
+      {/* Manual override - add any problem by slug */}
+      <div className="space-y-2">
+        <label className="text-xs font-medium text-muted-foreground">Manual Override (add any problem by slug):</label>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            placeholder="Enter problem slug (e.g., two-sum)"
+            value={manualSlug}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setManualSlug(e.target.value)}
+            className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          />
+          <Button
+            size="sm"
+            onClick={handleManualAdd}
+            disabled={!manualSlug.trim()}
+            className="whitespace-nowrap"
+          >
+            Add
+          </Button>
+        </div>
       </div>
     </div>
   );
