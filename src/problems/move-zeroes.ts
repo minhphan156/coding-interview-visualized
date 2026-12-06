@@ -42,7 +42,7 @@ export const moveZeroes: Problem = {
         "Can you keep the relative order of the non-zeros stable?",
         "Can you minimize the number of writes? (the follow-up)",
       ],
-      analogy: "Think compacting a bookshelf: slide every book left to close the gaps, and the empty slots collect at the end.",
+      analogy: "Think compacting a bookshelf: slide every book left to close the gaps, and the empty slots collect at the end. In a sensor buffer where zero is reserved for empty slots, compacting nonzero readings in order and moving zeroes to the end makes the readings easier to process downstream.",
     },
     what: {
       summary: "Push every 0 to the end, keep the non-zeros in their original order, and do it in place.",

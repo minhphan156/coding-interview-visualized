@@ -79,7 +79,7 @@ export const reverseLinkedList: Problem = {
         "Can you convert an iterative solution to recursive (or vice versa)?",
         "Do you understand the space complexity tradeoff between iteration and recursion?",
       ],
-      analogy: "Think of reversing a physical train: iterative is like walking along the train, redirecting each carriage's coupling backward one by one. Recursive is like sending a message to the last carriage to lead the reversal, with each carriage passing the baton while reversing its own coupling.",
+      analogy: "Think of reversing a physical train: iterative is like walking along the train, redirecting each carriage's coupling backward one by one. Recursive is like sending a message to the last carriage to lead the reversal, with each carriage passing the baton while reversing its own coupling. When mutation is acceptable, an activity feed stored as a singly linked chain can reverse its links to traverse and display records in the opposite order.",
     },
     what: {
       summary: "Reverse the direction of all next pointers in a singly linked list so the last node becomes the first.",

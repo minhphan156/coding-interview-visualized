@@ -54,7 +54,7 @@ export const numberOfIslands: Problem = {
         "Can you mark cells visited so nothing is counted twice?",
         "Can you stay inside the grid's boundaries safely?",
       ],
-      analogy: "Think of a paint-bucket tool: click one land cell and the whole island fills in.",
+      analogy: "Think of a paint-bucket tool: click one land cell and the whole island fills in. A mapping tool can count groups of occupied raster cells connected in four directions, helping analysts identify separate regions to inspect.",
     },
     what: {
       summary: "Count the groups of \"1\"s connected up, down, left or right.",

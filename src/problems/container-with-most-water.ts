@@ -39,7 +39,7 @@ export const containerWithMostWater: Problem = {
         "Can you justify which pointer to move?",
         "Can you beat checking all O(n²) pairs?",
       ],
-      analogy: "Think squeezing an accordion from both ends, always letting go of the weaker side.",
+      analogy: "Think squeezing an accordion from both ends, always letting go of the weaker side. For a simplified enclosure design, comparing pairs of vertical supports by width times the shorter height can help designers identify the largest candidate area, without modeling real fluid behavior.",
     },
     what: {
       summary: "Pick two lines that hold the most water between them and return that area.",

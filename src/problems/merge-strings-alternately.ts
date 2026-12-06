@@ -68,7 +68,7 @@ export const mergeStringsAlternately: Problem = {
         "Can you handle unequal lengths without breaking?",
         "Can you build a new string? Strings in TS are immutable, so you build, you don't edit.",
       ],
-      analogy: "Think zipper / shuffling two decks one card at a time.",
+      analogy: "Think zipper / shuffling two decks one card at a time. A display that combines two character streams can alternate their characters and append the remainder, producing a predictable combined display even when the streams differ in length.",
     },
     what: {
       summary: "Alternate chars starting with word1, then dump the leftover tail.",

@@ -36,7 +36,7 @@ export const twoSum: Problem = {
         "Can you turn \"find a partner\" into an O(1) lookup?",
         "Can you avoid pairing an element with itself?",
       ],
-      analogy: "Think of a party guest list: each arrival checks the list for the partner they need, then writes their own name down.",
+      analogy: "Think of a party guest list: each arrival checks the list for the partner they need, then writes their own name down. A shopping app could use the same pair lookup to find two item prices that exactly match a gift-card budget, helping a shopper find a matching pair.",
     },
     what: {
       summary: "Return the indices of the two numbers that add up to target.",

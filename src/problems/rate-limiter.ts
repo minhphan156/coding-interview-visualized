@@ -368,7 +368,7 @@ export const rateLimiter: Problem = {
         "Can you report remaining and reset times that are integers and never Infinity or NaN?",
       ],
       analogy:
-        "Policy A is a bouncer with a guest log who crosses out anyone who entered more than an hour ago. Policy B is a jar of tokens on a counter that a barista refills slowly; each order costs one token, and a full jar lets you order a few at once.",
+        "Policy A is a bouncer with a guest log who crosses out anyone who entered more than an hour ago. Policy B is a jar of tokens on a counter that a barista refills slowly; each order costs one token, and a full jar lets you order a few at once. An API can apply these per-client, per-endpoint policies to protect shared capacity and tell a client when to retry; coordinating limits across servers requires shared state beyond this implementation.",
     },
     what: {
       summary: "Decide per client and endpoint whether a request may proceed, using a sliding window (policy_a) or a token bucket (policy_b).",

@@ -41,7 +41,7 @@ export const validParentheses: Problem = {
         "Can you handle three bracket types with one lookup map?",
         "Can you catch every failure: the wrong type, a closer with nothing open, and leftover openers?",
       ],
-      analogy: "Think nesting boxes: you have to close the innermost box before the one around it.",
+      analogy: "Think nesting boxes: you have to close the innermost box before the one around it. A code editor could use stack matching to check nested brackets and flag malformed nesting before submission, without validating the entire language.",
     },
     what: {
       summary: "Decide whether every bracket is closed by the same type, in the right order.",

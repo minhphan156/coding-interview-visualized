@@ -48,7 +48,7 @@ export const maximumAverageSubarrayI: Problem = {
         "Can you update a running sum in O(1) instead of recomputing it?",
         "Can you simplify the goal? With a fixed k, max average = max sum ÷ k.",
       ],
-      analogy: "Think of a train window frame sliding along the track: one sight enters on the right as one leaves on the left.",
+      analogy: "Think of a train window frame sliding along the track: one sight enters on the right as one leaves on the left. For sensor readings, comparing fixed-length consecutive windows can highlight the highest average and help an operator find a sustained high-activity period.",
     },
     what: {
       summary: "Of all the length-k runs of consecutive numbers, return the largest average.",

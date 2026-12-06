@@ -32,7 +32,7 @@ export const numberOfRecentCalls: Problem = {
   constraints: ["1 <= t <= 10⁹", "Timestamps are strictly increasing.", "At most 10⁴ calls to ping."],
   keyIdeas: ["Keep recent timestamps in a queue, oldest first.", "Append each new timestamp, then remove timestamps strictly older than t − 3000.", "The queue length is the answer; equality with the boundary stays in the queue."],
   guide: {
-    why: { intro: "A queue maintains a moving time window efficiently.", points: ["The oldest request is always at the front.", "Each timestamp enters and leaves at most once."] },
+    why: { intro: "A queue maintains a moving time window efficiently.", points: ["The oldest request is always at the front.", "Each timestamp enters and leaves at most once. A traffic dashboard could count timestamp-ordered requests in the inclusive rolling 3,000 ms window to show current activity; counting alone does not enforce a limit."] },
     what: { summary: "Count requests in the last 3000 milliseconds, including both endpoints.", examples: [{ text: "[1, 100, 3001, 3002] → [1, 2, 3, 3]", note: "At 3001, 1 equals the boundary and stays; at 3002, 1 is older than the boundary and leaves." }] },
     how: { insight: "Append the new time, evict while the oldest time is strictly less than t − 3000, and return the queue length." },
     pitfalls: ["Using <= removes a timestamp exactly 3000 ms old, although the boundary is inclusive.", "The full request history is not the same as the retained queue."],
