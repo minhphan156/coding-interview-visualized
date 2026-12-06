@@ -1,15 +1,18 @@
 import { Tracer, expectInt, expectIntArray } from "@/lib/viz/tracer";
 import type { Problem, Viz } from "@/lib/viz/types";
 
-const code = `class Solution:
-    def twoSum(self, nums: List[int], target: int) -> List[int]:
-        seen = {}
-        for i, num in enumerate(nums):
-            need = target - num
-            if need in seen:
-                return [seen[need], i]
-            seen[num] = i
-        return []`;
+const code = `function twoSum(nums: number[], target: number): number[] {
+  const seen = new Map<number, number>();
+  for (let i = 0; i < nums.length; i++) {
+    const num = nums[i];
+    const need = target - num;
+    if (seen.has(need)) {
+      return [seen.get(need)!, i];
+    }
+    seen.set(num, i);
+  }
+  return [];
+}`;
 
 export const twoSum: Problem = {
   slug: "two-sum",
@@ -60,7 +63,7 @@ export const twoSum: Problem = {
     ],
   },
   complexity: { time: "O(n)", space: "O(n)" },
-  language: "python",
+  language: "typescript",
   code,
   inputs: [
     { name: "nums", label: "nums", type: "json", placeholder: "[2,7,11,15]" },
@@ -99,10 +102,10 @@ export const twoSum: Problem = {
       { kind: "vars", id: "vars", label: "variables", vars: { target, ...vars }, changed: opts.changed },
     ];
 
-    t.step(3, "Start with an empty map of numbers we've already seen.", snapshot({}));
+    t.step(2, "Start with an empty map of numbers we've already seen.", snapshot({}));
     for (let i = 0; i < nums.length; i++) {
       const num = nums[i];
-      t.step(4, `Look at nums[${i}] = ${num}.`, snapshot({ i, num }, { i, tones: { [i]: "active" }, changed: ["i", "num"] }));
+      t.step(3, `Look at nums[${i}] = ${num}.`, snapshot({ i, num }, { i, tones: { [i]: "active" }, changed: ["i", "num"] }));
       const need = target - num;
       t.step(5, `We need ${target} − ${num} = ${need} to reach the target.`, snapshot({ i, num, need }, { i, tones: { [i]: "active" }, changed: ["need"] }));
       if (seen.has(need)) {
@@ -113,9 +116,9 @@ export const twoSum: Problem = {
       }
       t.step(6, `${need} isn't in the map yet.`, snapshot({ i, num, need }, { i, tones: { [i]: "active" } }));
       seen.set(num, i);
-      t.step(8, `Store ${num} → ${i} so later numbers can pair with it.`, snapshot({ i, num, need }, { i, tones: { [i]: "active" }, mapTone: { [String(num)]: "active" } }));
+      t.step(9, `Store ${num} → ${i} so later numbers can pair with it.`, snapshot({ i, num, need }, { i, tones: { [i]: "active" }, mapTone: { [String(num)]: "active" } }));
     }
-    t.step(9, "No pair adds up to the target. Return [].", snapshot({ result: "[]" }, { changed: ["result"] }), true);
+    t.step(11, "No pair adds up to the target. Return [].", snapshot({ result: "[]" }, { changed: ["result"] }), true);
     return t.frames;
   },
 };

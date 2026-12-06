@@ -1,26 +1,31 @@
 import { Tracer, expectCharGrid } from "@/lib/viz/tracer";
 import type { Problem, Tone, Viz } from "@/lib/viz/types";
 
-const code = `class Solution:
-    def numIslands(self, grid: List[List[str]]) -> int:
-        rows, cols = len(grid), len(grid[0])
-        count = 0
+const code = `function numIslands(grid: string[][]): number {
+  const rows = grid.length, cols = grid[0].length;
+  let count = 0;
 
-        def dfs(r, c):
-            if r < 0 or c < 0 or r >= rows or c >= cols or grid[r][c] != "1":
-                return
-            grid[r][c] = "#"
-            dfs(r + 1, c)
-            dfs(r - 1, c)
-            dfs(r, c + 1)
-            dfs(r, c - 1)
+  function dfs(r: number, c: number): void {
+    if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] !== "1") {
+      return;
+    }
+    grid[r][c] = "#";
+    dfs(r + 1, c);
+    dfs(r - 1, c);
+    dfs(r, c + 1);
+    dfs(r, c - 1);
+  }
 
-        for r in range(rows):
-            for c in range(cols):
-                if grid[r][c] == "1":
-                    count += 1
-                    dfs(r, c)
-        return count`;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (grid[r][c] === "1") {
+        count++;
+        dfs(r, c);
+      }
+    }
+  }
+  return count;
+}`;
 
 const directions: { dr: number; dc: number; line: number; name: string }[] = [
   { dr: 1, dc: 0, line: 10, name: "down" },
@@ -78,7 +83,7 @@ export const numberOfIslands: Problem = {
     ],
   },
   complexity: { time: "O(m · n)", space: "O(m · n) recursion in the worst case" },
-  language: "python",
+  language: "typescript",
   code,
   inputs: [
     {
@@ -134,7 +139,7 @@ export const numberOfIslands: Problem = {
       calls.push(`dfs(${r}, ${c})`);
       if (grid[r][c] !== "1") {
         const what = grid[r][c] === "#" ? "already visited" : "water";
-        t.step(7, `(${r}, ${c}) is ${what}. Stop here.`, snapshot({ r, c }, "error", { r, c }));
+        t.step(6, `(${r}, ${c}) is ${what}. Stop here.`, snapshot({ r, c }, "error", { r, c }));
         calls.pop();
         return;
       }
@@ -154,23 +159,23 @@ export const numberOfIslands: Problem = {
       calls.pop();
     };
 
-    t.step(3, `The grid is ${rows} × ${cols}.`, snapshot(undefined, "active", {}, ["rows", "cols"]));
-    t.step(4, "No islands found yet.", snapshot(undefined, "active", {}, ["count"]));
+    t.step(2, `The grid is ${rows} × ${cols}.`, snapshot(undefined, "active", {}, ["rows", "cols"]));
+    t.step(3, "No islands found yet.", snapshot(undefined, "active", {}, ["count"]));
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const cell = grid[r][c];
         const msg =
           cell === "1" ? `(${r}, ${c}) is unvisited land!` : cell === "#" ? `(${r}, ${c}) already belongs to a counted island.` : `(${r}, ${c}) is water.`;
-        t.step(17, msg, snapshot({ r, c }, cell === "1" ? "found" : "compare", { r, c }));
+        t.step(18, msg, snapshot({ r, c }, cell === "1" ? "found" : "compare", { r, c }));
         if (cell === "1") {
           count += 1;
-          t.step(18, `That's a new island. count = ${count}.`, snapshot({ r, c }, "found", { r, c }, ["count"]));
-          t.step(19, "Flood-fill the whole island from here.", snapshot({ r, c }, "found", { r, c }));
+          t.step(19, `That's a new island. count = ${count}.`, snapshot({ r, c }, "found", { r, c }, ["count"]));
+          t.step(20, "Flood-fill the whole island from here.", snapshot({ r, c }, "found", { r, c }));
           dfs(r, c);
         }
       }
     }
-    t.step(20, `Every cell has been scanned. There ${count === 1 ? "is 1 island" : `are ${count} islands`}.`, snapshot(undefined, "active", {}, ["count"]), true);
+    t.step(24, `Every cell has been scanned. There ${count === 1 ? "is 1 island" : `are ${count} islands`}.`, snapshot(undefined, "active", {}, ["count"]), true);
     return t.frames;
   },
 };

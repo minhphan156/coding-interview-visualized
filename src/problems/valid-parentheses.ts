@@ -1,18 +1,21 @@
 import { Tracer, expectString } from "@/lib/viz/tracer";
 import type { Problem, Tone, Viz } from "@/lib/viz/types";
 
-const code = `class Solution:
-    def isValid(self, s: str) -> bool:
-        pairs = {")": "(", "]": "[", "}": "{"}
-        stack = []
-        for ch in s:
-            if ch in pairs:
-                if not stack or stack[-1] != pairs[ch]:
-                    return False
-                stack.pop()
-            else:
-                stack.append(ch)
-        return not stack`;
+const code = `function isValid(s: string): boolean {
+  const pairs: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
+  const stack: string[] = [];
+  for (const ch of s) {
+    if (ch in pairs) {
+      if (!stack.length || stack[stack.length - 1] !== pairs[ch]) {
+        return false;
+      }
+      stack.pop();
+    } else {
+      stack.push(ch);
+    }
+  }
+  return stack.length === 0;
+}`;
 
 const pairs: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
 
@@ -68,7 +71,7 @@ export const validParentheses: Problem = {
     ],
   },
   complexity: { time: "O(n)", space: "O(n)" },
-  language: "python",
+  language: "typescript",
   code,
   inputs: [{ name: "s", label: "s", type: "string", placeholder: "([]{})" }],
   presets: [
@@ -92,25 +95,25 @@ export const validParentheses: Problem = {
     ];
 
     const doneTones: Record<number, Tone> = {};
-    t.step(3, "Map each closing bracket to the opening bracket it needs.", snapshot(undefined, {}));
-    t.step(4, "Start with an empty stack of unmatched openers.", snapshot(undefined, {}));
+    t.step(2, "Map each closing bracket to the opening bracket it needs.", snapshot(undefined, {}));
+    t.step(3, "Start with an empty stack of unmatched openers.", snapshot(undefined, {}));
     if (chars.length === 0) {
-      t.step(12, "The string is empty, so it's trivially valid.", snapshot(undefined, {}, undefined, { result: true }), true);
+      t.step(14, "The string is empty, so it's trivially valid.", snapshot(undefined, {}, undefined, { result: true }), true);
       return t.frames;
     }
     for (let i = 0; i < chars.length; i++) {
       const ch = chars[i];
-      t.step(5, `Read '${ch}'.`, snapshot(i, { ...doneTones, [i]: "active" }, undefined, { ch }));
+      t.step(4, `Read '${ch}'.`, snapshot(i, { ...doneTones, [i]: "active" }, undefined, { ch }));
       if (ch in pairs) {
-        t.step(6, `'${ch}' is a closing bracket. It needs '${pairs[ch]}' on top of the stack.`, snapshot(i, { ...doneTones, [i]: "active" }, stack.length ? "compare" : undefined, { ch }));
+        t.step(5, `'${ch}' is a closing bracket. It needs '${pairs[ch]}' on top of the stack.`, snapshot(i, { ...doneTones, [i]: "active" }, stack.length ? "compare" : undefined, { ch }));
         const top = stack[stack.length - 1];
         if (!stack.length || top !== pairs[ch]) {
           const why = !stack.length ? "the stack is empty" : `the top is '${top}', not '${pairs[ch]}'`;
-          t.step(7, `Mismatch: ${why}.`, snapshot(i, { ...doneTones, [i]: "error" }, stack.length ? "error" : undefined, { ch }));
-          t.step(8, "Return False.", snapshot(i, { ...doneTones, [i]: "error" }, stack.length ? "error" : undefined, { ch, result: false }), true);
+          t.step(6, `Mismatch: ${why}.`, snapshot(i, { ...doneTones, [i]: "error" }, stack.length ? "error" : undefined, { ch }));
+          t.step(7, "Return false.", snapshot(i, { ...doneTones, [i]: "error" }, stack.length ? "error" : undefined, { ch, result: false }), true);
           return t.frames;
         }
-        t.step(7, `The top '${top}' matches '${ch}'.`, snapshot(i, { ...doneTones, [i]: "found" }, "found", { ch }));
+        t.step(6, `The top '${top}' matches '${ch}'.`, snapshot(i, { ...doneTones, [i]: "found" }, "found", { ch }));
         stack.pop();
         doneTones[i] = "muted";
         t.step(9, `Pop '${top}'. This pair is closed.`, snapshot(i, { ...doneTones, [i]: "found" }, undefined, { ch }));
@@ -123,8 +126,8 @@ export const validParentheses: Problem = {
     }
     const ok = stack.length === 0;
     t.step(
-      12,
-      ok ? "The stack is empty, so every bracket was matched. Return True." : `${stack.length} opener(s) were never closed. Return False.`,
+      14,
+      ok ? "The stack is empty, so every bracket was matched. Return true." : `${stack.length} opener(s) were never closed. Return false.`,
       snapshot(undefined, doneTones, ok ? undefined : "error", { result: ok }),
       true,
     );

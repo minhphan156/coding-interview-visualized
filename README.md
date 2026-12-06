@@ -34,7 +34,7 @@ A problem (the `Problem` type in `src/lib/viz/types.ts`) contains:
 
 - metadata: `number` (optional, for numbered problems), `title`, `difficulty`, `pattern`, `tags`, `description`, and optionally `examples` and `constraints` (the full statement as pasted)
 - `keyIdeas` (the general idea, step by step), `guide` (why, what, how and pitfalls) and `complexity`, all shown on the Guide tab
-- `code`, the solution exactly as you want to learn it (Python or TypeScript)
+- `code`, the solution exactly as you want to learn it (TypeScript)
 - `inputs` and `presets`, the editable test cases
 - `trace(input)`, which re-implements the solution and records a `Frame` at each step. A frame holds the 1-based code line, a message, and a snapshot of the data structures to draw (`array`, `map`, `stack`, `grid` or `vars`).
 

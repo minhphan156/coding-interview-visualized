@@ -1,18 +1,20 @@
 import { Tracer, expectIntArray } from "@/lib/viz/tracer";
 import type { Problem, Tone, Viz } from "@/lib/viz/types";
 
-const code = `class Solution:
-    def maxArea(self, height: List[int]) -> int:
-        left, right = 0, len(height) - 1
-        best = 0
-        while left < right:
-            area = (right - left) * min(height[left], height[right])
-            best = max(best, area)
-            if height[left] < height[right]:
-                left += 1
-            else:
-                right -= 1
-        return best`;
+const code = `function maxArea(height: number[]): number {
+  let left = 0, right = height.length - 1;
+  let best = 0;
+  while (left < right) {
+    const area = (right - left) * Math.min(height[left], height[right]);
+    best = Math.max(best, area);
+    if (height[left] < height[right]) {
+      left++;
+    } else {
+      right--;
+    }
+  }
+  return best;
+}`;
 
 export const containerWithMostWater: Problem = {
   slug: "container-with-most-water",
@@ -62,7 +64,7 @@ export const containerWithMostWater: Problem = {
     ],
   },
   complexity: { time: "O(n)", space: "O(1)" },
-  language: "python",
+  language: "typescript",
   code,
   inputs: [{ name: "height", label: "height", type: "json", placeholder: "[1,8,6,2,5,4,8,3,7]" }],
   presets: [
@@ -94,31 +96,31 @@ export const containerWithMostWater: Problem = {
       { kind: "vars", id: "vars", label: "variables", vars: { left, right, ...vars, best }, changed },
     ];
 
-    t.step(3, `Put left at index 0 and right at index ${right}, the widest possible container.`, snapshot({}, ["left", "right"]));
-    t.step(4, "No water measured yet: best = 0.", snapshot({}, ["best"]));
+    t.step(2, `Put left at index 0 and right at index ${right}, the widest possible container.`, snapshot({}, ["left", "right"]));
+    t.step(3, "No water measured yet: best = 0.", snapshot({}, ["best"]));
     while (left < right) {
-      t.step(5, `left (${left}) < right (${right}), so keep going.`, snapshot({}, []));
+      t.step(4, `left (${left}) < right (${right}), so keep going.`, snapshot({}, []));
       const w = right - left;
       const h = Math.min(height[left], height[right]);
       const area = w * h;
-      t.step(6, `Width ${w} × level min(${height[left]}, ${height[right]}) = ${h}, so area = ${area}.`, snapshot({ area }, ["area"], "compare"));
+      t.step(5, `Width ${w} × level min(${height[left]}, ${height[right]}) = ${h}, so area = ${area}.`, snapshot({ area }, ["area"], "compare"));
       const improved = area > best;
       best = Math.max(best, area);
       if (improved) bestPair = [left, right];
-      t.step(7, improved ? `${area} is a new best!` : `${area} doesn't beat best = ${best}.`, snapshot({ area }, improved ? ["best"] : [], improved ? "found" : "muted"));
+      t.step(6, improved ? `${area} is a new best!` : `${area} doesn't beat best = ${best}.`, snapshot({ area }, improved ? ["best"] : [], improved ? "found" : "muted"));
       const moveLeft = height[left] < height[right];
-      t.step(8, moveLeft ? `height[left] = ${height[left]} is shorter, so it limits the water.` : `height[right] = ${height[right]} is shorter or equal, so it limits the water.`, snapshot({ area }, [], undefined, { [moveLeft ? left : right]: "error" }));
+      t.step(7, moveLeft ? `height[left] = ${height[left]} is shorter, so it limits the water.` : `height[right] = ${height[right]} is shorter or equal, so it limits the water.`, snapshot({ area }, [], undefined, { [moveLeft ? left : right]: "error" }));
       if (moveLeft) {
         left += 1;
-        t.step(9, "Move left inward, looking for a taller line.", snapshot({ area }, ["left"]));
+        t.step(8, "Move left inward, looking for a taller line.", snapshot({ area }, ["left"]));
       } else {
-        t.step(10, "Otherwise, move the right side.", snapshot({ area }, []));
+        t.step(9, "Otherwise, move the right side.", snapshot({ area }, []));
         right -= 1;
-        t.step(11, "Move right inward, looking for a taller line.", snapshot({ area }, ["right"]));
+        t.step(10, "Move right inward, looking for a taller line.", snapshot({ area }, ["right"]));
       }
     }
     const tones: Record<number, Tone> = bestPair ? { [bestPair[0]]: "found", [bestPair[1]]: "found" } : {};
-    t.step(12, `The pointers met. The best container holds ${best}${bestPair ? ` (lines ${bestPair[0]} and ${bestPair[1]})` : ""}.`, snapshot({}, ["best"], undefined, tones), true);
+    t.step(13, `The pointers met. The best container holds ${best}${bestPair ? ` (lines ${bestPair[0]} and ${bestPair[1]})` : ""}.`, snapshot({}, ["best"], undefined, tones), true);
     return t.frames;
   },
 };

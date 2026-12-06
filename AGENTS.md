@@ -16,3 +16,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 4. Commit and push to `main` on GitHub (`git push origin main`).
 
 A problem that copies a solution from elsewhere (for example `src/problems/rate-limiter.ts`, which embeds `~/code.ts`) must keep the copy identical to the source.
+
+## New problems
+
+Every displayed solution and alternate approach must be TypeScript. Keep the language label, syntax, trace statements, and one-based line mappings aligned. Verify all presets and both code and guide views.

@@ -19,7 +19,7 @@ const { numberOfRecentCalls: problem } = require('./number-of-recent-calls.ts');
 // The stated inclusive window retains a request exactly 3000 ms old.
 test('example retains the inclusive boundary then evicts it', () => {
   const frames = problem.trace({ times: [1, 100, 3001, 3002] });
-  const returns = frames.filter((frame) => frame.line === 11);
+  const returns = frames.filter((frame) => frame.line === 10);
   assert.deepEqual(returns.map((frame) => frame.structures[1].vars.count), [1, 2, 3, 3]);
   assert.deepEqual(returns[2].structures[0].values, [1, 100, 3001]);
   assert.deepEqual(returns[3].structures[0].values, [100, 3001, 3002]);
@@ -30,7 +30,7 @@ test('example retains the inclusive boundary then evicts it', () => {
 test('a large gap evicts multiple requests', () => {
   const frames = problem.trace({ times: [1, 100, 200, 5000] });
   assert.deepEqual(frames.at(-1).structures[0].values, [5000]);
-  assert.equal(frames.filter((frame) => frame.line === 10).length, 3);
+  assert.equal(frames.filter((frame) => frame.line === 8).length, 3);
 });
 
 test('timestamps follow the stated constraints and visualizer cap', () => {

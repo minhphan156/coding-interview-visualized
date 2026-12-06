@@ -1,17 +1,18 @@
 import { Tracer, expectIntArray } from "@/lib/viz/tracer";
 import type { Problem, Viz } from "@/lib/viz/types";
 
-const code = `from collections import deque
+const code = `class RecentCounter {
+  private queue: number[] = [];
+  private head = 0;
 
-class RecentCounter:
-    def __init__(self):
-        self.queue = deque()
-
-    def ping(self, t):
-        self.queue.append(t)
-        while self.queue[0] < t - 3000:
-            self.queue.popleft()
-        return len(self.queue)`;
+  ping(t: number): number {
+    this.queue.push(t);
+    while (this.queue[this.head] < t - 3000) {
+      this.head++;
+    }
+    return this.queue.length - this.head;
+  }
+}`;
 
 export const numberOfRecentCalls: Problem = {
   slug: "number-of-recent-calls",
@@ -38,7 +39,7 @@ export const numberOfRecentCalls: Problem = {
     pitfalls: ["Using <= removes a timestamp exactly 3000 ms old, although the boundary is inclusive.", "The full request history is not the same as the retained queue."],
   },
   complexity: { time: "O(1) amortized per ping", space: "O(n) worst case" },
-  language: "python",
+  language: "typescript",
   code,
   inputs: [{ name: "times", label: "timestamps (ms)", type: "json", placeholder: "[1,100,3001,3002]" }],
   presets: [
@@ -57,21 +58,21 @@ export const numberOfRecentCalls: Problem = {
       { kind: "array", id: "queue", label: "retained queue (oldest first)", values: [...queue] },
       { kind: "vars", id: "vars", label: "variables", vars: { t: current, boundary: current - 3000, count: queue.length, results: `[${results.join(", ")}]` } },
     ];
-    tracer.step(5, "Initialize an empty queue.", snapshot());
+    tracer.step(2, "Initialize an empty queue.", snapshot());
     for (const time of times) {
       current = time;
       queue.push(time);
-      tracer.step(8, `Append ${time} to the queue.`, snapshot());
+      tracer.step(6, `Append ${time} to the queue.`, snapshot());
       while (true) {
         const oldest = queue[0];
         const evict = oldest < time - 3000;
-        tracer.step(9, `${oldest} ${evict ? "<" : "≥"} ${time - 3000}: ${evict ? "evict the oldest request" : "the oldest request stays, including equality"}.`, snapshot());
+        tracer.step(7, `${oldest} ${evict ? "<" : "≥"} ${time - 3000}: ${evict ? "evict the oldest request" : "the oldest request stays, including equality"}.`, snapshot());
         if (!evict) break;
         queue.shift();
-        tracer.step(10, `Remove ${oldest} from the front.`, snapshot());
+        tracer.step(8, `Remove ${oldest} from the front.`, snapshot());
       }
       results.push(queue.length);
-      tracer.step(11, `Return ${queue.length} for ping(${time}).`, snapshot(), results.length === times.length);
+      tracer.step(10, `Return ${queue.length} for ping(${time}).`, snapshot(), results.length === times.length);
     }
     return tracer.frames;
   },

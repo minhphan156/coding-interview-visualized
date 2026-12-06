@@ -1,32 +1,28 @@
 import { Tracer, expectIntArray } from "@/lib/viz/tracer";
 import type { Problem, Viz } from "@/lib/viz/types";
 
-const code = `# Definition for singly-linked list.
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
+const code = `class ListNode {
+  constructor(public val = 0, public next: ListNode | null = null) {}
+}
 
-class Solution:
-    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:
-        # Iterative approach
-        prev = None
-        curr = head
-        while curr:
-            next_temp = curr.next
-            curr.next = prev
-            prev = curr
-            curr = next_temp
-        return prev
+function reverseList(head: ListNode | null): ListNode | null {
+  let prev: ListNode | null = null, curr = head;
+  while (curr) {
+    const nextTemp: ListNode | null = curr.next;
+    curr.next = prev;
+    prev = curr;
+    curr = nextTemp;
+  }
+  return prev;
+}
 
-    def reverseListRecursive(self, head: Optional[ListNode]) -> Optional[ListNode]:
-        # Recursive approach
-        if not head or not head.next:
-            return head
-        new_head = self.reverseListRecursive(head.next)
-        head.next.next = head
-        head.next = None
-        return new_head`;
+function reverseListRecursive(head: ListNode | null): ListNode | null {
+  if (!head || !head.next) return head;
+  const newHead = reverseListRecursive(head.next);
+  head.next.next = head;
+  head.next = null;
+  return newHead;
+}`;
 
 // Linked list helper functions
 function createLinkedList(arr: number[]): ListNode | null {
@@ -110,7 +106,7 @@ export const reverseLinkedList: Problem = {
     ],
   },
   complexity: { time: "O(n)", space: "O(1) iterative, O(n) recursive (call stack)" },
-  language: "python",
+  language: "typescript",
   code,
   inputs: [
     { name: "head", label: "head", type: "json", placeholder: "[1,2,3,4,5]" },
@@ -174,13 +170,13 @@ export const reverseLinkedList: Problem = {
     
     // Iterative trace
     if (headArray.length === 0) {
-      t.step(1, "The list is empty, return null.", snapshot(), true);
+      t.step(traceType === "iterative" ? 13 : 17, "The list is empty, return null.", snapshot(), true);
       return t.frames;
     }
     
     if (traceType === "iterative") {
       // Iterative approach
-      t.step(1, "Start iterative reversal with prev = None, curr = head.", snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
+      t.step(6, "Start iterative reversal with prev = null, curr = head.", snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
       
       let prev: ListNode | null = null;
       let curr: ListNode | null = head;
@@ -192,7 +188,7 @@ export const reverseLinkedList: Problem = {
         const nextTemp = curr.next;
         
         // Show current state
-        t.step(2, `Iteration ${iteration}: curr points to node with value ${curr.val}, next is ${nextTemp ? `node[${currIdx + 1}]` : "null"}.`, 
+        t.step(8, `Iteration ${iteration}: curr points to node with value ${curr.val}, next is ${nextTemp ? `node[${currIdx + 1}]` : "null"}.`,
           snapshot({ allNodes: [{ index: currIdx, tone: "active" }] }));
         
         // Reverse the pointer
@@ -204,41 +200,42 @@ export const reverseLinkedList: Problem = {
         iteration++;
         
         if (curr) {
-          t.step(3, `Reversed pointer. Now prev = node[${currIdx}] (value ${prev.val}), curr moves to next node.`,
+          t.step(11, `Reversed pointer. Now prev = node[${currIdx}] (value ${prev.val}), curr moves to next node.`,
             snapshot({ allNodes: [{ index: currIdx, tone: "active" }] }));
         } else {
-          t.step(3, `Reversed final pointer. curr is now null, prev is the new head (value ${prev.val}).`,
+          t.step(11, `Reversed final pointer. curr is now null, prev is the new head (value ${prev.val}).`,
             snapshot({ allNodes: [{ index: currIdx, tone: "active" }] }));
         }
       }
       
-      t.step(4, "Return prev as the new head of the reversed list.", snapshot({ allNodes: [{ index: headArray.length - 1, tone: "found" }] }), true);
+      t.step(13, "Return prev as the new head of the reversed list.", snapshot({ allNodes: [{ index: headArray.length - 1, tone: "found" }] }), true);
     } else {
       // Recursive trace
-      t.step(1, "Start recursive reversal with head pointing to node with value " + headArray[0] + ".", snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
+      t.step(16, "Start recursive reversal with head pointing to node with value " + headArray[0] + ".", snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
       
-      const recurse = (node: ListNode | null, depth: number): void => {
+      const recurse = (node: ListNode | null): void => {
         if (!node) return;
         
         if (!node.next) {
-          t.step(1 + depth, "Base case: reached last node (value " + node.val + "). Return it as new head.", 
+          t.step(17, "Base case: reached last node (value " + node.val + "). Return it as new head.",
             snapshot({ allNodes: [{ index: 0, tone: "found" }] }));
           return;
         }
         
-        t.step(2 + depth, "Recursive call: reversing sublist starting at node with value " + node.val + ".", 
+        t.step(18, "Recursive call: reversing sublist starting at node with value " + node.val + ".",
           snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
-        recurse(node.next, depth + 2);
+        recurse(node.next);
         
-        t.step(3 + depth, "Unwinding: reversing pointer for node with value " + node.val + ".", 
+        t.step(19, "Unwinding: reversing pointer for node with value " + node.val + ".",
           snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
         node.next.next = node;
         node.next = null;
+        t.step(20, "Clear the original forward pointer.", snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
       };
       
-      recurse(head, 0);
+      recurse(head);
       
-      t.step(100, "Recursive reversal complete. Return the new head.", snapshot({ allNodes: [{ index: headArray.length - 1, tone: "found" }] }), true);
+      t.step(21, "Recursive reversal complete. Return the new head.", snapshot({ allNodes: [{ index: headArray.length - 1, tone: "found" }] }), true);
     }
     
     return t.frames;
