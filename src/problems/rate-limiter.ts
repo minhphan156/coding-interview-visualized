@@ -361,7 +361,7 @@ export const rateLimiter: Problem = {
   ],
   guide: {
     why: {
-      intro: "Every public API needs to stop one client from using up shared capacity. This project tests:",
+      intro: "Many public APIs use rate limits to prevent one client from using up shared capacity. This project tests:",
       points: [
         "Can you keep per-client, per-endpoint state in a hash map?",
         "Can you implement both a precise sliding window and a burst-friendly token bucket?",
