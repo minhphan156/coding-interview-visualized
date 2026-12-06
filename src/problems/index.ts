@@ -4,6 +4,7 @@ import { maximumAverageSubarrayI } from "./maximum-average-subarray-i";
 import { mergeStringsAlternately } from "./merge-strings-alternately";
 import { moveZeroes } from "./move-zeroes";
 import { numberOfIslands } from "./number-of-islands";
+import { numberOfRecentCalls } from "./number-of-recent-calls";
 import { rateLimiter } from "./rate-limiter";
 import { reverseLinkedList } from "./reverse-linked-list";
 import { twoSum } from "./two-sum";
@@ -14,6 +15,7 @@ export const problems: Problem[] = [
   containerWithMostWater,
   validParentheses,
   numberOfIslands,
+  numberOfRecentCalls,
   mergeStringsAlternately,
   moveZeroes,
   maximumAverageSubarrayI,
