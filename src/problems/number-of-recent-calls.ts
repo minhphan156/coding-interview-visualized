@@ -22,15 +22,18 @@ export const numberOfRecentCalls: Problem = {
   pattern: "Queue / sliding window",
   tags: ["Queue", "Sliding Window", "Data Stream"],
   description: [
-    "Implement RecentCounter, which starts with zero requests. ping(t) adds a request at time t in milliseconds and returns the number in the inclusive range [t - 3000, t].",
-    "Each call to ping has a strictly larger timestamp than the previous call.",
+    "You have a RecentCounter class which counts the number of recent requests within a certain time frame.",
+    "Implement the RecentCounter class:",
+    "RecentCounter() Initializes the counter with zero recent requests.",
+    "int ping(int t) Adds a new request at time t, where t represents some time in milliseconds, and returns the number of requests that have happened in the inclusive range [t - 3000, t], that is, the new request plus every earlier request that is no more than 3000 milliseconds older.",
+    "It is guaranteed that every call to ping uses a strictly larger value of t than the previous call.",
   ],
   examples: [{
     input: '["RecentCounter", "ping", "ping", "ping", "ping"]\n[[], [1], [100], [3001], [3002]]',
     output: "[null, 1, 2, 3, 3]",
-    explanation: "ping(1): requests = [1], range [-2999, 1], return 1\nping(100): requests = [1, 100], range [-2900, 100], return 2\nping(3001): requests = [1, 100, 3001], range [1, 3001], return 3\nping(3002): requests = [1, 100, 3001, 3002], range [2, 3002], return 3. The retained queue is [100, 3001, 3002].",
+    explanation: "RecentCounter recentCounter = new RecentCounter();\nrecentCounter.ping(1);     // requests = [1], range is [-2999,1], return 1\nrecentCounter.ping(100);   // requests = [1, 100], range is [-2900,100], return 2\nrecentCounter.ping(3001);  // requests = [1, 100, 3001], range is [1,3001], return 3\nrecentCounter.ping(3002);  // requests = [1, 100, 3001, 3002], range is [2,3002], return 3",
   }],
-  constraints: ["1 <= t <= 10⁹", "Timestamps are strictly increasing.", "At most 10⁴ calls to ping."],
+  constraints: ["1 <= t <= 109", "Each test case will call ping with strictly increasing values of t.", "At most 104 calls will be made to ping."],
   keyIdeas: ["Keep recent timestamps in a queue, oldest first.", "Append each new timestamp, then remove timestamps strictly older than t − 3000.", "The queue length is the answer; equality with the boundary stays in the queue."],
   guide: {
     why: { intro: "A queue maintains a moving time window efficiently.", points: ["The oldest request is always at the front.", "Each timestamp enters and leaves at most once. A traffic dashboard could count timestamp-ordered requests in the inclusive rolling 3,000 ms window to show current activity; counting alone does not enforce a limit."] },

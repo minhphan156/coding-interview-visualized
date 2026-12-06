@@ -19,4 +19,6 @@ A problem that copies a solution from elsewhere (for example `src/problems/rate-
 
 ## New problems
 
+Reproduce user-supplied or project-original problem statements verbatim, including meaningful formatting, examples, and constraints. Verify the source and its authority for each addition, exclude unrelated site chrome, and flag missing or unpermitted text instead of presenting a paraphrase as original.
+
 Every displayed solution and alternate approach must be TypeScript. Keep the language label, syntax, trace statements, and one-based line mappings aligned. Verify all presets and both code and guide views.
