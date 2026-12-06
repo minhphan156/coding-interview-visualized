@@ -6,5 +6,6 @@ Documentation-only study notes for backend APIs and system design interviews. St
 
 - [URL shortener](url-shortener/README.md): prior study guide and checkpoint.
 - [Payment system](payment-api/README.md): [complete proposed interview reference](payment-api/solution.md) and [requirements coverage](payment-api/coverage.md); teacher-led lessons remain in progress. [Resume here](payment-api/RESUME.md).
+- [WebRTC](webrtc/README.md): peer-to-peer real-time communication — signaling, STUN, and TURN. Basics taught December 6, 2026; study in progress.
 
 The payment reference now covers the source’s publicly visible core and reliability/security/scale topics. It is documentation, not an implemented or load-tested system. Earlier checkpoints retain the actual teaching history; reference completion does not mark a topic mastered.
