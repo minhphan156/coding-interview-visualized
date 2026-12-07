@@ -55,27 +55,28 @@ export const numberOfRecentCalls: Problem = {
     if (times.some((value, i) => i > 0 && value <= times[i - 1])) throw new Error("Timestamps must be strictly increasing.");
     const tracer = new Tracer();
     const queue: number[] = [];
+    let head = 0;
     const results: number[] = [];
     let current = times[0];
     const snapshot = (): Viz[] => [
-      { kind: "array", id: "queue", label: "retained queue (oldest first)", values: [...queue] },
-      { kind: "vars", id: "vars", label: "variables", vars: { t: current, boundary: current - 3000, count: queue.length, results: `[${results.join(", ")}]` } },
+      { kind: "array", id: "queue", label: "retained queue (oldest first)", values: queue.slice(head) },
+      { kind: "vars", id: "vars", label: "variables", vars: { t: current, boundary: current - 3000, queue: `[${queue.join(", ")}]`, head, count: queue.length - head, results: `[${results.join(", ")}]` } },
     ];
-    tracer.step(2, "Initialize an empty queue.", snapshot());
+    tracer.step(2, "Initialize an empty queue with head = 0.", snapshot());
     for (const time of times) {
       current = time;
       queue.push(time);
       tracer.step(6, `Append ${time} to the queue.`, snapshot());
       while (true) {
-        const oldest = queue[0];
+        const oldest = queue[head];
         const evict = oldest < time - 3000;
         tracer.step(7, `${oldest} ${evict ? "<" : "≥"} ${time - 3000}: ${evict ? "evict the oldest request" : "the oldest request stays, including equality"}.`, snapshot());
         if (!evict) break;
-        queue.shift();
-        tracer.step(8, `Remove ${oldest} from the front.`, snapshot());
+        head++;
+        tracer.step(8, `Advance head past ${oldest} (head is now ${head}); ${oldest} stays in queue but is no longer counted.`, snapshot());
       }
-      results.push(queue.length);
-      tracer.step(10, `Return ${queue.length} for ping(${time}).`, snapshot(), results.length === times.length);
+      results.push(queue.length - head);
+      tracer.step(10, `Return queue.length − head = ${queue.length} − ${head} = ${queue.length - head} for ping(${time}).`, snapshot(), results.length === times.length);
     }
     return tracer.frames;
   },

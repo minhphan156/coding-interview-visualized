@@ -21,6 +21,8 @@ test('example retains the inclusive boundary then evicts it', () => {
   const frames = problem.trace({ times: [1, 100, 3001, 3002] });
   const returns = frames.filter((frame) => frame.line === 10);
   assert.deepEqual(returns.map((frame) => frame.structures[1].vars.count), [1, 2, 3, 3]);
+  assert.deepEqual(returns.map((frame) => frame.structures[1].vars.queue), ['[1]', '[1, 100]', '[1, 100, 3001]', '[1, 100, 3001, 3002]']);
+  assert.deepEqual(returns.map((frame) => frame.structures[1].vars.head), [0, 0, 0, 1]);
   assert.deepEqual(returns[2].structures[0].values, [1, 100, 3001]);
   assert.deepEqual(returns[3].structures[0].values, [100, 3001, 3002]);
   assert.equal(frames.filter((frame) => frame.done).length, 1);
@@ -30,6 +32,8 @@ test('example retains the inclusive boundary then evicts it', () => {
 test('a large gap evicts multiple requests', () => {
   const frames = problem.trace({ times: [1, 100, 200, 5000] });
   assert.deepEqual(frames.at(-1).structures[0].values, [5000]);
+  assert.equal(frames.at(-1).structures[1].vars.queue, '[1, 100, 200, 5000]');
+  assert.equal(frames.at(-1).structures[1].vars.head, 3);
   assert.equal(frames.filter((frame) => frame.line === 8).length, 3);
 });
 
