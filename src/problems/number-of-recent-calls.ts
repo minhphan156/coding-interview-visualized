@@ -57,10 +57,10 @@ export const numberOfRecentCalls: Problem = {
     const queue: number[] = [];
     let head = 0;
     const results: number[] = [];
-    let current = times[0];
+    let current: number | undefined;
     const snapshot = (): Viz[] => [
       { kind: "array", id: "queue", label: "retained queue (oldest first)", values: queue.slice(head) },
-      { kind: "vars", id: "vars", label: "variables", vars: { t: current, boundary: current - 3000, queue: `[${queue.join(", ")}]`, head, count: queue.length - head, results: `[${results.join(", ")}]` } },
+      { kind: "vars", id: "vars", label: "variables", vars: { ...(current !== undefined ? { t: current } : {}), queue: `[${queue.join(", ")}]`, head } },
     ];
     tracer.step(2, "Initialize an empty queue with head = 0.", snapshot());
     for (const time of times) {
