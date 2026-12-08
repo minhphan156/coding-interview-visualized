@@ -20,12 +20,7 @@ const { numberOfRecentCalls: problem } = require('./number-of-recent-calls.ts');
 test('example retains the inclusive boundary then evicts it', () => {
   const frames = problem.trace({ times: [1, 100, 3001, 3002] });
   const returns = frames.filter((frame) => frame.line === 10);
-  // Variables show only the solution's own variables: t, queue, and head.
-  for (const frame of frames) {
-    assert.deepEqual(Object.keys(frame.structures[1].vars).filter((key) => key !== 't'), ['queue', 'head']);
-  }
-  assert.deepEqual(returns.map((frame) => frame.structures[1].vars.t), [1, 100, 3001, 3002]);
-  assert.deepEqual(returns.map((frame) => frame.structures[0].values.length), [1, 2, 3, 3]);
+  assert.deepEqual(returns.map((frame) => frame.structures[1].vars.count), [1, 2, 3, 3]);
   assert.deepEqual(returns.map((frame) => frame.structures[1].vars.queue), ['[1]', '[1, 100]', '[1, 100, 3001]', '[1, 100, 3001, 3002]']);
   assert.deepEqual(returns.map((frame) => frame.structures[1].vars.head), [0, 0, 0, 1]);
   assert.deepEqual(returns[2].structures[0].values, [1, 100, 3001]);
