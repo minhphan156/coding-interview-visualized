@@ -36,14 +36,6 @@ yarn-error.log*
 # vercel
 .vercel
 
-# study progress (done checks) stays on this machine
-/progress.json
-/progress.json.tmp
-
-# study planning (daily checklist) stays on this machine
-/planning.json
-/planning.json.tmp
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts

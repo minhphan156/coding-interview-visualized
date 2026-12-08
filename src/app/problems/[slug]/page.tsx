@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -19,7 +21,16 @@ export async function generateMetadata({ params }: PageProps<"/problems/[slug]">
 async function ProblemContent({ params }: { params: Params }) {
   const { slug } = await params;
   if (!getProblem(slug)) notFound();
-  return <Visualizer slug={slug} />;
+  // A note committed at notes/<slug>.md is baked in at build time as the
+  // starting note. The user's own edits live only in their browser's
+  // localStorage and override this seed (see NotesPanel).
+  let noteSeed = "";
+  try {
+    noteSeed = await readFile(path.join(process.cwd(), "notes", `${slug}.md`), "utf8");
+  } catch {
+    noteSeed = "";
+  }
+  return <Visualizer slug={slug} noteSeed={noteSeed} />;
 }
 
 function ProblemSkeleton() {

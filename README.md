@@ -11,7 +11,17 @@ Each problem page shows:
 - **Recall mode**: code lines stay blurred until the walkthrough reaches them, so you can practise saying the next line from memory.
 - **A study guide** for each problem: WHY it exists, WHAT it asks, HOW to solve it (with the code), its COMPLEXITY, and the PITFALL to avoid.
 - **Custom input**: try your own test cases or one of the presets.
-- **Notes**: a Notes tab per problem for your own notes. They save as you type to `notes/<problem>.md` in the project folder, so you can commit them with the rest of the repo.
+- **Notes**: a Notes tab per problem for your own notes. They save as you type, in your browser's local storage only (see below).
+
+## Live site
+
+**https://minhphan156.github.io/coding-interview-visualized/**
+
+Every push to `main` rebuilds and redeploys it via the GitHub Actions workflow in `.github/workflows/deploy-pages.yml` (static export, `GITHUB_PAGES=true` in `next.config.ts`).
+
+## Where your data lives
+
+The site is a static export — there is no server, and nothing you do in the app is sent anywhere or written into this repo. Your notes, your done checks, and your planning entries are stored **only in your own browser's local storage**, on your own machine. Clearing the browser's site data clears them. A note file committed at `notes/<problem>.md` is baked in at build time as the starting note for that problem; your edits override it locally and never leave your browser.
 
 ## Running locally
 

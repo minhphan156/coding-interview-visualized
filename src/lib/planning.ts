@@ -30,7 +30,6 @@ const EMPTY: PlanningEntry[] = [];
 
 let state: PlanningEntry[] = EMPTY;
 let loaded = false;
-let savePending = false;
 const listeners = new Set<() => void>();
 
 function parse(raw: string | null): PlanningEntry[] {
@@ -53,88 +52,31 @@ function setState(next: PlanningEntry[]) {
   listeners.forEach((l) => l());
 }
 
-function saveToFile(entries: PlanningEntry[]) {
-  fetch("/api/planning", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(entries),
-  }).catch((e) => console.error("Saving planning failed:", e));
+function createDefaultEntry(): PlanningEntry {
+  const today = new Date().toISOString().split("T")[0];
+  return {
+    date: today,
+    leetcode: { problems: [], minutes: 30, completed: false },
+    systemDesign: { topic: "System Design Basics", notes: [], completed: false },
+    backendProject: { project: "MUSE Project", tasks: [], completed: false },
+    review: { completed: false, notes: "" },
+  };
 }
 
-async function load() {
+function load() {
+  // User data lives only in this browser's localStorage. The site is a
+  // static export (GitHub Pages), so there is no server or repo file to
+  // save to — planning stays on the user's own machine.
   state = parse(window.localStorage.getItem(STORAGE_KEY));
-  listeners.forEach((l) => l());
-  try {
-    const res = await fetch("/api/planning");
-    if (!res.ok) throw new Error(`Loading planning failed with status ${res.status}`);
-    const fromFile = ((await res.json()) as { entries: PlanningEntry[] }).entries;
-    if (fromFile.length > 0) {
-      setState(fromFile);
-    } else if (state.length === 0) {
-      // Create default entry for today
-      const today = new Date().toISOString().split("T")[0];
-      const defaultEntry: PlanningEntry = {
-        date: today,
-        leetcode: {
-          problems: [],
-          minutes: 30,
-          completed: false,
-        },
-        systemDesign: {
-          topic: "System Design Basics",
-          notes: [],
-          completed: false,
-        },
-        backendProject: {
-          project: "MUSE Project",
-          tasks: [],
-          completed: false,
-        },
-        review: {
-          completed: false,
-          notes: "",
-        },
-      };
-      setState([defaultEntry]);
-      saveToFile([defaultEntry]);
-    }
-  } catch (e) {
-    console.error(e);
-    // Ensure we have at least today's entry
-    if (state.length === 0) {
-      const today = new Date().toISOString().split("T")[0];
-      const defaultEntry: PlanningEntry = {
-        date: today,
-        leetcode: {
-          problems: [],
-          minutes: 30,
-          completed: false,
-        },
-        systemDesign: {
-          topic: "System Design Basics",
-          notes: [],
-          completed: false,
-        },
-        backendProject: {
-          project: "MUSE Project",
-          tasks: [],
-          completed: false,
-        },
-        review: {
-          completed: false,
-          notes: "",
-        },
-      };
-      setState([defaultEntry]);
-    }
-  }
+  if (state.length === 0) setState([createDefaultEntry()]);
+  else listeners.forEach((l) => l());
 }
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
   if (!loaded) {
     loaded = true;
-    void load();
+    load();
   }
   const onStorage = (e: StorageEvent) => {
     if (e.key !== STORAGE_KEY) return;
@@ -155,14 +97,6 @@ export function usePlanningEntries(): PlanningEntry[] {
 
 export function updatePlanningEntries(entries: PlanningEntry[]) {
   setState(entries);
-  // Debounce save to avoid too many writes
-  if (!savePending) {
-    savePending = true;
-    setTimeout(() => {
-      savePending = false;
-      saveToFile(entries);
-    }, 500);
-  }
 }
 
 /** Get problems that aren't in the user's done list (not yet completed) */

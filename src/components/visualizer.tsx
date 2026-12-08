@@ -64,7 +64,7 @@ function layoutClass(viz: Viz) {
   return "w-full";
 }
 
-export function Visualizer({ slug }: { slug: string }) {
+export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: string }) {
   const problem = getProblem(slug)!;
   const [values, setValues] = useState<InputValues>(problem.presets[0]?.values ?? {});
   const [draft, setDraft] = useState<InputValues>(values);
@@ -389,7 +389,7 @@ export function Visualizer({ slug }: { slug: string }) {
         )}
       </TabsContent>
       <TabsContent value="notes" className={cn("pt-1", isDesktop && "min-h-0 overflow-y-auto")}>
-        <NotesPanel slug={problem.slug} title={problemHeading(problem)} />
+        <NotesPanel slug={problem.slug} title={problemHeading(problem)} seed={noteSeed} />
       </TabsContent>
     </Tabs>
   </aside>
