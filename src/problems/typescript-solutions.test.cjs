@@ -45,6 +45,8 @@ test('converted snippets execute their stated algorithms on representative input
   assert.equal(solution('container-with-most-water', 'maxArea([1,8,6,2,5,4,8,3,7])'), 49);
   assert.equal(solution('valid-parentheses', 'isValid("{[()]}")'), true);
   assert.equal(solution('valid-parentheses', 'isValid("([)]")'), false);
+  assert.equal(solution('removing-stars-from-a-string', 'removeStars("leet**cod*e")'), 'lecoe');
+  assert.equal(solution('removing-stars-from-a-string', 'removeStars("erase*****")'), '');
   assert.equal(solution('number-of-islands', 'numIslands([["1","1","0"],["0","1","0"],["0","0","1"]])'), 2);
   assert.equal(JSON.stringify(solution('number-of-recent-calls', 'const c = new RecentCounter(); [1,100,3001,3002,7000].map(t => c.ping(t))')), '[1,2,3,3,1]');
   for (const method of ['reverseList', 'reverseListRecursive']) {
