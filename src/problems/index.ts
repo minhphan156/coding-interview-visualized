@@ -1,5 +1,6 @@
 import type { Problem } from "@/lib/viz/types";
 import { containerWithMostWater } from "./container-with-most-water";
+import { findTheHighestAltitude } from "./find-the-highest-altitude";
 import { maximumAverageSubarrayI } from "./maximum-average-subarray-i";
 import { mergeStringsAlternately } from "./merge-strings-alternately";
 import { moveZeroes } from "./move-zeroes";
@@ -20,6 +21,7 @@ export const problems: Problem[] = [
   mergeStringsAlternately,
   moveZeroes,
   maximumAverageSubarrayI,
+  findTheHighestAltitude,
   rateLimiter,
   reverseLinkedList,
   removingStarsFromAString,

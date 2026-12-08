@@ -43,6 +43,8 @@ test('registered solutions are TypeScript and presets point to code lines', () =
 test('converted snippets execute their stated algorithms on representative inputs', () => {
   assert.equal(JSON.stringify(solution('two-sum', 'twoSum([3, 3], 6)')), '[0,1]');
   assert.equal(solution('container-with-most-water', 'maxArea([1,8,6,2,5,4,8,3,7])'), 49);
+  assert.equal(solution('find-the-highest-altitude', 'largestAltitude([-5, 1, 5, 0, -7])'), 1);
+  assert.equal(solution('find-the-highest-altitude', 'largestAltitude([-4, -3, -2, -1, 4, 3, 2])'), 0);
   assert.equal(solution('valid-parentheses', 'isValid("{[()]}")'), true);
   assert.equal(solution('valid-parentheses', 'isValid("([)]")'), false);
   assert.equal(solution('removing-stars-from-a-string', 'removeStars("leet**cod*e")'), 'lecoe');
