@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ProblemLibrary } from "@/components/problem-library";
 import { problems } from "@/problems";
 
@@ -13,6 +14,7 @@ export default function Home() {
           Step through animated walkthroughs that sync the data structures with the code. Then turn on recall
           mode and try to write the next line from memory.
         </p>
+        <Link href="/system-design/infographics" className="mt-4 inline-block text-sm text-violet-300 underline underline-offset-4 hover:text-violet-200 focus-visible:outline-2 focus-visible:outline-offset-4">System design infographics →</Link>
         <p className="mt-4 text-sm text-muted-foreground">
           {problems.length} problem{problems.length === 1 ? "" : "s"} visualized
         </p>
