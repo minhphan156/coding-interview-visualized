@@ -48,7 +48,7 @@ A problem (the `Problem` type in `src/lib/viz/types.ts`) contains:
 - `keyIdeas` (the general idea, step by step), `guide` (why, what, how and pitfalls) and `complexity`, all shown on the Guide tab
 - `code`, the solution exactly as you want to learn it (TypeScript)
 - `inputs` and `presets`, the editable test cases
-- `trace(input)`, which re-implements the solution and records a `Frame` at each step. A frame holds the 1-based code line, a message, and a snapshot of the data structures to draw (`array`, `map`, `stack`, `grid` or `vars`).
+- `trace(input)`, which re-implements the solution and records a `Frame` at each step. A frame holds the 1-based code line, a message, and a snapshot of the data structures to draw (`array`, `map`, `stack`, `grid`, `tree` or `vars`).
 
 `src/problems/merge-strings-alternately.ts` is a short example to copy from.
 

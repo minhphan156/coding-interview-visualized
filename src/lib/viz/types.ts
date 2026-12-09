@@ -47,6 +47,17 @@ export type GridViz = {
   cursor?: { r: number; c: number };
 };
 
+export type TreeViz = {
+  kind: "tree";
+  id: string;
+  label: string;
+  /** Positioned by row (depth, root = 0) and col (in-order index, so the tree never overlaps). */
+  nodes: { id: string; value: Primitive; row: number; col: number }[];
+  edges: { from: string; to: string }[];
+  tones?: Record<string, Tone>;
+  activeId?: string;
+};
+
 export type VarsViz = {
   kind: "vars";
   id: string;
@@ -55,7 +66,7 @@ export type VarsViz = {
   changed?: string[];
 };
 
-export type Viz = ArrayViz | MapViz | StackViz | GridViz | VarsViz;
+export type Viz = ArrayViz | MapViz | StackViz | GridViz | TreeViz | VarsViz;
 
 export type Frame = {
   /** 1-based line in the problem's solution code. */

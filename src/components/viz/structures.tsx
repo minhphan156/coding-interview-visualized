@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import type { ArrayViz, GridViz, MapViz, StackViz, VarsViz, Viz } from "@/lib/viz/types";
+import type { ArrayViz, GridViz, MapViz, StackViz, TreeViz, VarsViz, Viz } from "@/lib/viz/types";
 import { barTone, cellTone, formatValue, pointerTone, spanTone } from "./tones";
 
 const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
@@ -249,6 +249,61 @@ function GridView({ viz }: { viz: GridViz }) {
   );
 }
 
+function TreeView({ viz }: { viz: TreeViz }) {
+  if (viz.nodes.length === 0) {
+    return (
+      <div className="flex h-12 w-28 items-center justify-center rounded-lg border border-dashed border-border font-mono text-sm text-muted-foreground">
+        empty tree
+      </div>
+    );
+  }
+  const CELL_W = 56;
+  const CELL_H = 68;
+  const NODE = 44;
+  const cols = Math.max(...viz.nodes.map((n) => n.col)) + 1;
+  const rows = Math.max(...viz.nodes.map((n) => n.row)) + 1;
+  const width = cols * CELL_W;
+  const height = rows * CELL_H;
+  const center = (n: { row: number; col: number }) => ({ x: n.col * CELL_W + CELL_W / 2, y: n.row * CELL_H + CELL_H / 2 });
+  const byId = new Map(viz.nodes.map((n) => [n.id, n]));
+  return (
+    <div className="overflow-x-auto pb-1">
+      <div className="relative" style={{ width, height }}>
+        <svg className="absolute inset-0" width={width} height={height} aria-hidden="true">
+          {viz.edges.map((e) => {
+            const from = byId.get(e.from);
+            const to = byId.get(e.to);
+            if (!from || !to) return null;
+            const a = center(from);
+            const b = center(to);
+            return <line key={`${e.from}-${e.to}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth={2} className="stroke-zinc-600" />;
+          })}
+        </svg>
+        {viz.nodes.map((n) => {
+          const tone = viz.tones?.[n.id];
+          const isActive = viz.activeId === n.id;
+          const c = center(n);
+          return (
+            <motion.div
+              key={n.id}
+              initial={{ opacity: 0, scale: 0.5 }}
+              animate={{ opacity: 1, scale: isActive || tone === "found" ? 1.12 : 1 }}
+              transition={spring}
+              className={cn(
+                "absolute flex items-center justify-center rounded-full border-2 font-mono text-base font-semibold transition-colors duration-300",
+                cellTone[tone ?? "default"],
+              )}
+              style={{ width: NODE, height: NODE, left: c.x - NODE / 2, top: c.y - NODE / 2 }}
+            >
+              {formatValue(n.value)}
+            </motion.div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function VarsView({ viz }: { viz: VarsViz }) {
   const entries = Object.entries(viz.vars);
   return (
@@ -289,6 +344,7 @@ export function StructureView({ viz }: { viz: Viz }) {
       {viz.kind === "map" && <MapView viz={viz} />}
       {viz.kind === "stack" && <StackView viz={viz} />}
       {viz.kind === "grid" && <GridView viz={viz} />}
+      {viz.kind === "tree" && <TreeView viz={viz} />}
       {viz.kind === "vars" && <VarsView viz={viz} />}
     </section>
   );
