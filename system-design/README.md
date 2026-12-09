@@ -2,6 +2,10 @@
 
 Documentation-only study notes for backend APIs and system design interviews. Start by reading [AGENTS.md](AGENTS.md), then the selected problem's notes and resumption checkpoint.
 
+## Infographics
+
+- [Infographics](infographics/README.md): one-page visual explainers for flipping through and reviewing concepts — starting with Layers 3, 4, & 7 (how the internet moves data).
+
 ## Problems
 
 - [URL shortener](url-shortener/README.md): prior study guide and checkpoint.

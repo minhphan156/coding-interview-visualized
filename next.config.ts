@@ -27,6 +27,7 @@ const cssRule = {
 
 const nextConfig: NextConfig = isGitHubPages
   ? {
+      env: { NEXT_PUBLIC_GALLERY_BASE_PATH: basePath },
       output: "export",
       basePath,
       trailingSlash: true,
@@ -34,6 +35,7 @@ const nextConfig: NextConfig = isGitHubPages
       ...cssRule,
     }
   : {
+      env: { NEXT_PUBLIC_GALLERY_BASE_PATH: "" },
       cacheComponents: true,
       partialPrefetching: true,
       allowedDevOrigins: ["127.0.0.1"],
