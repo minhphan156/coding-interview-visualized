@@ -23,7 +23,7 @@ Every push to `main` rebuilds and redeploys it via the GitHub Actions workflow i
 
 ## Where your data lives
 
-The site is a static export — there is no server, and nothing you do in the app is sent anywhere or written into this repo. Your notes, your done checks, and your planning entries are stored **only in your own browser's local storage**, on your own machine. Clearing the browser's site data clears them. A note file committed at `notes/<problem>.md` is baked in at build time as the starting note for that problem; your edits override it locally and never leave your browser.
+The site is a static export — there is no server, and nothing you do in the app is sent anywhere or written into this repo. Your notes, done checks, planning entries, and flash-card progress are stored **only in your own browser's local storage**, on your own machine. Clearing the browser's site data clears them. Only reviewed starter notes are baked in at build time; see [SETUP.md](SETUP.md) for the allowlist policy. Your edits override a starter note locally and never leave your browser.
 
 ## Running locally
 
