@@ -1,12 +1,13 @@
 import { Tracer, expectIntArray } from "@/lib/viz/tracer";
-import type { Problem, Viz } from "@/lib/viz/types";
+import type { Problem, Tone, Viz } from "@/lib/viz/types";
 
 const code = `class ListNode {
   constructor(public val = 0, public next: ListNode | null = null) {}
 }
 
 function reverseList(head: ListNode | null): ListNode | null {
-  let prev: ListNode | null = null, curr = head;
+  let prev: ListNode | null = null;
+  let curr: ListNode | null = head;
   while (curr) {
     const nextTemp: ListNode | null = curr.next;
     curr.next = prev;
@@ -24,220 +25,178 @@ function reverseListRecursive(head: ListNode | null): ListNode | null {
   return newHead;
 }`;
 
-// Linked list helper functions
-function createLinkedList(arr: number[]): ListNode | null {
-  if (arr.length === 0) return null;
-  const head = new ListNode(arr[0]);
-  let current = head;
-  for (let i = 1; i < arr.length; i++) {
-    current.next = new ListNode(arr[i]);
-    current = current.next;
-  }
-  return head;
-}
-
-class ListNode {
-  val: number;
-  next: ListNode | null;
-  constructor(val: number = 0, next: ListNode | null = null) {
-    this.val = val;
-    this.next = next;
-  }
-}
-
-type NodeTone = "active" | "muted" | "found";
+type SnapshotOptions = {
+  pointers?: { name: string; index: number | null; tone?: Tone }[];
+  active?: number;
+  found?: Set<number>;
+  stack?: number[];
+  vars?: Record<string, number | string>;
+  changed?: string[];
+};
 
 export const reverseLinkedList: Problem = {
   slug: "reverse-linked-list",
   number: 206,
   title: "Reverse Linked List",
   difficulty: "Easy",
-  pattern: "Linked List reversal (iterative or recursive)",
+  pattern: "Linked List reversal",
   tags: ["Linked List", "Recursion"],
-  description: [
-    "Given the head of a singly linked list, reverse the list, and return the reversed list.",
+  description: ["Given the head of a singly linked list, reverse the list, and return the reversed list."],
+  examples: [
+    { input: "head = [1,2,3,4,5]", output: "[5,4,3,2,1]" },
+    { input: "head = [1,2]", output: "[2,1]" },
+    { input: "head = []", output: "[]" },
   ],
-  constraints: [
-    "The number of nodes in the list is the range [0, 5000].",
-    "-5000 <= Node.val <= 5000",
-  ],
+  constraints: ["The number of nodes in the list is the range [0, 5000].", "-5000 <= Node.val <= 5000"],
   followUp: "A linked list can be reversed either iteratively or recursively. Could you implement both?",
   keyIdeas: [
-    "Iterative: Maintain three pointers (prev, curr, next_temp) and reverse pointers one at a time.",
-    "Recursive: Reach the end of the list, then reverse pointers while returning up the call stack.",
-    "Iterative uses O(1) space, recursive uses O(n) space for the call stack.",
+    "Before changing curr.next, save the rest of the list in nextTemp. Otherwise, the unreversed nodes become unreachable.",
+    "Point curr.next backward to prev, then move prev and curr one node forward.",
+    "When curr reaches null, prev is the new head. The recursive version performs the same rewiring while the call stack unwinds.",
   ],
   guide: {
     why: {
-      intro: "This problem tests understanding of linked list pointer manipulation and recursion. It appears in interviews to evaluate:",
+      intro: "This is the foundation of in-place linked-list manipulation. It tests:",
       points: [
-        "Can you visualize pointer manipulation in a linked list?",
-        "Can you convert an iterative solution to recursive (or vice versa)?",
-        "Do you understand the space complexity tradeoff between iteration and recursion?",
+        "Can you update pointers without losing access to the rest of the list?",
+        "Can you maintain a small, precise loop invariant: prev is reversed, curr is not?",
+        "Can you express the same transformation recursively and reason about the call stack?",
       ],
-      analogy: "Think of reversing a physical train: iterative is like walking along the train, redirecting each carriage's coupling backward one by one. Recursive is like sending a message to the last carriage to lead the reversal, with each carriage passing the baton while reversing its own coupling. When mutation is acceptable, an activity feed stored as a singly linked chain can reverse its links to traverse and display records in the opposite order.",
+      analogy:
+        "Imagine walking along a one-way chain of hikers. Before each hiker turns around to point at the person behind them, you note who is still ahead. Then you advance using that saved note.",
     },
     what: {
-      summary: "Reverse the direction of all next pointers in a singly linked list so the last node becomes the first.",
+      summary: "Reverse every next pointer so the original tail becomes the new head.",
       examples: [
-        {
-          text: "[1,2,3,4,5] → [5,4,3,2,1]",
-          note: "Full list reversal",
-        },
-        {
-          text: "[1,2] → [2,1]",
-          note: "Two-node list",
-        },
-        {
-          text: "[] → []",
-          note: "Empty list returns empty",
-        },
+        { text: "[1,2,3,4,5] → [5,4,3,2,1]", note: "all five links change direction" },
+        { text: "[1,2] → [2,1]", note: "2 becomes the head and 1 becomes the tail" },
+        { text: "[] → []", note: "there is nothing to rewire" },
       ],
     },
     how: {
-      insight: "Key insight: for iterative, walk through the list and reverse each node's next pointer to point backward. For recursive, assume the rest of the list is already reversed, then fix the current node's pointer.",
+      insight:
+        "Key insight: split the list at curr. Everything before curr is already reversed and headed by prev; everything from curr onward is untouched. Save curr.next, reverse one link, then advance both pointers.",
     },
     pitfalls: [
-      "Forgetting to handle the empty list (head is null).",
-      "Creating a cycle by not setting the original head's next to null in recursive version.",
-      "Losing the rest of the list by overwriting next before storing it in iterative version.",
-      "Returning curr instead of prev in iterative (prev is the new head when curr becomes null).",
-      "Missing the base case in recursive (head or head.next being null).",
+      "Overwriting curr.next before saving it — that loses the untouched suffix of the list.",
+      "Returning curr — the loop ends only after curr becomes null, so prev is the new head.",
+      "Forgetting head.next = null in the recursive version — the original first link would create a cycle.",
+      "Missing the recursive base case for an empty or single-node list.",
     ],
   },
-  complexity: { time: "O(n)", space: "O(1) iterative, O(n) recursive (call stack)" },
+  complexity: { time: "O(n)", space: "O(1) iterative; O(n) recursive call stack" },
   language: "typescript",
   code,
   inputs: [
     { name: "head", label: "head", type: "json", placeholder: "[1,2,3,4,5]" },
-    { name: "traceType", label: "trace type", type: "json", placeholder: "\"iterative\"" },
+    { name: "approach", label: "approach", type: "string", placeholder: "iterative" },
   ],
   presets: [
-    { label: "Example 1 (iterative)", values: { head: "[1,2,3,4,5]", traceType: "\"iterative\"" } },
-    { label: "Example 2 (iterative)", values: { head: "[1,2]", traceType: "\"iterative\"" } },
-    { label: "Example 3 (empty)", values: { head: "[]", traceType: "\"iterative\"" } },
-    { label: "Single node", values: { head: "[42]", traceType: "\"iterative\"" } },
-    { label: "Example 1 (recursive)", values: { head: "[1,2,3,4,5]", traceType: "\"recursive\"" } },
-    { label: "Example 2 (recursive)", values: { head: "[1,2]", traceType: "\"recursive\"" } },
+    { label: "Example 1", values: { head: "[1,2,3,4,5]", approach: "iterative" } },
+    { label: "Example 2", values: { head: "[1,2]", approach: "iterative" } },
+    { label: "Empty list", values: { head: "[]", approach: "iterative" } },
+    { label: "Single node", values: { head: "[42]", approach: "iterative" } },
+    { label: "Recursive", values: { head: "[1,2,3,4,5]", approach: "recursive" } },
   ],
   trace(input) {
-    const headArray = expectIntArray(input.head, "head", 40);
-    
+    const values = expectIntArray(input.head, "head", 40);
+    if (values.some((value) => value < -5000 || value > 5000)) {
+      throw new Error("Node values must be between -5000 and 5000, as in the problem constraints.");
+    }
+    const requestedApproach = input.approach ?? input.traceType;
+    const approach = typeof requestedApproach === "string" ? requestedApproach.trim().toLowerCase() : "iterative";
+    if (approach !== "iterative" && approach !== "recursive") {
+      throw new Error('approach must be either "iterative" or "recursive".');
+    }
+
     const t = new Tracer();
-    
-    // Create linked list from input
-    const head = createLinkedList(headArray);
-    
-    // Helper to create array visualization
-    const snapshot = (
-      opts: { 
-        activeNode?: number; 
-        allNodes?: { index: number; tone: NodeTone }[] 
-      } = {}
-    ): Viz[] => {
-      const nodes: { index: number; value: number; tone: NodeTone }[] = [];
-      let current: ListNode | null = head;
-      let idx = 0;
-      while (current) {
-        let tone: NodeTone = "muted";
-        if (opts.activeNode === idx) tone = "active";
-        else if (opts.allNodes) {
-          const node = opts.allNodes.find(n => n.index === idx);
-          if (node) tone = node.tone;
-        }
-        nodes.push({ index: idx, value: current.val, tone });
-        current = current.next;
-        idx++;
+    const next: (number | null)[] = values.map((_, i) => (i + 1 < values.length ? i + 1 : null));
+
+    const snapshot = (options: SnapshotOptions = {}): Viz[] => {
+      const tones: Record<string, Tone> = {};
+      for (let i = 0; i < values.length; i++) {
+        tones[String(i)] = options.found?.has(i) ? "found" : options.active === i ? "active" : "muted";
       }
-      
-      return [
+      const structures: Viz[] = [
         {
-          kind: "array",
-          id: "linkedlist",
-          label: "linked list (values)",
-          values: nodes.map(n => n.value),
-          pointers: nodes.map(n => ({ 
-            name: `node[${n.index}]`, 
-            index: n.index, 
-            tone: n.tone 
+          kind: "linked-list",
+          id: "list",
+          label: "linked list — arrows are next pointers",
+          nodes: values.map((value, i) => ({ id: String(i), value })),
+          edges: next.flatMap((to, from) => (to === null ? [] : [{ from: String(from), to: String(to) }])),
+          pointers: (options.pointers ?? []).map((pointer) => ({
+            name: pointer.name,
+            nodeId: pointer.index === null ? null : String(pointer.index),
+            tone: pointer.tone,
           })),
-          tones: Object.fromEntries(nodes.map(n => [String(n.index), n.tone])),
+          tones,
         },
       ];
+      if (options.stack) {
+        structures.push({ kind: "stack", id: "calls", label: "recursive call stack", items: options.stack.map((i) => `reverse(${values[i]})`), topTone: "active" });
+      }
+      if (options.vars) {
+        structures.push({ kind: "vars", id: "vars", label: "variables", vars: options.vars, changed: options.changed });
+      }
+      return structures;
     };
-    
-    const traceType = typeof input.traceType === "string" ? input.traceType : "iterative";
-    
-    // Iterative trace
-    if (headArray.length === 0) {
-      t.step(traceType === "iterative" ? 13 : 17, "The list is empty, return null.", snapshot(), true);
+
+    if (values.length === 0) {
+      const line = approach === "iterative" ? 14 : 18;
+      t.step(line, approach === "iterative" ? "curr starts as null, so return prev (also null)." : "head is null, so the recursive base case returns null.", snapshot({ vars: { answer: "[]" }, changed: ["answer"] }), true);
       return t.frames;
     }
-    
-    if (traceType === "iterative") {
-      // Iterative approach
-      t.step(6, "Start iterative reversal with prev = null, curr = head.", snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
-      
-      let prev: ListNode | null = null;
-      let curr: ListNode | null = head;
-      let iteration = 0;
-      
-      while (curr) {
-        const currIdx = 0; // We always show node[0] as curr since it moves
-        
-        const nextTemp = curr.next;
-        
-        // Show current state
-        t.step(8, `Iteration ${iteration}: curr points to node with value ${curr.val}, next is ${nextTemp ? `node[${currIdx + 1}]` : "null"}.`,
-          snapshot({ allNodes: [{ index: currIdx, tone: "active" }] }));
-        
-        // Reverse the pointer
-        curr.next = prev;
-        
-        // Move prev and curr forward
+
+    if (approach === "iterative") {
+      let prev: number | null = null;
+      let curr: number | null = 0;
+      t.step(6, "Initialize prev to null. It is the head of the already-reversed prefix, which is empty.", snapshot({ pointers: [{ name: "prev", index: prev }, { name: "curr", index: curr, tone: "active" }], active: curr, vars: { reversed: "[]", remaining: `[${values.join(",")}]` } }));
+
+      while (curr !== null) {
+        t.step(8, `curr is ${values[curr]}, so reverse one more link.`, snapshot({ pointers: [{ name: "prev", index: prev }, { name: "curr", index: curr, tone: "active" }], active: curr }));
+        const nextTemp: number | null = next[curr];
+        t.step(9, `Save curr.next (${nextTemp === null ? "null" : values[nextTemp]}) before changing it.`, snapshot({ pointers: [{ name: "prev", index: prev }, { name: "curr", index: curr, tone: "active" }, { name: "nextTemp", index: nextTemp, tone: "compare" }], active: curr }));
+        next[curr] = prev;
+        t.step(10, `Redirect ${values[curr]}.next backward to ${prev === null ? "null" : values[prev]}.`, snapshot({ pointers: [{ name: "prev", index: prev }, { name: "curr", index: curr, tone: "active" }, { name: "nextTemp", index: nextTemp, tone: "compare" }], active: curr }));
         prev = curr;
+        t.step(11, `Move prev to ${values[prev]}; the reversed prefix has grown by one node.`, snapshot({ pointers: [{ name: "prev", index: prev, tone: "found" }, { name: "curr", index: curr }, { name: "nextTemp", index: nextTemp, tone: "compare" }], active: curr }));
         curr = nextTemp;
-        iteration++;
-        
-        if (curr) {
-          t.step(11, `Reversed pointer. Now prev = node[${currIdx}] (value ${prev.val}), curr moves to next node.`,
-            snapshot({ allNodes: [{ index: currIdx, tone: "active" }] }));
-        } else {
-          t.step(11, `Reversed final pointer. curr is now null, prev is the new head (value ${prev.val}).`,
-            snapshot({ allNodes: [{ index: currIdx, tone: "active" }] }));
-        }
+        t.step(12, `Move curr to ${curr === null ? "null" : values[curr]} using the saved pointer.`, snapshot({ pointers: [{ name: "prev", index: prev, tone: "found" }, { name: "curr", index: curr, tone: "active" }], active: curr ?? undefined }));
       }
-      
-      t.step(13, "Return prev as the new head of the reversed list.", snapshot({ allNodes: [{ index: headArray.length - 1, tone: "found" }] }), true);
-    } else {
-      // Recursive trace
-      t.step(16, "Start recursive reversal with head pointing to node with value " + headArray[0] + ".", snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
-      
-      const recurse = (node: ListNode | null): void => {
-        if (!node) return;
-        
-        if (!node.next) {
-          t.step(17, "Base case: reached last node (value " + node.val + "). Return it as new head.",
-            snapshot({ allNodes: [{ index: 0, tone: "found" }] }));
-          return;
-        }
-        
-        t.step(18, "Recursive call: reversing sublist starting at node with value " + node.val + ".",
-          snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
-        recurse(node.next);
-        
-        t.step(19, "Unwinding: reversing pointer for node with value " + node.val + ".",
-          snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
-        node.next.next = node;
-        node.next = null;
-        t.step(20, "Clear the original forward pointer.", snapshot({ allNodes: [{ index: 0, tone: "active" }] }));
-      };
-      
-      recurse(head);
-      
-      t.step(21, "Recursive reversal complete. Return the new head.", snapshot({ allNodes: [{ index: headArray.length - 1, tone: "found" }] }), true);
+
+      const result = [...values].reverse();
+      t.step(14, `curr is null. prev is the new head, so the answer is [${result.join(",")}].`, snapshot({ pointers: [{ name: "prev / head", index: prev, tone: "found" }, { name: "curr", index: null }], found: new Set(values.map((_, i) => i)), vars: { answer: `[${result.join(",")}]` }, changed: ["answer"] }), true);
+      return t.frames;
     }
-    
+
+    const found = new Set<number>();
+    const stack: number[] = [];
+    const reverse = (head: number): number => {
+      stack.push(head);
+      t.step(18, `Check whether ${values[head]} is the empty-or-tail base case.`, snapshot({ pointers: [{ name: "head", index: head, tone: "active" }], active: head, stack: [...stack] }));
+      if (next[head] === null) {
+        found.add(head);
+        t.step(18, `Base case: ${values[head]} is the tail, so it becomes the new head.`, snapshot({ pointers: [{ name: "newHead", index: head, tone: "found" }], active: head, found, stack: [...stack] }));
+        stack.pop();
+        return head;
+      }
+
+      const child = next[head] as number;
+      t.step(19, `Recursive call: reverse the suffix starting at ${values[child]}.`, snapshot({ pointers: [{ name: "head", index: head }, { name: "head.next", index: child, tone: "active" }], active: child, stack: [...stack] }));
+      const newHead = reverse(child);
+      t.step(19, `The suffix is reversed. Resume the call for ${values[head]}.`, snapshot({ pointers: [{ name: "head", index: head, tone: "active" }, { name: "newHead", index: newHead, tone: "found" }], active: head, found, stack: [...stack] }));
+      next[child] = head;
+      t.step(20, `Unwinding: make ${values[child]}.next point back to ${values[head]}.`, snapshot({ pointers: [{ name: "head", index: head, tone: "active" }, { name: "newHead", index: newHead, tone: "found" }], active: head, found, stack: [...stack] }));
+      next[head] = null;
+      found.add(head);
+      t.step(21, `Clear the original forward pointer from ${values[head]} so it cannot form a cycle.`, snapshot({ pointers: [{ name: "head", index: head }, { name: "newHead", index: newHead, tone: "found" }], active: head, found, stack: [...stack] }));
+      stack.pop();
+      return newHead;
+    };
+
+    const newHead = reverse(0);
+    const result = [...values].reverse();
+    t.step(22, `Recursive reversal complete. All calls return the new head, ${values[newHead]}, giving [${result.join(",")}].`, snapshot({ pointers: [{ name: "newHead", index: newHead, tone: "found" }], found: new Set(values.map((_, i) => i)), vars: { answer: `[${result.join(",")}]` }, changed: ["answer"] }), true);
     return t.frames;
   },
 };

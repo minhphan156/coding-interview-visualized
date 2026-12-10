@@ -4,7 +4,7 @@ Animated, line-by-line walkthroughs of coding interview solutions, built for lea
 
 Each problem page shows:
 
-- **The animation**: arrays with moving pointers, bar charts, hash maps, stacks, grids and variables, updated at every step of the solution.
+- **The animation**: arrays with moving pointers, linked lists with directed edges, bar charts, hash maps, stacks, grids and variables, updated at every step of the solution.
 - **The code**, with the line that is currently executing highlighted.
 - **A plain-English message** for every step that explains what just happened and why.
 - **Playback controls**: play/pause, step forward and back, a scrubber, and speeds from 0.5× to 4×. Keyboard: `space` plays or pauses, `←` and `→` step, and `r` toggles recall mode.
@@ -48,7 +48,7 @@ A problem (the `Problem` type in `src/lib/viz/types.ts`) contains:
 - `keyIdeas` (the general idea, step by step), `guide` (why, what, how and pitfalls) and `complexity`, all shown on the Guide tab
 - `code`, the solution exactly as you want to learn it (TypeScript)
 - `inputs` and `presets`, the editable test cases
-- `trace(input)`, which re-implements the solution and records a `Frame` at each step. A frame holds the 1-based code line, a message, and a snapshot of the data structures to draw (`array`, `map`, `stack`, `grid`, `tree` or `vars`).
+- `trace(input)`, which re-implements the solution and records a `Frame` at each step. A frame holds the 1-based code line, a message, and a snapshot of the data structures to draw (`array`, `linked-list`, `map`, `stack`, `grid`, `tree` or `vars`).
 
 `src/problems/merge-strings-alternately.ts` is a short example to copy from.
 

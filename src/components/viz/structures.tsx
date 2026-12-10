@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import type { ArrayViz, GridViz, MapViz, StackViz, TreeViz, VarsViz, Viz } from "@/lib/viz/types";
+import type { ArrayViz, GridViz, LinkedListViz, MapViz, StackViz, TreeViz, VarsViz, Viz } from "@/lib/viz/types";
 import { barTone, cellTone, formatValue, pointerTone, spanTone } from "./tones";
 
 const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
@@ -304,6 +304,112 @@ function TreeView({ viz }: { viz: TreeViz }) {
   );
 }
 
+function LinkedListView({ viz }: { viz: LinkedListViz }) {
+  if (viz.nodes.length === 0) {
+    return (
+      <div className="flex h-12 w-28 items-center justify-center rounded-lg border border-dashed border-border font-mono text-sm text-muted-foreground">
+        null
+      </div>
+    );
+  }
+
+  const NODE_W = 52;
+  const NODE_H = 44;
+  const GAP = 54;
+  const TOP = 18;
+  const POINTER_TOP = 72;
+  const width = viz.nodes.length * NODE_W + Math.max(0, viz.nodes.length - 1) * GAP;
+  const centers = new Map(viz.nodes.map((node, i) => [node.id, i * (NODE_W + GAP) + NODE_W / 2]));
+  const markerId = `arrow-${viz.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+
+  return (
+    <div className="overflow-x-auto pb-1">
+      <div className="relative" style={{ width, height: 112 }}>
+        <svg className="absolute inset-0 overflow-visible" width={width} height={70} aria-hidden="true">
+          <defs>
+            <marker id={markerId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0,0 L7,3.5 L0,7 Z" className="fill-zinc-500" />
+            </marker>
+          </defs>
+          {viz.edges.map((edge) => {
+            const from = centers.get(edge.from);
+            const to = centers.get(edge.to);
+            if (from === undefined || to === undefined) return null;
+            const goingRight = to > from;
+            const x1 = from + (goingRight ? NODE_W / 2 : -NODE_W / 2);
+            const x2 = to + (goingRight ? -NODE_W / 2 - 7 : NODE_W / 2 + 7);
+            return (
+              <motion.line
+                key={`${edge.from}-${edge.to}`}
+                initial={{ opacity: 0, pathLength: 0 }}
+                animate={{ opacity: 1, pathLength: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                x1={x1}
+                y1={TOP + NODE_H / 2}
+                x2={x2}
+                y2={TOP + NODE_H / 2}
+                strokeWidth={2}
+                markerEnd={`url(#${markerId})`}
+                className="stroke-zinc-500"
+              />
+            );
+          })}
+        </svg>
+        {viz.nodes.map((node, i) => {
+          const tone = viz.tones?.[node.id];
+          const center = centers.get(node.id) as number;
+          const pointers = (viz.pointers ?? []).filter((pointer) => pointer.nodeId === node.id);
+          return (
+            <div key={node.id}>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: tone === "active" || tone === "found" ? 1.1 : 1 }}
+                transition={spring}
+                className={cn(
+                  "absolute flex items-center justify-center rounded-lg border-2 font-mono text-base font-semibold transition-colors duration-300",
+                  cellTone[tone ?? "default"],
+                )}
+                style={{ width: NODE_W, height: NODE_H, left: i * (NODE_W + GAP), top: TOP }}
+              >
+                {formatValue(node.value)}
+              </motion.div>
+              <div
+                className="absolute flex -translate-x-1/2 flex-col items-center gap-0.5"
+                style={{ left: center, top: POINTER_TOP }}
+              >
+                {pointers.map((pointer) => (
+                  <motion.div
+                    key={pointer.name}
+                    layoutId={`${viz.id}-ptr-${pointer.name}`}
+                    transition={spring}
+                    className={cn(
+                      "flex flex-col items-center rounded-md px-1.5 py-0.5 font-mono text-[11px] leading-tight font-bold",
+                      pointerTone[pointer.tone ?? "default"],
+                    )}
+                  >
+                    <span className="text-[9px] leading-none">▲</span>
+                    {pointer.name}
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {(viz.pointers ?? []).some((pointer) => pointer.nodeId === null) && (
+        <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-muted-foreground">
+          {(viz.pointers ?? []).filter((pointer) => pointer.nodeId === null).map((pointer) => (
+            <span key={pointer.name} className="rounded-md border border-dashed border-border px-2 py-1">
+              {pointer.name} → null
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function VarsView({ viz }: { viz: VarsViz }) {
   const entries = Object.entries(viz.vars);
   return (
@@ -345,6 +451,7 @@ export function StructureView({ viz }: { viz: Viz }) {
       {viz.kind === "stack" && <StackView viz={viz} />}
       {viz.kind === "grid" && <GridView viz={viz} />}
       {viz.kind === "tree" && <TreeView viz={viz} />}
+      {viz.kind === "linked-list" && <LinkedListView viz={viz} />}
       {viz.kind === "vars" && <VarsView viz={viz} />}
     </section>
   );

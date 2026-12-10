@@ -58,6 +58,17 @@ export type TreeViz = {
   activeId?: string;
 };
 
+export type LinkedListViz = {
+  kind: "linked-list";
+  id: string;
+  label: string;
+  nodes: { id: string; value: Primitive }[];
+  /** A directed `next` pointer. Omitting an edge means that node points to null. */
+  edges: { from: string; to: string }[];
+  pointers?: { name: string; nodeId: string | null; tone?: Tone }[];
+  tones?: Record<string, Tone>;
+};
+
 export type VarsViz = {
   kind: "vars";
   id: string;
@@ -66,7 +77,7 @@ export type VarsViz = {
   changed?: string[];
 };
 
-export type Viz = ArrayViz | MapViz | StackViz | GridViz | TreeViz | VarsViz;
+export type Viz = ArrayViz | MapViz | StackViz | GridViz | TreeViz | LinkedListViz | VarsViz;
 
 export type Frame = {
   /** 1-based line in the problem's solution code. */
