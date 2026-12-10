@@ -98,7 +98,7 @@ export const flashRounds: FlashRound[] = [
       },
       {
         "id": "rtc-turn-fallback",
-        "prompt": "A strict firewall blocks the direct connection. What now?",
+        "prompt": "A firewall blocks the direct connection, but a TURN relay is reachable. What can the peers use?",
         "correct": "TURN relays media as a fallback",
         "distractors": [
           "STUN relays the media instead",
@@ -180,7 +180,7 @@ export const flashRounds: FlashRound[] = [
       {
         "id": "rtc-turn-fallback",
         "prompt": "Why might a design prefer a direct path before using a TURN relay?",
-        "correct": "It carries all the media bandwidth",
+        "correct": "It avoids using relay-server bandwidth",
         "distractors": [
           "It fails behind strict firewalls",
           "It needs both peers to be public",
@@ -335,7 +335,7 @@ export const flashRounds: FlashRound[] = [
       },
       {
         "id": "rtc-turn-fallback",
-        "prompt": "How does media reach a peer that cannot connect directly?",
+        "prompt": "A direct connection fails, but a TURN relay is reachable. How can media reach the peer?",
         "correct": "It relays through the TURN server",
         "distractors": [
           "It reflects through the STUN server",
@@ -1427,7 +1427,7 @@ export const flashRounds: FlashRound[] = [
       },
       {
         "id": "rtc-turn-fallback",
-        "prompt": "A direct peer connection fails. Which server carries the media?",
+        "prompt": "A direct connection fails, but a TURN relay is reachable. Which server can carry the media?",
         "correct": "TURN, sitting between the two peers",
         "distractors": [
           "STUN, reflecting the public addresses",
@@ -1473,11 +1473,11 @@ export const flashRounds: FlashRound[] = [
       {
         "id": "pay-expired-session-refresh",
         "prompt": "In this payment design, what should happen before refreshing an expired checkout session?",
-        "correct": "Only after checking the payment's state",
+        "correct": "Check the payment's current state first",
         "distractors": [
-          "Yes, refreshing always creates a new session",
-          "Yes, if the customer asks again",
-          "No, expired sessions can never refresh"
+          "Start a new collection without checking",
+          "Assume the original payment failed",
+          "Refresh without considering the existing payment"
         ],
         "hints": [
           "A completed payment must not collect again.",

@@ -3,7 +3,7 @@
 This app runs with a split setup:
 
 - **The UI is a static site on GitHub Pages.** No server, no database, nothing to host or pay for. Every push to `main` rebuilds and redeploys it.
-- **Your data never leaves your browser.** Notes, done checks, and planning entries are stored in your browser's `localStorage`, on your own machine. The public site serves everyone the same empty app; what you type into it is yours and stays local.
+- **Your data never leaves your browser.** Notes, done checks, planning entries, and flash-card progress are stored in your browser's `localStorage`. The public site serves the same app and reviewed starter notes to everyone; what you enter stays local.
 
 Anyone can fork this repo and have the same setup. This doc is the whole recipe.
 
@@ -33,16 +33,17 @@ Everything personal is in `localStorage` for the site's origin, under these keys
 | `coding-interview-visualized:done` | Done checks: `{ "<slug>": <ms since epoch>, ... }` |
 | `coding-interview-visualized:planning` | Planning entries: a JSON array |
 | `coding-interview-visualized:notes:<slug>` | Your note for one problem, as Markdown text |
+| `coding-interview-visualized:flash-cards:v1` | Flash-card round attempts and completion |
 
 Consequences worth knowing:
 
-- Data is **per browser, per device**. Chrome on your laptop, Safari, and your phone each have their own copy. Load your data into each one you use (next section).
+- Data is **per browser, per device**. Chrome on your laptop, Safari, and your phone each have their own copy. The import link below supports done checks, planning and notes, but not flash-card progress.
 - Clearing the browser's site data for the site **deletes your notes, progress, and planning**. Back them up first (below) if you care about them.
-- One exception to "everything is local": a note file committed in this repo at `notes/<slug>.md` is baked into the site at build time as the *starting* note for that problem — shared, public starter content. The moment you edit that note in the browser, your version lives only in your `localStorage` and overrides the baked-in one.
+- One exception to "everything is local": explicitly reviewed starter notes can be baked into the site at build time. The approved starter-note list is in the problem page; other files in `notes/` are not exported as seeds. Browser edits stay in `localStorage` and override a starter note.
 
 ## 3. Load your data into a browser (import)
 
-The app supports a one-time import through a specially built link. This is how you move data from the old file-based layout into the live site, restore a backup, or set up a second browser/device.
+The app supports a one-time import through a specially built link for done checks, planning entries and notes. Flash-card progress is not included in that import.
 
 ### If your data is in files
 
@@ -95,7 +96,7 @@ Your data only exists in your browser, so back it up if losing it would hurt:
 
 2. Paste the result into a private file and keep it somewhere safe.
 
-To restore, either turn that JSON back into an `#import=` payload (same shapes as the table above) or paste the entries back in the console with `localStorage.setItem(...)` and reload.
+The backup contains raw storage keys and values, not an `#import=` payload. To restore it, write each saved value back under its original key using `localStorage.setItem(key, value)`, then reload. This direct restore includes flash-card progress. The import link accepts only the `done`, `planning`, and `notes` payload fields described above; it does not restore the quiz key.
 
 ## 5. Run it locally instead
 
