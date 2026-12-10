@@ -47,6 +47,8 @@ test('converted snippets execute their stated algorithms on representative input
   assert.equal(solution('maximum-depth-of-binary-tree', 'maxDepth(new TreeNode(3, new TreeNode(9), new TreeNode(20, new TreeNode(15), new TreeNode(7))))'), 3);
   assert.equal(solution('maximum-depth-of-binary-tree', 'maxDepth(new TreeNode(1, null, new TreeNode(2)))'), 2);
   assert.equal(solution('maximum-depth-of-binary-tree', 'maxDepth(null)'), 0);
+  assert.equal(solution('search-in-a-binary-search-tree', 'searchBST(new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), new TreeNode(7)), 2)?.val'), 2);
+  assert.equal(solution('search-in-a-binary-search-tree', 'searchBST(new TreeNode(4, new TreeNode(2), new TreeNode(7)), 5)'), null);
   assert.equal(solution('find-the-highest-altitude', 'largestAltitude([-4, -3, -2, -1, 4, 3, 2])'), 0);
   assert.equal(solution('valid-parentheses', 'isValid("{[()]}")'), true);
   assert.equal(solution('valid-parentheses', 'isValid("([)]")'), false);

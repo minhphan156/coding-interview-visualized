@@ -10,6 +10,7 @@ import { numberOfRecentCalls } from "./number-of-recent-calls";
 import { rateLimiter } from "./rate-limiter";
 import { removingStarsFromAString } from "./removing-stars-from-a-string";
 import { reverseLinkedList } from "./reverse-linked-list";
+import { searchInABinarySearchTree } from "./search-in-a-binary-search-tree";
 import { twoSum } from "./two-sum";
 import { validParentheses } from "./valid-parentheses";
 
@@ -26,6 +27,7 @@ export const problems: Problem[] = [
   findTheHighestAltitude,
   rateLimiter,
   reverseLinkedList,
+  searchInABinarySearchTree,
   removingStarsFromAString,
 ].sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity));
 
