@@ -1,7 +1,7 @@
 "use client";
 
 import { RefreshCw } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlanningEntry, updatePlanningEntries, usePlanningEntries, getUncompletedProblems } from "@/lib/planning";
@@ -101,20 +101,22 @@ function ProblemSelector({
   );
 }
 
+// Keep the prerender and hydration snapshots identical before reading the browser clock.
+const getPrerenderDate = () => "2026-01-01";
+const getCurrentUtcDate = () => new Date().toISOString().slice(0, 10);
+const subscribeToDate = () => () => {};
+
+type PlanningSection = Exclude<keyof PlanningEntry, "date">;
+
 export function DailyPlanningCard() {
-  const [today, setToday] = useState<string>("2026-01-01");
-  const [targetDate, setTargetDate] = useState<string>(today); // Date to load from
+  const today = useSyncExternalStore(subscribeToDate, getCurrentUtcDate, getPrerenderDate);
+  const [editedTargetDate, setEditedTargetDate] = useState<string | null>(null);
+  const targetDate = editedTargetDate ?? today;
   const [priorDate, setPriorDate] = useState<string>(""); // Date for new entry
   const [priorLeetCode, setPriorLeetCode] = useState<string>(""); // Prior leetcode slugs
   const [priorBackendTasks, setPriorBackendTasks] = useState<string>(""); // Prior backend tasks
   const entries = usePlanningEntries();
   const done = useDoneProblems(); // Get completed problems
-  
-  // Update today to current date on client after initial render
-  useEffect(() => {
-    setToday(new Date().toISOString().split("T")[0]);
-    setTargetDate(new Date().toISOString().split("T")[0]);
-  }, []);
   
   // Add new entry for a prior date
   const addPriorEntry = () => {
@@ -155,7 +157,6 @@ export function DailyPlanningCard() {
     setPriorBackendTasks("");
   };
   
-  // Use targetDate from state for loading baseline
   let todayEntry = entries.find((e: PlanningEntry) => e.date === targetDate);
   
   // Create default entry if none exists for target date
@@ -189,10 +190,10 @@ export function DailyPlanningCard() {
     setExpanded(expanded === section ? null : section);
   };
 
-  const toggleSectionComplete = (section: keyof PlanningEntry) => {
+  const toggleSectionComplete = (section: PlanningSection) => {
     const newEntries = entries.map((e: PlanningEntry) => {
       if (e.date !== today) return e;
-      const sectionData = e[section] as any;
+      const sectionData = e[section];
       return {
         ...e,
         [section]: {
@@ -220,7 +221,7 @@ export function DailyPlanningCard() {
                 type="text"
                 placeholder="YYYY-MM-DD"
                 value={targetDate}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTargetDate(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedTargetDate(e.target.value)}
                 className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               />
               <Button
@@ -249,7 +250,7 @@ export function DailyPlanningCard() {
                 Load Baseline
               </Button>
               <span className="text-xs text-muted-foreground">
-                This sets today's plan from a previous date's data
+                This sets today&apos;s plan from a previous date&apos;s data
               </span>
             </div>
           </div>
