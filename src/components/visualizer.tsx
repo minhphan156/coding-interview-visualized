@@ -298,7 +298,7 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
 
   const sidePanel = (
   <aside className={cn("flex min-w-0 flex-col", isDesktop && "h-full")}>
-    <Tabs defaultValue="code" className={cn("flex-1 rounded-xl border border-border bg-card/40 p-3", isDesktop && "min-h-0 overflow-hidden")}>
+    <Tabs defaultValue="problem" className={cn("flex-1 rounded-xl border border-border bg-card/40 p-3", isDesktop && "min-h-0 overflow-hidden")}>
       <TabsList className="w-full">
         <TabsTrigger value="code">Code</TabsTrigger>
         <TabsTrigger value="guide">Guide</TabsTrigger>
