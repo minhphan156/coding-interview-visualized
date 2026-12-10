@@ -83,7 +83,7 @@ export function FlashCardQuiz() {
     focusIfLost.current = null;
   }, [state, picker]);
 
-  function save(next: QuizState, navigate = false) {
+  function save(next: QuizState, navigate = false, reset = false) {
     const expected = state ? snapshots.current.get(state) : undefined;
     const apply = (value: QuizState, raw: string | null) => {
       snapshots.current.set(value, raw);
@@ -95,7 +95,7 @@ export function FlashCardQuiz() {
     const write = () => {
       try {
         const actual = window.localStorage.getItem(storageKey);
-        if (actual !== expected) { adopt(actual); return; }
+        if (!reset && actual !== expected) { adopt(actual); return; }
         // A fresh revision makes even repeated resets distinguishable to stale tabs.
         const revision = window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}-${Math.random()}`;
         const raw = JSON.stringify({ revision, state: next });
@@ -136,7 +136,7 @@ export function FlashCardQuiz() {
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Link href="/" className="text-sm text-violet-300 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">← Problem library</Link>
-      <button type="button" className={button} onClick={() => save(emptyState(), true)}>Reset flash-card progress</button>
+      <button type="button" className={button} onClick={() => save(emptyState(), true, true)}>Reset flash-card progress</button>
     </div>
     <div>
       <p className="font-mono text-xs tracking-widest text-violet-300 uppercase">System design</p>
@@ -144,7 +144,7 @@ export function FlashCardQuiz() {
       <p className="mt-3 max-w-2xl text-zinc-400">Practice one round at a time. Progress stays in this browser.</p>
     </div>
     {storageUnavailable && <p role="status" className="rounded-lg border border-amber-500/50 p-3 text-sm text-amber-200">Browser storage is unavailable. Changes last only while this page is open; previously saved data may remain.</p>}
-    {changedElsewhere && <p role="status" className="rounded-lg border border-violet-500/50 p-3 text-sm text-violet-200">Progress changed in another tab. The latest saved progress is shown.</p>}
+    {changedElsewhere && <p role="status" className="rounded-lg border border-violet-500/50 p-3 text-sm text-violet-200">Progress changed since this view was loaded. The latest saved progress is shown.</p>}
     {(!session || picker) ? <section ref={section} aria-labelledby="rounds-heading" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 ref={heading} tabIndex={-1} id="rounds-heading" className="text-xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-4">Choose a round</h2>{session && <button className={button} onClick={resume}>Resume round {session.round}</button>}</div>
       <p className="text-sm text-zinc-400">Each round has ten cards. Rounds 11 and 12 review earlier topics.</p>
@@ -172,7 +172,7 @@ export function FlashCardQuiz() {
         <p>{entry.attempt.settled ? entry.attempt.misses >= 2 ? `${entry.card.worked} Answer: ${entry.card.correct}.` : "Correct." : entry.attempt.misses > 0 ? "Not quite. Try again or show a hint." : ""}</p>
         {entry.attempt.hints > 0 && <p className="text-zinc-300">Hint {entry.attempt.hints}: {entry.card.hints[entry.attempt.hints - 1]}</p>}
       </div>
-      <div className="flex flex-wrap gap-3">{!entry.attempt.settled ? <button className={button} disabled={entry.attempt.hints >= entry.card.hints.length} onClick={() => save(hint(state))}>Show hint {Math.min(entry.attempt.hints + 1, entry.card.hints.length)} of {entry.card.hints.length}</button> : <button ref={advanceButton} className={button} onClick={() => save(advance(state), true)}>{session.index + 1 === session.ids.length ? "See results" : "Next question"}</button>}</div>
+      <div className="flex flex-wrap gap-3">{!entry.attempt.settled ? <button className={`${button} aria-disabled:cursor-not-allowed aria-disabled:opacity-50`} aria-disabled={entry.attempt.hints >= entry.card.hints.length} onClick={() => { if (entry.attempt.hints < entry.card.hints.length) save(hint(state)); }}>Show hint {Math.min(entry.attempt.hints + 1, entry.card.hints.length)} of {entry.card.hints.length}</button> : <button ref={advanceButton} className={button} onClick={() => save(advance(state), true)}>{session.index + 1 === session.ids.length ? "See results" : "Next question"}</button>}</div>
     </section>}
   </div>;
 }
