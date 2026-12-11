@@ -8,6 +8,8 @@ import { getProblem, problemHeading, problems } from "@/problems";
 
 type Params = PageProps<"/problems/[slug]">["params"];
 
+const publicNoteSlugs = new Set(["rate-limiter"]);
+
 export function generateStaticParams() {
   return problems.map((p) => ({ slug: p.slug }));
 }
@@ -21,14 +23,14 @@ export async function generateMetadata({ params }: PageProps<"/problems/[slug]">
 async function ProblemContent({ params }: { params: Params }) {
   const { slug } = await params;
   if (!getProblem(slug)) notFound();
-  // A note committed at notes/<slug>.md is baked in at build time as the
-  // starting note. The user's own edits live only in their browser's
-  // localStorage and override this seed (see NotesPanel).
+  // Only explicitly reviewed starter notes may be included in a public export.
   let noteSeed = "";
-  try {
-    noteSeed = await readFile(path.join(process.cwd(), "notes", `${slug}.md`), "utf8");
-  } catch {
-    noteSeed = "";
+  if (publicNoteSlugs.has(slug)) {
+    try {
+      noteSeed = await readFile(path.join(process.cwd(), "notes", `${slug}.md`), "utf8");
+    } catch {
+      noteSeed = "";
+    }
   }
   return <Visualizer slug={slug} noteSeed={noteSeed} />;
 }

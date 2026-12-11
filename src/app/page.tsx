@@ -14,7 +14,10 @@ export default function Home() {
           Step through animated walkthroughs that sync the data structures with the code. Then turn on recall
           mode and try to write the next line from memory.
         </p>
-        <Link href="/system-design/infographics" className="mt-4 inline-block text-sm text-violet-300 underline underline-offset-4 hover:text-violet-200 focus-visible:outline-2 focus-visible:outline-offset-4">System design infographics →</Link>
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+          <Link href="/system-design/infographics" className="text-sm text-violet-300 underline underline-offset-4 hover:text-violet-200 focus-visible:outline-2 focus-visible:outline-offset-4">System design infographics →</Link>
+          <Link href="/system-design/flash-cards" className="text-sm text-violet-300 underline underline-offset-4 hover:text-violet-200 focus-visible:outline-2 focus-visible:outline-offset-4">System design flash cards →</Link>
+        </div>
         <p className="mt-4 text-sm text-muted-foreground">
           {problems.length} problem{problems.length === 1 ? "" : "s"} visualized
         </p>

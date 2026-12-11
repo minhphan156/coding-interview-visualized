@@ -27,8 +27,7 @@ export function NotesPanel({ slug, title, seed = "" }: { slug: string; title: st
   useEffect(() => {
     // User notes live only in this browser's localStorage — the site is a
     // static export, so nothing is sent to a server or saved into the repo.
-    // A note file committed in the repo (notes/<slug>.md) is baked in at
-    // build time as `seed` and is shown until the user writes their own.
+    // Explicitly reviewed starter notes are shown until the user writes their own.
     // Deferred like the old fetch load, so the first render is the loading state.
     const timer = setTimeout(() => {
       const stored = readStored(slug);
