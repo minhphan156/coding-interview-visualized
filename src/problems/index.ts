@@ -1,6 +1,7 @@
 import type { Problem } from "@/lib/viz/types";
 import { containerWithMostWater } from "./container-with-most-water";
 import { findTheHighestAltitude } from "./find-the-highest-altitude";
+import { guessNumberHigherOrLower } from "./guess-number-higher-or-lower";
 import { maximumAverageSubarrayI } from "./maximum-average-subarray-i";
 import { maximumDepthOfBinaryTree } from "./maximum-depth-of-binary-tree";
 import { mergeStringsAlternately } from "./merge-strings-alternately";
@@ -29,6 +30,7 @@ export const problems: Problem[] = [
   reverseLinkedList,
   searchInABinarySearchTree,
   removingStarsFromAString,
+  guessNumberHigherOrLower,
 ].sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity));
 
 export function getProblem(slug: string): Problem | undefined {
