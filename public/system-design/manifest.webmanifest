@@ -2,12 +2,12 @@
   "name": "System Design",
   "short_name": "System Design",
   "description": "System design quiz: networking lessons + 120 flash cards, unified progress.",
-  "start_url": "/system-design/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1cb0f6",
   "icons": [
-    { "src": "/system-design/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/system-design/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

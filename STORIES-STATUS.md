@@ -75,9 +75,24 @@ to main; S5 pushes the branch and opens a PR if gh works.
       is a false positive (in-app top bar counted as chrome) — noted in
       s8-verdict.json. Committed locally.
 
+- [x] F19 PWA paths under GitHub Pages basePath — DONE 2026-12-14T21:52:31Z.
+      Fixed root-absolute S8 paths: manifest.webmanifest start_url "./", icon
+      srcs "icon-192.png"/"icon-512.png" (relative to manifest URL);
+      layout.tsx link[rel=manifest] "system-design/manifest.webmanifest" and
+      apple-touch-icon "apple-touch-icon.png" (relative to page URL). Built
+      with GITHUB_PAGES=true (basePath /coding-interview-visualized), served
+      out/ under that prefix on :8899 — page, manifest, apple-touch-icon,
+      icon-192, icon-512 all 200; manifest start_url "./" and icon srcs
+      resolve under the prefix. No root-absolute /system-design/ asset paths
+      remain in out/system-design/index.html. build+tsc+eslint clean.
+
 ## Log
 
-(final entry 2026-12-14 21:31 UTC — S6/S7/S8 complete)
+(final entry 2026-12-14 21:52 UTC — F19 done)
+- F19 DONE 2026-12-14T21:52:31Z. S8 PWA paths made basePath-aware:
+  manifest start_url "./" + relative icon srcs; layout manifest/apple-touch-icon
+  links relative. Verified under /coding-interview-visualized/ prefix: all 5
+  URLs 200, no root-absolute /system-design/ paths left. build+tsc+eslint clean.
 - S6 DONE b25b3f9; S7 DONE 71bf974; S8 DONE 906f1eb. Branch HEAD 906f1eb.
 - Evidence: design/proof/s6-{question,feedback,matching}-390.png,
   s6-question-393.png, s6-verdict.json; s7-{path,networking-question,
