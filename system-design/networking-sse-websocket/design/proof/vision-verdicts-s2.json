@@ -1,0 +1,4 @@
+{
+  "proof": "/home/minh/coiv-spark/system-design/networking-sse-websocket/design/proof/review-due-mobile.png",
+  "verdict": "{\n  \"headline_transcription\": \"SSE vs WebSocket\",\n  \"checks\": {\n    \"review_due_card_with_count_and_blue_START_REVIEW_button_at_top\": true,\n    \"DAILY_QUEST_blue_ribbon_label\": true,\n    \"quest_goal_text_about_clearing_the_review_queue\": true,\n    \"yellow_quest_progress_bar_with_fraction_label\": true,\n    \"streak_flame_text_and_week_dots\": true,\n    \"lesson_cards_below_with_RECOMMENDED_ribbon_on_first\": true\n  },\n  \"defects\": []\n}"
+}

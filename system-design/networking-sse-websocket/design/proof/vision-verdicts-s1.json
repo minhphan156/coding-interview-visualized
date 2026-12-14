@@ -1,0 +1,4 @@
+{
+  "proof": "/home/minh/coiv-spark/system-design/networking-sse-websocket/design/proof/complete-mobile.png",
+  "verdict": "{\n  \"headline_transcription\": \"You're a learner!\",\n  \"checks\": {\n    \"yellow centered headline You're a learner!\": true,\n    \"subtitle Lesson complete\": true,\n    \"three stat cards in a row labeled TOTAL XP, ACCURACY, TIME\": true,\n    \"stat card values visible (XP number, percent, time)\": true,\n    \"Daily Quest card with blue DAILY QUEST ribbon label\": true,\n    \"quest progress bar with fraction label\": true,\n    \"streak flame text and week dots\": true,\n    \"blue CLAIM XP button pinned at bottom\": true\n  },\n  \"defects\": []\n}"
+}

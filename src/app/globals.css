@@ -480,6 +480,41 @@
   justify-content: center;
   padding: 8px 0 16px;
 }
+
+/* Teach-back (§9 stretch): optional end-of-lesson prompt on the complete
+   screen. Skippable, never blocks Claim XP. */
+.net-teachback-label {
+  display: block;
+  margin: 18px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #3c3c3c;
+}
+
+.net-teachback-input {
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 14px;
+  border: 2px solid #e5e5e5;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #3c3c3c;
+  background: #ffffff;
+  resize: vertical;
+}
+
+.net-teachback-input:focus {
+  outline: 2px solid #84d8ff;
+  outline-offset: 1px;
+}
+
+.net-teachback-hint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #afafaf;
+}
 .net-combo {
   font-size: 36px;
   font-weight: 900;
