@@ -91,7 +91,7 @@
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.145 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -199,4 +199,696 @@
   .markdown .katex-display {
     @apply my-3 overflow-x-auto overflow-y-hidden py-1;
   }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Networking Study — Duolingo-style game canvas
+   Scoped to .net-canvas; no global class collisions
+   ──────────────────────────────────────────────────────────────────────── */
+
+.net-canvas {
+  /* White game canvas inside dark site chrome */
+  background: #ffffff;
+  color: #3c3c3c;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Top bar: close · progress · hearts */
+.net-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.net-close {
+  font-size: 22px;
+  color: #afafaf;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+.net-close:hover {
+  color: #3c3c3c;
+}
+.net-progress-track {
+  flex: 1;
+  height: 16px;
+  background: #e5e5e5;
+  border-radius: 99px;
+  position: relative;
+  overflow: hidden;
+}
+.net-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: #58cc02;
+  transition: width 300ms ease;
+  position: relative;
+}
+.net-progress-fill.yellow {
+  background: #ffc800;
+}
+.net-progress-stripe {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 3px;
+  height: 5px;
+  border-radius: 99px;
+  background: #8ee000;
+  pointer-events: none;
+}
+.net-progress-stripe.yellow {
+  background: #ffdb4d;
+}
+.net-hearts {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ff4b4b;
+  white-space: nowrap;
+}
+
+/* Main content column */
+.net-main {
+  flex: 1;
+  padding: 0 16px 80px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Teach step */
+.net-teach-section {
+  padding: 20px 0;
+}
+.net-new-concept {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #ce82ff;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.net-teach-headline {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #3c3c3c;
+  margin: 0 0 12px;
+}
+.net-teach-body {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #3c3c3c;
+  margin-bottom: 16px;
+}
+.net-speech-bubble {
+  border: 2px solid #e5e5e5;
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #3c3c3c;
+  margin-bottom: 16px;
+}
+.net-diagram {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #3c3c3c;
+  background: #f9f9f9;
+  border: 2px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  white-space: pre;
+  margin-bottom: 16px;
+}
+
+/* Question step */
+.net-question-section {
+  padding: 20px 0;
+}
+.net-question-tag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #afafaf;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.net-question-headline {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #3c3c3c;
+  margin: 0 0 20px;
+}
+
+/* Answer cards */
+.net-answer-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.net-answer-card {
+  background: #ffffff;
+  border: 2px solid #e5e5e5;
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  padding: 15px 16px;
+  font-size: 16px;
+  color: #3c3c3c;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms;
+}
+.net-answer-card:hover:not(:disabled) {
+  border-color: #84d8ff;
+}
+.net-answer-card.selected {
+  background: #ddf4ff;
+  border-color: #84d8ff;
+  color: #1899d6;
+}
+.net-answer-card.correct {
+  background: #d7ffb8;
+  border-color: #a5ed6e;
+  color: #58a700;
+}
+.net-answer-card.wrong {
+  background: #ffdfe0;
+  border-color: #ffb2b2;
+  color: #ea2b2b;
+}
+.net-answer-card.dimmed {
+  opacity: 0.35;
+}
+.net-answer-card:disabled {
+  cursor: default;
+}
+
+/* Pinned bottom action area */
+.net-bottom {
+  position: sticky;
+  bottom: 0;
+  background: #ffffff;
+  padding: 12px 16px 20px;
+  z-index: 10;
+}
+
+/* Chunky 3D button */
+.net-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  transition: transform 100ms, box-shadow 100ms;
+}
+.net-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 currentColor !important;
+}
+.net-btn.green {
+  background: #58cc02;
+  color: #fff;
+  box-shadow: 0 4px 0 #58a700;
+}
+.net-btn.blue {
+  background: #1cb0f6;
+  color: #fff;
+  box-shadow: 0 4px 0 #1899d6;
+}
+.net-btn:disabled {
+  background: #e5e5e5;
+  color: #afafaf;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Feedback tray */
+.net-tray {
+  position: sticky;
+  bottom: 0;
+  background: #ffffff;
+  padding: 18px 20px 22px;
+  z-index: 20;
+  animation: tray-slide-up 250ms ease;
+}
+@keyframes tray-slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+.net-tray.correct {
+  background: #d7ffb8;
+}
+.net-tray.wrong {
+  background: #ffdfe0;
+}
+.net-tray-line1 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.net-tray-line1.correct { color: #58a700; }
+.net-tray-line1.wrong   { color: #ea2b2b; }
+.net-tray-line2 {
+  font-size: 15px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+.net-tray-line2.correct { color: #58a700; }
+.net-tray-line2.wrong   { color: #ea2b2b; }
+
+/* COMBO badge — shown at correct streak >= 3 */
+.net-combo-slot {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 16px;
+}
+.net-combo {
+  font-size: 36px;
+  font-weight: 900;
+  color: #ffc800;
+  text-shadow: 2px 2px 0 #ff9600;
+  animation: combo-pop 300ms ease;
+}
+@keyframes combo-pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* Matching pairs round */
+.net-match-section {
+  padding: 20px 0;
+}
+.net-match-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.net-match-card {
+  background: #ffffff;
+  border: 2px solid #e5e5e5;
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  padding: 18px 8px;
+  font-size: 15px;
+  color: #3c3c3c;
+  text-align: center;
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms;
+}
+.net-match-card:hover:not(:disabled) {
+  border-color: #84d8ff;
+}
+.net-match-card.selected {
+  background: #ddf4ff;
+  border-color: #84d8ff;
+  color: #1899d6;
+}
+.net-match-card.matched {
+  opacity: 0.35;
+  cursor: default;
+}
+.net-match-card.wrong {
+  background: #ffdfe0;
+  border-color: #ffb2b2;
+  color: #ea2b2b;
+  animation: match-shake 300ms ease;
+}
+@keyframes match-shake {
+  0%   { transform: translateX(0); }
+  25%  { transform: translateX(-4px); }
+  50%  { transform: translateX(4px); }
+  75%  { transform: translateX(-4px); }
+  100% { transform: translateX(0); }
+}
+
+/* Complete screen: headline, stat cards, quest card, pinned CLAIM XP */
+.net-complete-main {
+  flex: 1;
+  padding: 24px 16px 96px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.net-complete-headline {
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #ffc800;
+  text-align: center;
+  margin: 0;
+}
+.net-complete-subtitle {
+  font-size: 16px;
+  color: #afafaf;
+  text-align: center;
+  margin: 0;
+}
+.net-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.net-stat-card {
+  border: 2px solid;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.net-stat-band {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #ffffff;
+  text-align: center;
+  text-transform: uppercase;
+  padding: 4px 2px;
+}
+.net-stat-value {
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  padding: 10px 4px;
+}
+.net-stat-card.xp { border-color: #ffc800; }
+.net-stat-card.xp .net-stat-band { background: #ffc800; }
+.net-stat-card.xp .net-stat-value { color: #ff9600; }
+.net-stat-card.accuracy { border-color: #58cc02; }
+.net-stat-card.accuracy .net-stat-band { background: #58cc02; }
+.net-stat-card.accuracy .net-stat-value { color: #58a700; }
+.net-stat-card.time { border-color: #1cb0f6; }
+.net-stat-card.time .net-stat-band { background: #1cb0f6; }
+.net-stat-card.time .net-stat-value { color: #1899d6; }
+
+/* Daily Quest card (path + complete screen) */
+.net-quest-card {
+  border: 2px solid #e5e5e5;
+  border-radius: 16px;
+  padding: 16px;
+  background: #ffffff;
+}
+.net-quest-ribbon {
+  display: inline-block;
+  background: #1cb0f6;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  border-radius: 6px;
+  padding: 4px 9px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.net-quest-goal {
+  font-size: 17px;
+  font-weight: 700;
+  color: #3c3c3c;
+  margin: 0 0 10px;
+}
+.net-quest-bar {
+  height: 20px;
+  border: 2px solid #e5e5e5;
+  border-radius: 99px;
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+}
+.net-quest-fill {
+  height: 100%;
+  background: #ffc800;
+  border-radius: 99px;
+  transition: width 300ms ease;
+}
+.net-quest-fraction {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 800;
+  color: #3c3c3c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.net-quest-streak {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #3c3c3c;
+}
+.net-week-dots {
+  display: flex;
+  gap: 6px;
+}
+.net-week-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 99px;
+  background: #afafaf;
+}
+.net-week-dot.done {
+  background: #ff9600;
+}
+
+/* Path view: chunky lesson cards, quest card, review-due card */
+.net-path {
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.net-path-heading {
+  text-align: center;
+  padding-top: 8px;
+}
+.net-path-heading h1 {
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+}
+.net-path-heading p {
+  font-size: 14px;
+  color: #cfcfcf;
+  margin: 6px 0 0;
+}
+.net-lesson-card {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: 2px solid #e5e5e5;
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  padding: 20px 18px;
+  cursor: pointer;
+  transition: border-color 150ms;
+}
+.net-lesson-card:hover {
+  border-color: #84d8ff;
+}
+.net-lesson-card .net-lesson-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #3c3c3c;
+  display: block;
+}
+.net-lesson-card .net-lesson-subtitle {
+  font-size: 14px;
+  color: #afafaf;
+  display: block;
+  margin-top: 4px;
+}
+.net-lesson-card .net-lesson-meta {
+  font-size: 12px;
+  color: #afafaf;
+  display: block;
+  margin-top: 8px;
+}
+.net-ribbon {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  background: #1cb0f6;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  border-radius: 6px;
+  padding: 4px 9px;
+  text-transform: uppercase;
+}
+.net-lesson-check {
+  color: #58cc02;
+  font-weight: 900;
+}
+.net-review-card {
+  border: 2px solid #1cb0f6;
+  border-radius: 14px;
+  padding: 16px;
+  background: #ddf4ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.net-review-card p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1899d6;
+}
+.net-review-card .net-btn {
+  width: auto;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+/* Review session (spaced retrieval) */
+.net-review-main {
+  flex: 1;
+  padding: 20px 16px 96px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.net-review-headline {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #3c3c3c;
+  margin: 0 0 16px;
+}
+.net-review-lesson {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #afafaf;
+  margin: 0 0 8px;
+}
+
+/* Task 7: free-recall card + "why?" elaboration prompt */
+.net-recall {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.net-recall-input {
+  width: 100%;
+  min-height: 90px;
+  border: 2px solid #e5e5e5;
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+.net-recall-grade {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.net-recall-grade .net-btn {
+  flex: 1;
+}
+.net-recall-skip {
+  background: none;
+  border: none;
+  color: #afafaf;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.net-recall-reveal {
+  border: 2px solid #e5e5e5;
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.net-recall-answer {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.net-recall-explain {
+  font-size: 15px;
+  color: #58a700;
+  margin: 0;
+}
+.net-why {
+  margin: 10px 0;
+}
+.net-why label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #3c3c3c;
+  margin-bottom: 4px;
+}
+.net-why-input {
+  width: 100%;
+  border: 2px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 15px;
+}
+
+/* Robot character + bubble container */
+.net-robot-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.net-robot {
+  flex-shrink: 0;
+}
+.net-bubble-text {
+  border: 2px solid #e5e5e5;
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #3c3c3c;
+  flex: 1;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .net-progress-fill { transition: none; }
+  .net-tray { animation: none; }
+  .net-combo { animation: none; }
+  .net-match-card.wrong { animation: none; }
+  .net-quest-fill { transition: none; }
 }
