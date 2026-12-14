@@ -24,7 +24,56 @@ export type QuestionStep = {
   explain: string;
 };
 
-export type StudyStep = TeachStep | QuestionStep;
+// One 5-pair memory round per lesson (REQUIREMENTS.md Task 4). Terms and
+// definitions come from that lesson's own content and agree with the verbatim
+// baseline conversation.
+export type MatchStep = {
+  kind: "match";
+  id: string;
+  pairs: { id: string; term: string; definition: string }[];
+};
+
+// Interleaved confusables round (REQUIREMENTS.md Task 7 / Memory science §3):
+// a scenario asks the learner to pick the right protocol from the four
+// confusables. Facts agree with the verbatim baseline: REST = request/response
+// over HTTP, GraphQL = client asks for exact fields over HTTP, SSE = server
+// pushes one-way over an open HTTP stream, WebSocket = two-way persistent
+// connection.
+export type ConfusableStep = {
+  kind: "confusable";
+  id: string;
+  tag: string;
+  scenario: string;
+  choices: string[];
+  correct: number;
+  explain: string;
+};
+
+// Scenario-transfer question (Memory science §6): concrete case, choose
+// protocol AND justify. The justify-style feedback is explanatory by design.
+export type ScenarioStep = {
+  kind: "scenario";
+  id: string;
+  tag: string;
+  prompt: string;
+  choices: string[];
+  correct: number;
+  explain: string;
+};
+
+// Free-recall-before-reveal card (Memory science §2): the learner recalls
+// first (type or say it), self-grades "I got it" / "I missed it", and only
+// then sees the answer. Wired into spaced scheduling like questions.
+export type RecallStep = {
+  kind: "recall";
+  id: string;
+  tag: string;
+  prompt: string;
+  answer: string;
+  explain: string;
+};
+
+export type StudyStep = TeachStep | QuestionStep | MatchStep | ConfusableStep | ScenarioStep | RecallStep;
 
 export type Lesson = {
   id: string;
@@ -111,6 +160,17 @@ export const lessons: Lesson[] = [
         correct: 1,
         explain: "False. The stream is server → client only. Sending anything back takes a separate request.",
       },
+      {
+        kind: "match",
+        id: "d-m1",
+        pairs: [
+          { id: "d-m1a", term: "SSE", definition: "Server → client only, on one open HTTP stream" },
+          { id: "d-m1b", term: "WebSocket", definition: "Either side can send at any time on one connection" },
+          { id: "d-m1c", term: "Two-way", definition: "Messages flow in both directions, not just server→client" },
+          { id: "d-m1d", term: "SSE reply", definition: "Sending data back takes a separate normal request" },
+          { id: "d-m1e", term: "Live dashboard", definition: "Only receives updates → SSE" },
+        ],
+      },
     ],
   },
   {
@@ -192,6 +252,17 @@ export const lessons: Lesson[] = [
         choices: ["True", "False"],
         correct: 1,
         explain: "False. The server still holds each stream open and pushes updates. The browser only handles reconnecting for you.",
+      },
+      {
+        kind: "match",
+        id: "w-m1",
+        pairs: [
+          { id: "w-m1a", term: "The WebSocket bill", definition: "Reconnect, heartbeat, replay, scaling, proxy upgrade" },
+          { id: "w-m1b", term: "SSE freebies", definition: "HTTP infrastructure + browser auto-reconnect come free" },
+          { id: "w-m1c", term: "Laptop sleeps, socket dies", definition: "Your code — not EventSource — owns reconnect and replay" },
+          { id: "w-m1d", term: "Three server instances", definition: "Shared state / pub-sub between instances, e.g. Redis" },
+          { id: "w-m1e", term: "One-way push only", definition: "SSE is simpler and lighter" },
+        ],
       },
     ],
   },
@@ -290,6 +361,17 @@ export const lessons: Lesson[] = [
         correct: 1,
         explain: "False. They sit side by side: REST for request–response, WebSocket listener for the long-lived bridge — often same server, same port.",
       },
+      {
+        kind: "match",
+        id: "h-m1",
+        pairs: [
+          { id: "h-m1a", term: "WebSocket start", definition: "An HTTP upgrade request with a key" },
+          { id: "h-m1b", term: "Server's reply", definition: "101 Switching Protocols" },
+          { id: "h-m1c", term: "100 messages", definition: "1 handshake at the start, then they flow freely" },
+          { id: "h-m1d", term: "Browser side", definition: "Built-in WebSocket object, no install" },
+          { id: "h-m1e", term: "Server side (Node)", definition: "The `ws` library beside your REST endpoints" },
+        ],
+      },
     ],
   },
   {
@@ -371,6 +453,17 @@ export const lessons: Lesson[] = [
         choices: ["True", "False"],
         correct: 1,
         explain: "False. SSE is an HTTP stream, so over https it runs inside TLS like any other request. In practice it should.",
+      },
+      {
+        kind: "match",
+        id: "t-m1",
+        pairs: [
+          { id: "t-m1a", term: "HTTPS", definition: "HTTP inside a TLS-encrypted tunnel" },
+          { id: "t-m1b", term: "WSS", definition: "WebSocket Secure — the encrypted version of ws" },
+          { id: "t-m1c", term: "https URL typed", definition: "Usually a GET for the page" },
+          { id: "t-m1d", term: "Same tunnel", definition: "Can also carry POST, PUT, or DELETE" },
+          { id: "t-m1e", term: "wss order", definition: "TLS tunnel first, then the HTTP upgrade inside it" },
+        ],
       },
     ],
   },
@@ -459,6 +552,17 @@ export const lessons: Lesson[] = [
         ],
         correct: 1,
         explain: "No goodbye is possible — the network is gone. The OS notices unacknowledged data, the socket errors or times out, and server code gets a close. That can take a while; timeouts vary.",
+      },
+      {
+        kind: "match",
+        id: "c-m1",
+        pairs: [
+          { id: "c-m1a", term: "SYN", definition: "Sent by the client to open the pipe" },
+          { id: "c-m1b", term: "SYN-ACK", definition: "The server's reply to SYN" },
+          { id: "c-m1c", term: "ACK", definition: "The client's final handshake arrow" },
+          { id: "c-m1d", term: "SYN and ACK", definition: "Momentary — gone in milliseconds" },
+          { id: "c-m1e", term: "Silent drop", definition: "Found by timeout — which can be slow and variable" },
+        ],
       },
     ],
   },
@@ -578,7 +682,146 @@ export const lessons: Lesson[] = [
         correct: 1,
         explain: "Match direction to tool: one-way push fits SSE, two-way chat needs WebSocket. Using both side by side is normal.",
       },
+      {
+        kind: "match",
+        id: "l-m1",
+        pairs: [
+          { id: "l-m1a", term: "Layer 4 · Transport", definition: "TCP and UDP live here" },
+          { id: "l-m1b", term: "Layer 6 · Presentation", definition: "Encoding / format" },
+          { id: "l-m1c", term: "Layer 7 · Application", definition: "HTTP, REST, GraphQL, WebSocket, SSE" },
+          { id: "l-m1d", term: "TLS", definition: "Usually mapped to layers 5–6; in practice between TCP and HTTP" },
+          { id: "l-m1e", term: "Heartbeat", definition: "Ping/pong detects a silently dead WebSocket in seconds" },
+        ],
+      },
     ],
+  },
+];
+
+// ── Task 7 content: interleaved confusables, scenario-transfer, free recall ──
+
+// Mixed confusables round (Memory science §3): scenario → pick protocol from
+// SSE / WebSocket / REST / GraphQL. Reachable from the path as "Mixed review"
+// and also folded into the review queue. Facts agree with the baseline.
+export const confusableScenarios: ConfusableStep[] = [
+  {
+    kind: "confusable",
+    id: "x-c1",
+    tag: "Confusables",
+    scenario: "A live dashboard that only needs to RECEIVE numbers pushed from the backend.",
+    choices: ["REST", "GraphQL", "SSE", "WebSocket"],
+    correct: 2,
+    explain: "One-way server push is exactly SSE's job: an HTTP GET whose response stays open. REST/GraphQL are request/response; WebSocket's two-way power is unused here.",
+  },
+  {
+    kind: "confusable",
+    id: "x-c2",
+    tag: "Confusables",
+    scenario: "A chat app where the client sends messages and the server replies in real time, both directions.",
+    choices: ["SSE", "WebSocket", "REST", "GraphQL"],
+    correct: 1,
+    explain: "Two-way, either side sends at any time → WebSocket. SSE is one-way; REST/GraphQL are request/response.",
+  },
+  {
+    kind: "confusable",
+    id: "x-c3",
+    tag: "Confusables",
+    scenario: "A ShotCoach-style camera coach that receives video frames and sends guidance back, continuously.",
+    choices: ["REST", "SSE", "GraphQL", "WebSocket"],
+    correct: 3,
+    explain: "Both sides send whenever they need to — that back-and-forth is WebSocket. SSE can only push one way.",
+  },
+  {
+    kind: "confusable",
+    id: "x-c4",
+    tag: "Confusables",
+    scenario: "A client that asks the server for exactly the fields it needs — name and price, no more — over one HTTP call.",
+    choices: ["GraphQL", "REST", "SSE", "WebSocket"],
+    correct: 0,
+    explain: "GraphQL lets the client ask for the exact fields it wants over HTTP. REST returns a fixed shape; SSE/WebSocket are push channels.",
+  },
+  {
+    kind: "confusable",
+    id: "x-c5",
+    tag: "Confusables",
+    scenario: "A stock ticker that streams price updates down to many browsers, one way, no replies needed.",
+    choices: ["WebSocket", "REST", "SSE", "GraphQL"],
+    correct: 2,
+    explain: "Server → client push, one way → SSE. WebSocket would work but its two-way cost is wasted; REST/GraphQL need a request each time.",
+  },
+  {
+    kind: "confusable",
+    id: "x-c6",
+    tag: "Confusables",
+    scenario: "A simple 'fetch this user's profile once and return it' call.",
+    choices: ["SSE", "WebSocket", "REST", "GraphQL subscriptions"],
+    correct: 2,
+    explain: "One request, one response → plain REST request/response over HTTP. No stream or socket needed.",
+  },
+];
+
+// Scenario-transfer questions (Memory science §6): concrete case, choose
+// protocol AND justify. Feedback is explanatory by design.
+export const scenarioQuestions: ScenarioStep[] = [
+  {
+    kind: "scenario",
+    id: "x-s1",
+    tag: "Scenario",
+    prompt: "Live ops dashboard: server pushes metric updates, browsers only listen. Pick the protocol and why.",
+    choices: [
+      "SSE — one-way server push over an open HTTP stream",
+      "WebSocket — because it can do two ways",
+      "REST — poll every second",
+      "GraphQL — query the metrics",
+    ],
+    correct: 0,
+    explain: "Only one direction is needed, so SSE's one-way push fits and stays light on HTTP. WebSocket's two-way is unused cost; polling wastes requests.",
+  },
+  {
+    kind: "scenario",
+    id: "x-s2",
+    tag: "Scenario",
+    prompt: "Real-time collaborative editor: many clients send edits and receive others' edits. Pick the protocol and why.",
+    choices: ["SSE", "REST", "WebSocket — two-way, either side sends any time", "GraphQL"],
+    correct: 2,
+    explain: "Both directions carry messages constantly → WebSocket. SSE is one-way; REST/GraphQL are request/response.",
+  },
+  {
+    kind: "scenario",
+    id: "x-s3",
+    tag: "Scenario",
+    prompt: "Mobile app needs a user's exact set of fields (name, avatar) with no extra payload. Pick the protocol and why.",
+    choices: ["GraphQL — client asks for the exact fields over HTTP", "SSE", "WebSocket", "REST with a fixed shape"],
+    correct: 0,
+    explain: "GraphQL's client-asked-exact-fields is the match. REST returns a fixed shape; SSE/WebSocket are push channels, not field selection.",
+  },
+];
+
+// Free-recall-before-reveal cards (Memory science §2): recall first, then
+// reveal. Self-graded "I got it" / "I missed it". Wired into spaced scheduling.
+export const recallCards: RecallStep[] = [
+  {
+    kind: "recall",
+    id: "x-r1",
+    tag: "Recall",
+    prompt: "In your own words: what makes SSE different from WebSocket?",
+    answer: "SSE is one-way — the server pushes down an open HTTP stream and the client only listens. WebSocket is two-way — either side can send at any time on one persistent connection.",
+    explain: "Direction is the whole difference: SSE = server→client only; WebSocket = both directions, any time.",
+  },
+  {
+    kind: "recall",
+    id: "x-r2",
+    tag: "Recall",
+    prompt: "Recall: how does a WebSocket connection start?",
+    answer: "With an HTTP upgrade request (a key in the header); the server replies 101 Switching Protocols, and only then does WebSocket exist.",
+    explain: "HTTP is the doorman: one upgrade handshake, then the two-way bridge.",
+  },
+  {
+    kind: "recall",
+    id: "x-r3",
+    tag: "Recall",
+    prompt: "Recall: what does REST mean, in one sentence?",
+    answer: "REST is request/response over HTTP — the client makes a request and the server answers, one shot.",
+    explain: "Request/response, one per call. No persistent stream.",
   },
 ];
 

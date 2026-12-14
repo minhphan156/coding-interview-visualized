@@ -1,0 +1,3 @@
+{
+  "path-quest": "{\n  \"headline_transcription\": \"SSE vs WebSocket\",\n  \"checks\": {\n    \"DAILY QUEST blue label\": true,\n    \"Complete 2 lessons text\": true,\n    \"yellow quest progress bar fill\": false,\n    \"streak flame text\": false,\n    \"RECOMMENDED blue label\": true,\n    \"main title SSE vs WebSocket clearly readable against background\": false\n  },\n  \"defects\": [\n    \"The yellow quest progress bar is not filled (it's empty).\",\n    \"The streak flame icon and '1 day streak' text are missing.\",\n    \"The main title 'SSE vs WebSocket' is not clearly readable against the dark background due to low contrast.\"\n  ]\n}"
+}
