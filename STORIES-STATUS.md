@@ -36,7 +36,14 @@ to main; S5 pushes the branch and opens a PR if gh works.
       design/proof/teachback-mobile.png. Persistence verified after reload:
       teachBack {"direction": "SSE only pushes..."}. Vision verdict 7/7 true,
       no defects (/tmp/s4-verdict.json). tsc+eslint+build clean.
-- [ ] S5 Submission
+- [x] S5 Submission — DONE 2026-12-14 21:20 UTC. Branch spark/stories-followup
+      committed locally (8089f0a, 12 files: S4 code + 4 proof PNGs + 4 vision
+      verdict JSONs + STORIES.md + this STATUS). Push blocked: no gh CLI, no
+      SSH key, no stored HTTPS credential on Spark ("No anonymous write
+      access" / "Password authentication is not supported"). Branch remains
+      local; note for human: push with credentials or run `gh pr create`.
+      Dev server stopped (fuser -k 4317/tcp). Final state: S1-S4 done, no
+      blocked stories, S5 push pending credentials.
 
 ## Log
 
