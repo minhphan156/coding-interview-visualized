@@ -1,0 +1,585 @@
+// Networking study path: Server-Sent Events vs WebSocket.
+//
+// Source baseline: system-design/networking-sse-websocket/conversation-2026-12-14.md
+// (Minh's Dec 14, 2026 voice conversation, saved verbatim). These cards break
+// that conversation into small pieces and clarify simplifications from the
+// spoken chat where needed (TLS vs OSI layers, SSE heartbeat comments, TCP
+// timeout variability) without editing the verbatim document.
+
+export type TeachStep = {
+  kind: "teach";
+  id: string;
+  title: string;
+  body: string;
+  diagram: string;
+};
+
+export type QuestionStep = {
+  kind: "question";
+  id: string;
+  tag: string;
+  prompt: string;
+  choices: string[];
+  correct: number;
+  explain: string;
+};
+
+export type StudyStep = TeachStep | QuestionStep;
+
+export type Lesson = {
+  id: string;
+  unit: string;
+  title: string;
+  subtitle: string;
+  recap: string[];
+  steps: StudyStep[];
+};
+
+export const lessons: Lesson[] = [
+  {
+    id: "direction",
+    unit: "Unit 1 · Direction",
+    title: "One-way or two-way?",
+    subtitle: "SSE pushes. WebSocket talks back.",
+    recap: [
+      "SSE: server → client only, on one open HTTP stream.",
+      "WebSocket: either side can send a message at any time — that is what “two-way” means.",
+      "Dashboard that only receives updates → SSE. Chat / live coaching → WebSocket.",
+    ],
+    steps: [
+      {
+        kind: "teach",
+        id: "d-teach-1",
+        title: "Server-Sent Events (SSE)",
+        body: "The client opens one HTTP connection and then just listens. The server pushes text updates down that stream whenever it has something new. The client cannot send back on that same stream.",
+        diagram: "Client ──GET──▶ Server\nClient ◀──push── Server\nClient ◀──push── Server",
+      },
+      {
+        kind: "teach",
+        id: "d-teach-2",
+        title: "WebSocket",
+        body: "After one opening handshake, the connection stays open as a two-way bridge. “Two-way” means either side can actively send at any moment, without opening a new request each time.",
+        diagram: "Client ──message──▶ Server\nClient ◀──message── Server\nClient ──message──▶ Server",
+      },
+      {
+        kind: "question",
+        id: "d-q1",
+        tag: "Direction",
+        prompt: "In SSE, which direction can messages travel on the open stream?",
+        choices: ["Server → client only", "Client → server only", "Both directions", "Neither — it polls"],
+        correct: 0,
+        explain: "SSE is one-way: the server pushes, the client listens. To send data, the client makes a separate normal request.",
+      },
+      {
+        kind: "question",
+        id: "d-q2",
+        tag: "Two-way",
+        prompt: "What does “two-way” mean for WebSocket?",
+        choices: [
+          "Two separate connections, one each way",
+          "Either side can send at any time on one connection",
+          "Every message must get a reply",
+          "The server sends each message twice",
+        ],
+        correct: 1,
+        explain: "One persistent connection, and either side can actively send whenever it wants — no new request, no waiting for a turn.",
+      },
+      {
+        kind: "question",
+        id: "d-q3",
+        tag: "Pick the tool",
+        prompt: "A dashboard only needs live numbers pushed from the backend. Best first choice?",
+        choices: ["WebSocket", "SSE", "GraphQL mutation", "A new REST call every second"],
+        correct: 1,
+        explain: "One-way push is exactly SSE's job: simple, rides on HTTP, and the browser reconnects automatically.",
+      },
+      {
+        kind: "question",
+        id: "d-q4",
+        tag: "Pick the tool",
+        prompt: "A live camera coach must receive frames and send guidance back continuously. Best fit?",
+        choices: ["SSE", "REST polling", "WebSocket", "A static page"],
+        correct: 2,
+        explain: "Both sides send whenever they need to — that back-and-forth is what WebSocket is for.",
+      },
+      {
+        kind: "question",
+        id: "d-q5",
+        tag: "True or false",
+        prompt: "True or false: an SSE client can reply on the same stream it is listening to.",
+        choices: ["True", "False"],
+        correct: 1,
+        explain: "False. The stream is server → client only. Sending anything back takes a separate request.",
+      },
+    ],
+  },
+  {
+    id: "why-not-always-websocket",
+    unit: "Unit 2 · Trade-offs",
+    title: "Why not always WebSocket?",
+    subtitle: "Two-way is powerful — and it costs you.",
+    recap: [
+      "WebSocket complexity is lifecycle work: reconnect, heartbeat, missed messages, scaling, proxies.",
+      "SSE rides on normal HTTP, so existing infrastructure and browser auto-reconnect come free.",
+      "If you only need server push, SSE is lighter. Pay for WebSocket when you need both directions.",
+    ],
+    steps: [
+      {
+        kind: "teach",
+        id: "w-teach-1",
+        title: "The WebSocket bill",
+        body: "A socket stays open on both sides, using memory per client. You own the lifecycle: detect drops, reconnect, replay missed messages, heartbeat, scale socket state across servers (often with something like Redis), and make sure proxies allow the upgrade.",
+        diagram: "Your code owns:\nreconnect · heartbeat · replay\nscaling · proxy upgrade",
+      },
+      {
+        kind: "teach",
+        id: "w-teach-2",
+        title: "What SSE gives you free",
+        body: "SSE is plain HTTP, so load balancers, proxies, and firewalls already understand it. The browser's built-in EventSource reconnects automatically when the stream drops — even sending the last event id so the server can resume.",
+        diagram: "Browser EventSource:\nauto-reconnect ✓\nHTTP infrastructure ✓",
+      },
+      {
+        kind: "question",
+        id: "w-q1",
+        tag: "Trade-off",
+        prompt: "Why not use WebSocket for everything, since it does two directions?",
+        choices: [
+          "It cannot carry text",
+          "You pay lifecycle complexity even when you only need push",
+          "Browsers do not support it",
+          "It only works on Fridays",
+        ],
+        correct: 1,
+        explain: "Two-way is not free: open sockets, your own reconnect and heartbeat, scaling state. If one-way push is enough, SSE is simpler and lighter.",
+      },
+      {
+        kind: "question",
+        id: "w-q2",
+        tag: "Complexity",
+        prompt: "A user's laptop sleeps and the WebSocket dies. Who handles reconnect and missed messages?",
+        choices: ["The browser, automatically", "Your application code", "The TLS layer", "Nobody — it never drops"],
+        correct: 1,
+        explain: "Plain WebSocket gives you a pipe and nothing else. Reconnect logic and replaying what was missed are yours to build (or a library's).",
+      },
+      {
+        kind: "question",
+        id: "w-q3",
+        tag: "SSE freebies",
+        prompt: "What does the browser do for SSE that it does not do for plain WebSocket?",
+        choices: ["Encrypt it", "Reconnect automatically", "Compress it", "Turn it two-way"],
+        correct: 1,
+        explain: "EventSource reconnects on its own after a drop. A plain WebSocket just fires close — reconnecting is your code's job.",
+      },
+      {
+        kind: "question",
+        id: "w-q4",
+        tag: "Scaling",
+        prompt: "You run three server instances. A WebSocket message must reach a client connected to instance B. What do you need?",
+        choices: [
+          "Nothing special",
+          "Shared state / pub-sub between instances, e.g. Redis",
+          "A bigger monitor",
+          "SSE instead, always",
+        ],
+        correct: 1,
+        explain: "Each socket lives in one process's memory. To route messages across instances you add shared pub/sub — part of the WebSocket complexity bill.",
+      },
+      {
+        kind: "question",
+        id: "w-q5",
+        tag: "True or false",
+        prompt: "True or false: SSE needs no server process — the browser does everything.",
+        choices: ["True", "False"],
+        correct: 1,
+        explain: "False. The server still holds each stream open and pushes updates. The browser only handles reconnecting for you.",
+      },
+    ],
+  },
+  {
+    id: "handshake",
+    unit: "Unit 3 · The bridge",
+    title: "The handshake & the nodes",
+    subtitle: "HTTP opens the door, then WebSocket takes over.",
+    recap: [
+      "WebSocket starts as an HTTP upgrade request with a key; the server replies 101 Switching Protocols.",
+      "One handshake, then messages flow freely — no GET/POST per message.",
+      "Client node: browser's native WebSocket. Server node: a listener (Node: the `ws` library) beside your REST endpoints.",
+      "Socket.IO adds reconnect/rooms, but both ends must speak Socket.IO — it is not plain WebSocket.",
+    ],
+    steps: [
+      {
+        kind: "teach",
+        id: "h-teach-1",
+        title: "The upgrade handshake",
+        body: "The browser sends an HTTP request with an Upgrade header and a special key. If the server agrees, it replies 101 Switching Protocols with a matching key. From that moment the connection stops being HTTP and becomes the persistent two-way bridge.",
+        diagram: "Client ──HTTP Upgrade + key──▶ Server\nClient ◀──101 Switching Protocols── Server\nClient ◀═══ WebSocket messages ═══▶ Server",
+      },
+      {
+        kind: "teach",
+        id: "h-teach-2",
+        title: "Two new nodes on the board",
+        body: "Client side: a WebSocket object next to your REST-calling code. Server side: a WebSocket listener next to your REST endpoints — often the same server and port. In Node/TypeScript the popular plain choice is the `ws` library; the browser uses its built-in WebSocket, no install.",
+        diagram: "Browser:  REST calls   +  WebSocket object\nServer:   REST routes  +  ws listener\n          (one socket object per client)",
+      },
+      {
+        kind: "question",
+        id: "h-q1",
+        tag: "Handshake",
+        prompt: "How does a WebSocket connection begin?",
+        choices: [
+          "With a SYN packet only",
+          "With an HTTP upgrade request",
+          "With a GraphQL query",
+          "With an SSE stream",
+        ],
+        correct: 1,
+        explain: "HTTP is the doorman: one upgrade request with a key, the server answers 101, and only then does WebSocket exist.",
+      },
+      {
+        kind: "question",
+        id: "h-q2",
+        tag: "Handshake",
+        prompt: "How many handshakes does a WebSocket need to send 100 messages?",
+        choices: ["100", "2", "1", "0"],
+        correct: 2,
+        explain: "One handshake at the start. After the upgrade, all 100 messages walk across the open bridge freely.",
+      },
+      {
+        kind: "question",
+        id: "h-q3",
+        tag: "REST vs WebSocket",
+        prompt: "After the upgrade, how does the client send data?",
+        choices: [
+          "GET, POST, PUT, DELETE like REST",
+          "WebSocket messages (frames) — no HTTP methods",
+          "A new handshake per message",
+          "It cannot send",
+        ],
+        correct: 1,
+        explain: "HTTP methods belong to REST. On the bridge you send messages; your app decides what they mean.",
+      },
+      {
+        kind: "question",
+        id: "h-q4",
+        tag: "Popular choices",
+        prompt: "Plain WebSocket in a web app: what runs on each end?",
+        choices: [
+          "Browser native WebSocket + Node `ws` library",
+          "`ws` in the browser + native on the server",
+          "Socket.IO client + plain `ws` server",
+          "EventSource + `ws`",
+        ],
+        correct: 0,
+        explain: "`ws` is Node-only — it does not run in the browser. The browser side is the built-in WebSocket object.",
+      },
+      {
+        kind: "question",
+        id: "h-q5",
+        tag: "Socket.IO",
+        prompt: "Can a browser's native WebSocket connect to a Socket.IO server?",
+        choices: ["Yes, always", "No — both ends must speak Socket.IO", "Only over HTTPS", "Only on localhost"],
+        correct: 1,
+        explain: "Socket.IO is its own protocol on top of WebSocket (with reconnect, rooms, fallback). Native WebSocket and Socket.IO do not mix on the wire.",
+      },
+      {
+        kind: "question",
+        id: "h-q6",
+        tag: "True or false",
+        prompt: "True or false: adding WebSocket means deleting your REST endpoints.",
+        choices: ["True", "False"],
+        correct: 1,
+        explain: "False. They sit side by side: REST for request–response, WebSocket listener for the long-lived bridge — often same server, same port.",
+      },
+    ],
+  },
+  {
+    id: "https-tls-wss",
+    unit: "Unit 4 · The tunnel",
+    title: "HTTPS, TLS & WSS",
+    subtitle: "Same tunnel, different conversations inside.",
+    recap: [
+      "HTTPS = HTTP inside a TLS-encrypted tunnel. It says nothing about GET vs POST.",
+      "WSS = WebSocket Secure: TLS first, then the HTTP upgrade inside it.",
+      "Typing an https URL is usually a GET — but the same tunnel can carry POST/PUT/DELETE.",
+    ],
+    steps: [
+      {
+        kind: "teach",
+        id: "t-teach-1",
+        title: "HTTPS is HTTP + TLS",
+        body: "“HTTP with TLS” and “https://” are the same thing. TLS builds the encrypted tunnel; HTTP requests travel inside it. The https in the URL tells you the tunnel is secure — not which method (GET, POST…) is being used.",
+        diagram: "TLS tunnel (encrypted)\n┌─────────────────────────┐\n│  HTTP GET / POST / …    │\n└─────────────────────────┘",
+      },
+      {
+        kind: "teach",
+        id: "t-teach-2",
+        title: "WSS is the same idea",
+        body: "WSS stands for WebSocket Secure. The browser opens a TLS tunnel, does the HTTP upgrade handshake inside it, then sends WebSocket messages through it. SSE over https works the same way: the stream runs inside TLS.",
+        diagram: "wss://  =  TLS tunnel\n           + HTTP upgrade\n           + WebSocket messages",
+      },
+      {
+        kind: "question",
+        id: "t-q1",
+        tag: "HTTPS",
+        prompt: "What is the difference between https:// and “HTTP with TLS”?",
+        choices: ["https is faster", "No difference — same thing", "TLS is only for WebSocket", "https has no encryption"],
+        correct: 1,
+        explain: "HTTPS literally is HTTP running inside a TLS tunnel. Two names, one mechanism.",
+      },
+      {
+        kind: "question",
+        id: "t-q2",
+        tag: "WSS",
+        prompt: "What does WSS mean?",
+        choices: [
+          "WebSocket Secure — WebSocket over TLS",
+          "WebSocket Server Side",
+          "A faster kind of SSE",
+          "WebSocket without a handshake",
+        ],
+        correct: 0,
+        explain: "Like https for pages, wss is the encrypted version of ws. In production, always wss.",
+      },
+      {
+        kind: "question",
+        id: "t-q3",
+        tag: "Methods",
+        prompt: "You type an https URL and press Enter. What usually happens?",
+        choices: ["A POST", "A GET for the page", "A WebSocket upgrade", "A SYN-ACK to the URL"],
+        correct: 1,
+        explain: "Usually a GET to fetch the page. But the same https tunnel can also carry POST, PUT, or DELETE — https doesn't pick the method.",
+      },
+      {
+        kind: "question",
+        id: "t-q4",
+        tag: "Order",
+        prompt: "For wss, what is established first?",
+        choices: [
+          "WebSocket messages, then TLS",
+          "TLS tunnel, then the HTTP upgrade inside it",
+          "REST endpoints",
+          "The heartbeat",
+        ],
+        correct: 1,
+        explain: "Tunnel first, handshake inside it, messages after. Same order as https: secure the pipe, then talk.",
+      },
+      {
+        kind: "question",
+        id: "t-q5",
+        tag: "True or false",
+        prompt: "True or false: SSE cannot run over HTTPS, only plain HTTP.",
+        choices: ["True", "False"],
+        correct: 1,
+        explain: "False. SSE is an HTTP stream, so over https it runs inside TLS like any other request. In practice it should.",
+      },
+    ],
+  },
+  {
+    id: "tcp-underneath",
+    unit: "Unit 5 · Underneath",
+    title: "TCP: SYN, SYN-ACK, ACK",
+    subtitle: "The road everything else rides on.",
+    recap: [
+      "TCP three-way handshake: SYN → SYN-ACK → ACK. Three arrows, once per connection.",
+      "SYN/ACK are momentary messages; the connection they open is what lives.",
+      "Three REST calls on one kept-alive connection: 3 handshake arrows + 6 request/response arrows.",
+      "A silent drop is found by timeout — and TCP timeouts can be slow and variable.",
+    ],
+    steps: [
+      {
+        kind: "teach",
+        id: "c-teach-1",
+        title: "The three-way handshake",
+        body: "Before HTTP, TLS, or WebSocket, TCP opens the pipe: client sends SYN, server replies SYN-ACK, client answers ACK. Then TLS builds the tunnel, then your layer-7 conversation happens inside.",
+        diagram: "Client ──SYN──────▶ Server\nClient ◀─SYN-ACK── Server\nClient ──ACK──────▶ Server\n   …then TLS, then HTTP/WebSocket",
+      },
+      {
+        kind: "teach",
+        id: "c-teach-2",
+        title: "What lives, what dies",
+        body: "SYN and ACK don't live — they're gone in milliseconds. The TCP connection lives as long as both sides keep it open: seconds for a quick call, minutes or hours for a stream. It dies on close, or on timeout when the other side silently vanishes.",
+        diagram: "SYN/ACK: momentary\nConnection: lives until\nclose or timeout",
+      },
+      {
+        kind: "question",
+        id: "c-q1",
+        tag: "Handshake",
+        prompt: "What is the correct TCP handshake order?",
+        choices: ["ACK → SYN → SYN-ACK", "SYN → SYN-ACK → ACK", "SYN → ACK → SYN-ACK", "GET → SYN → ACK"],
+        correct: 1,
+        explain: "SYN from the client, SYN-ACK back from the server, ACK from the client. Three arrows build the road.",
+      },
+      {
+        kind: "question",
+        id: "c-q2",
+        tag: "Counting arrows",
+        prompt: "Three REST calls reuse one kept-alive connection. How many TCP handshake arrows total?",
+        choices: ["9", "6", "3", "0"],
+        correct: 2,
+        explain: "The handshake happens once: 3 arrows. Then each call adds its request/response pair — 6 more arrows riding on top.",
+      },
+      {
+        kind: "question",
+        id: "c-q3",
+        tag: "Lifetime",
+        prompt: "How long do SYN and ACK themselves live?",
+        choices: [
+          "As long as the connection",
+          "They're momentary — the connection is what lives",
+          "Exactly 60 seconds",
+          "Until the heartbeat stops",
+        ],
+        correct: 1,
+        explain: "They're opening messages, gone immediately. What persists is the connection state they created.",
+      },
+      {
+        kind: "question",
+        id: "c-q4",
+        tag: "Order of layers",
+        prompt: "What order do things get built for an https request?",
+        choices: [
+          "HTTP → TLS → TCP",
+          "TLS → TCP → HTTP",
+          "TCP → TLS → HTTP",
+          "HTTP → TCP → TLS",
+        ],
+        correct: 2,
+        explain: "TCP road first, TLS tunnel inside it, HTTP conversation inside that. WebSocket swaps the last step after its upgrade.",
+      },
+      {
+        kind: "question",
+        id: "c-q5",
+        tag: "Disconnects",
+        prompt: "A laptop's network silently drops mid-SSE-stream. How does the server find out?",
+        choices: [
+          "The client sends a goodbye",
+          "TCP eventually times out / errors, and the socket closes",
+          "The heartbeat pong stops",
+          "It never finds out",
+        ],
+        correct: 1,
+        explain: "No goodbye is possible — the network is gone. The OS notices unacknowledged data, the socket errors or times out, and server code gets a close. That can take a while; timeouts vary.",
+      },
+    ],
+  },
+  {
+    id: "layers-and-heartbeat",
+    unit: "Unit 6 · The map",
+    title: "Layers 4–7 & heartbeat",
+    subtitle: "Where everything lives, and keeping the bridge honest.",
+    recap: [
+      "Layer 4 Transport: TCP/UDP. Layer 5 Session. Layer 6 Presentation. Layer 7 Application: HTTP, REST, GraphQL, RPC, WebSocket, SSE.",
+      "TLS is usually mapped to layers 5–6; in practice it sits between TCP and HTTP.",
+      "HTTP is the foundation/doorman: REST and GraphQL ride it, SSE is a GET that stays open, WebSocket borrows it for the upgrade.",
+      "Heartbeat ping/pong detects a silently dead WebSocket in seconds instead of waiting on TCP timeout.",
+    ],
+    steps: [
+      {
+        kind: "teach",
+        id: "l-teach-1",
+        title: "The layer map",
+        body: "Layer 4 (Transport) moves bytes reliably: TCP and UDP live here. Layer 5 is Session, layer 6 is Presentation (encoding/format), layer 7 is Application — where HTTP, REST, GraphQL, RPC, WebSocket, and SSE all live. TLS doesn't fit OSI perfectly; it's commonly placed at layers 5–6, and in practice it sits between TCP and HTTP.",
+        diagram: "7 Application   HTTP · REST · GraphQL\n                WebSocket · SSE · RPC\n6 Presentation  encoding / format\n5 Session       (TLS ≈ 5–6)\n4 Transport     TCP · UDP",
+      },
+      {
+        kind: "teach",
+        id: "l-teach-2",
+        title: "Siblings, with a doorman",
+        body: "Layer-7 protocols are siblings, but HTTP is the foundation most of them stand on. REST and GraphQL are carried by HTTP. SSE is an HTTP GET whose response never ends. WebSocket borrows HTTP once for the upgrade, then leaves it behind.",
+        diagram: "REST ──────▶ over HTTP\nGraphQL ───▶ over HTTP\nSSE ───────▶ HTTP GET, stays open\nWebSocket ─▶ HTTP upgrade, then frames",
+      },
+      {
+        kind: "teach",
+        id: "l-teach-3",
+        title: "Heartbeat: ping / pong",
+        body: "Networks go quiet without a goodbye — sleep, router drops, dead NAT mappings. WebSocket ping frames (answered automatically with pong) check the bridge is really there. No pong → treat it as dead, clean up memory, reconnect. SSE servers often send comment lines (\": keep-alive\") for a similar reason: keep proxies from killing an idle stream and notice dead clients sooner.",
+        diagram: "Server ──ping──▶ Client\nServer ◀──pong── Client\n(no pong = dead bridge)",
+      },
+      {
+        kind: "question",
+        id: "l-q1",
+        tag: "Match the layer",
+        prompt: "TCP and UDP live at which layer?",
+        choices: ["Layer 7 · Application", "Layer 6 · Presentation", "Layer 5 · Session", "Layer 4 · Transport"],
+        correct: 3,
+        explain: "Layer 4, Transport — where SYN/SYN-ACK/ACK happen.",
+      },
+      {
+        kind: "question",
+        id: "l-q2",
+        tag: "Match the layer",
+        prompt: "HTTP, REST, GraphQL, WebSocket, and SSE live at which layer?",
+        choices: ["Layer 4", "Layer 5", "Layer 6", "Layer 7 · Application"],
+        correct: 3,
+        explain: "All layer 7 — they're about the meaning of the data, and they rely on the layers below to move and secure it.",
+      },
+      {
+        kind: "question",
+        id: "l-q3",
+        tag: "Match the layer",
+        prompt: "What is layer 6 called?",
+        choices: ["Session", "Presentation", "Transport", "Application"],
+        correct: 1,
+        explain: "Layer 6 is Presentation — data format and encoding. Layer 5 is Session.",
+      },
+      {
+        kind: "question",
+        id: "l-q4",
+        tag: "TLS placement",
+        prompt: "Where does TLS sit in practice?",
+        choices: [
+          "Below TCP",
+          "Between TCP and HTTP (often mapped to OSI layers 5–6)",
+          "Inside the REST endpoint",
+          "At layer 7, replacing HTTP",
+        ],
+        correct: 1,
+        explain: "OSI mapping is fuzzy for TLS — commonly layers 5–6. The practical picture: TCP road, TLS tunnel, HTTP inside.",
+      },
+      {
+        kind: "question",
+        id: "l-q5",
+        tag: "SSE steps",
+        prompt: "What are the steps of an SSE connection?",
+        choices: [
+          "Upgrade handshake, then frames both ways",
+          "HTTPS GET → server keeps response open → pushes text events",
+          "SYN → SYN-ACK → ACK, then done",
+          "POST every second",
+        ],
+        correct: 1,
+        explain: "One GET asking for a stream (Accept: text/event-stream), a response that stays open, and text events pushed down it. EventSource fires a message event per update.",
+      },
+      {
+        kind: "question",
+        id: "l-q6",
+        tag: "Heartbeat",
+        prompt: "Why add ping/pong heartbeat to a WebSocket if TCP already times out?",
+        choices: [
+          "TCP timeout is instant",
+          "Heartbeat detects a silently dead connection in seconds and frees memory sooner",
+          "Ping encrypts the messages",
+          "Browsers require it",
+        ],
+        correct: 1,
+        explain: "TCP timeout eventually works but can take minutes and varies. Heartbeat gives you a fast, predictable dead-client check.",
+      },
+      {
+        kind: "question",
+        id: "l-q7",
+        tag: "Boss question",
+        prompt: "Dashboard gets live updates; users also send chat messages in real time. Best design?",
+        choices: [
+          "SSE for everything",
+          "WebSocket for chat; SSE (or the same socket) for dashboard pushes",
+          "REST polling for both",
+          "GraphQL for both, no sockets",
+        ],
+        correct: 1,
+        explain: "Match direction to tool: one-way push fits SSE, two-way chat needs WebSocket. Using both side by side is normal.",
+      },
+    ],
+  },
+];
+
+export const storageKey = "coding-interview-visualized:networking-study:v1";

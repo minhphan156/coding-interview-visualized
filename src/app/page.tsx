@@ -17,6 +17,7 @@ export default function Home() {
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/system-design/infographics" className="text-sm text-violet-300 underline underline-offset-4 hover:text-violet-200 focus-visible:outline-2 focus-visible:outline-offset-4">System design infographics →</Link>
           <Link href="/system-design/flash-cards" className="text-sm text-violet-300 underline underline-offset-4 hover:text-violet-200 focus-visible:outline-2 focus-visible:outline-offset-4">System design flash cards →</Link>
+          <Link href="/system-design/networking" className="text-sm text-violet-300 underline underline-offset-4 hover:text-violet-200 focus-visible:outline-2 focus-visible:outline-offset-4">Networking: SSE vs WebSocket →</Link>
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
           {problems.length} problem{problems.length === 1 ? "" : "s"} visualized
