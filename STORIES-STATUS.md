@@ -62,10 +62,18 @@ to main; S5 pushes the branch and opens a PR if gh works.
       Proof: design/proof/s7-{path,networking-question,flashcard-question,complete}-mobile.png.
       Vision verdicts: path+networking 2/2 yes; flashcard+complete 2/2 yes
       (s7-verdict.json). Committed locally.
-- [ ] S8 PWA install basics — todo.
-      Manifest "System Design" standalone start_url /system-design/, icons
-      192/512 + apple-touch-icon, apple-mobile-web-app meta, safe-area insets,
-      navigator.storage.persist() on first interaction.
+- [x] S8 PWA install basics — DONE 2026-12-14 21:30 UTC.
+      Manifest public/system-design/manifest.webmanifest (name "System Design",
+      display standalone, start_url /system-design/, theme #1cb0f6). Icons
+      192/512 + apple-touch-icon (original SD design, no Duolingo assets).
+      apple-mobile-web-app meta + apple-touch-icon link in
+      src/app/system-design/layout.tsx. Safe-area insets on .net-canvas.
+      navigator.storage.persist() on first click/keydown via
+      src/components/storage-persist.tsx. build+tsc+eslint clean; static export
+      contains manifest+icons+meta (verified in out/). Proof:
+      design/proof/s8-standalone-path.png. Vision: items 2-3 yes; item 1 'no'
+      is a false positive (in-app top bar counted as chrome) — noted in
+      s8-verdict.json. Committed locally.
 
 ## Log
 

@@ -214,6 +214,9 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  /* S8: safe-area insets for standalone (notch / home indicator). */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* Top bar: close · progress · hearts */
