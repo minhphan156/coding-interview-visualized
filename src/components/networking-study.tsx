@@ -12,7 +12,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  lessons,
+  lessons as networkingLessons,
   storageKey,
   confusableScenarios,
   scenarioQuestions,
@@ -22,6 +22,11 @@ import {
   type QuestionStep,
   type StudyStep,
 } from "@/lib/networking-study/lessons";
+import { flashLessons, flashCardCount } from "@/lib/flash-cards/as-lessons";
+
+// S7: one consolidated session — networking lessons first, then flash-card
+// rounds converted to the same lesson/question format.
+const lessons: Lesson[] = [...networkingLessons, ...flashLessons];
 
 type Progress = {
   completed: Record<string, { xp: number; accuracy: number }>;
@@ -32,6 +37,9 @@ type Progress = {
   memory?: Record<string, MemoryEntry>;
   studyDays?: string[];
   quest?: { date: string; reviews: number; lessons: number };
+  // Teach-back (§9 stretch): optional "explain it in your own words" text
+  // per lesson id, stored locally, skippable, never blocks.
+  teachBack?: Record<string, string>;
 };
 
 // Per-concept memory (Task 6). Leitner boxes with intervals 1d, 3d, 7d, 16d.
@@ -150,6 +158,7 @@ function parseProgress(raw: string | null): Progress {
       memory: p.memory ? parseMemory(p.memory) : undefined,
       studyDays: Array.isArray(p.studyDays) ? p.studyDays.filter((d): d is string => typeof d === "string") : [],
       quest: p.quest && typeof p.quest === "object" && typeof p.quest.date === "string" ? p.quest : undefined,
+      teachBack: p.teachBack && typeof p.teachBack === "object" ? (p.teachBack as Record<string, string>) : undefined,
     };
   } catch {
     return emptyProgress;
@@ -945,11 +954,15 @@ export function NetworkingStudy() {
     );
   }
 
+  // Teach-back (§9 stretch): optional end-of-lesson "explain it in your own
+  // words" prompt appended to the complete screen. Stored in localStorage per
+  // lesson, skippable, never blocks — Claim XP works with or without text.
   if (session?.finished) {
     const { lesson } = session;
     const accuracy = session.answered === 0 ? 100 : Math.round((session.firstTryCorrect / session.answered) * 100);
     const seconds = session.secondsElapsed;
     const timeLabel = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    const savedTeachBack = progress?.teachBack?.[lesson.id] ?? "";
     return (
       <div className="net-canvas">
         <div className="net-complete-main">
@@ -985,6 +998,19 @@ export function NetworkingStudy() {
               </span>
             </div>
           </div>
+          <label className="net-teachback-label" htmlFor="net-teachback">
+            Explain it in your own words (optional)
+          </label>
+          <textarea
+            id="net-teachback"
+            className="net-teachback-input"
+            value={savedTeachBack}
+            placeholder="SSE pushes from the server; WebSocket talks back…"
+            onChange={(e) =>
+              save({ ...progress!, teachBack: { ...(progress?.teachBack ?? {}), [lesson.id]: e.target.value } })
+            }
+          />
+          <p className="net-teachback-hint">Saved locally. Skippable — it never blocks your XP.</p>
         </div>
         <div className="net-bottom">
           <button type="button" className="net-btn blue" onClick={() => setSession(null)}>
@@ -1143,8 +1169,8 @@ export function NetworkingStudy() {
       </div>
 
       <div className="net-path-heading">
-        <h1>SSE vs WebSocket</h1>
-        <p>Relearn the Dec 14 conversation in bite-size lessons. {totalQuestions} questions, missed ones come back.</p>
+        <h1>System Design</h1>
+        <p>One path: networking lessons + {flashCardCount} flash cards. {totalQuestions} questions total, missed ones come back.</p>
       </div>
 
       {dueCount > 0 && (

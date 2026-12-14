@@ -1,0 +1,4 @@
+{
+  "proof": "/home/minh/coiv-spark/system-design/networking-sse-websocket/design/proof/teachback-mobile.png",
+  "verdict": "{\n  \"checks\": {\n    \"yellow headline You're a learner!\": true,\n    \"three stat cards TOTAL XP ACCURACY TIME\": true,\n    \"Daily Quest card with ribbon\": true,\n    \"prompt text Explain it in your own words (optional)\": true,\n    \"text area with typed text visible\": true,\n    \"hint that it is saved locally and skippable\": true,\n    \"blue CLAIM XP button at bottom\": true\n  },\n  \"defects\": []\n}"
+}

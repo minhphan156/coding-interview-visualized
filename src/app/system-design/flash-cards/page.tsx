@@ -1,5 +1,6 @@
-import { FlashCardQuiz } from "@/components/flash-card-quiz";
+import { redirect } from "next/navigation";
 
-export default function FlashCardsPage() {
-  return <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-14"><FlashCardQuiz /></main>;
+// S7: old route redirects to the consolidated /system-design/ session.
+export default function FlashCardsRedirect() {
+  redirect("/system-design/");
 }

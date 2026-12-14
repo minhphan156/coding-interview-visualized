@@ -214,6 +214,9 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  /* S8: safe-area insets for standalone (notch / home indicator). */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* Top bar: close · progress · hearts */
@@ -479,6 +482,41 @@
   display: flex;
   justify-content: center;
   padding: 8px 0 16px;
+}
+
+/* Teach-back (§9 stretch): optional end-of-lesson prompt on the complete
+   screen. Skippable, never blocks Claim XP. */
+.net-teachback-label {
+  display: block;
+  margin: 18px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #3c3c3c;
+}
+
+.net-teachback-input {
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 14px;
+  border: 2px solid #e5e5e5;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #3c3c3c;
+  background: #ffffff;
+  resize: vertical;
+}
+
+.net-teachback-input:focus {
+  outline: 2px solid #84d8ff;
+  outline-offset: 1px;
+}
+
+.net-teachback-hint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #afafaf;
 }
 .net-combo {
   font-size: 36px;
@@ -882,6 +920,132 @@
   line-height: 1.45;
   color: #3c3c3c;
   flex: 1;
+}
+
+/* S6: Mobile-first — bigger text, full-height layout, pinned bottom. */
+@media (max-width: 640px) {
+  .net-canvas {
+    min-height: 100svh;
+  }
+  .net-main {
+    padding: 0 16px 96px;
+  }
+  .net-teach-section {
+    padding: 24px 0;
+  }
+  .net-new-concept {
+    font-size: 14px;
+  }
+  .net-teach-headline {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+  .net-bubble-text {
+    font-size: 18px;
+    padding: 16px 18px;
+  }
+  .net-diagram {
+    font-size: 14px;
+    padding: 14px 16px;
+  }
+  .net-question-section {
+    padding: 24px 0;
+  }
+  .net-question-tag {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .net-question-headline {
+    font-size: 28px;
+    margin-bottom: 24px;
+  }
+  .net-answer-cards {
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .net-answer-card {
+    padding: 18px 18px;
+    font-size: 18px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+  }
+  .net-bottom {
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .net-btn {
+    padding: 18px;
+    font-size: 18px;
+  }
+  .net-tray {
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .net-tray-line1 {
+    font-size: 22px;
+  }
+  .net-tray-line2 {
+    font-size: 16px;
+  }
+  .net-match-section {
+    padding: 24px 0;
+  }
+  .net-match-grid {
+    gap: 14px;
+  }
+  .net-match-card {
+    padding: 22px 8px;
+    font-size: 17px;
+  }
+  .net-complete-main {
+    padding: 24px 16px calc(112px + env(safe-area-inset-bottom));
+  }
+  .net-complete-headline {
+    font-size: 42px;
+  }
+  .net-complete-subtitle {
+    font-size: 17px;
+  }
+  .net-stat-band {
+    font-size: 11px;
+  }
+  .net-stat-value {
+    font-size: 20px;
+  }
+  .net-quest-goal {
+    font-size: 18px;
+  }
+  .net-review-main {
+    padding: 24px 16px calc(112px + env(safe-area-inset-bottom));
+  }
+  .net-review-headline {
+    font-size: 28px;
+    margin-bottom: 20px;
+  }
+  .net-review-lesson {
+    font-size: 13px;
+  }
+  .net-recall-input {
+    font-size: 17px;
+    min-height: 110px;
+  }
+  .net-recall-answer {
+    font-size: 17px;
+  }
+  .net-recall-explain {
+    font-size: 16px;
+  }
+  .net-why label {
+    font-size: 14px;
+  }
+  .net-why-input {
+    font-size: 16px;
+  }
+  .net-teachback-label {
+    font-size: 16px;
+  }
+  .net-teachback-input {
+    font-size: 16px;
+  }
 }
 
 /* Reduced motion */

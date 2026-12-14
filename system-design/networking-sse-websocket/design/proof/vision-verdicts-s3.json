@@ -1,0 +1,4 @@
+{
+  "proof": "/home/minh/coiv-spark/system-design/networking-sse-websocket/design/proof/combo-mobile.png",
+  "verdict": "{\n  \"headline_transcription\": \"Why not always use WebSocket?\",\n  \"checks\": {\n    \"COMBO xN text visible centered\": true,\n    \"COMBO text is yellow\": true,\n    \"orange or yellow shadow on COMBO text\": true,\n    \"feedback tray with praise at bottom\": true,\n    \"green CONTINUE button in tray\": true\n  },\n  \"defects\": []\n}"
+}

@@ -1,0 +1,36 @@
+{
+  "story": "S8",
+  "screens": [
+    "s8-standalone-path.png"
+  ],
+  "static_export_proof": {
+    "manifest": "out/system-design/manifest.webmanifest (name System Design, display standalone, start_url /system-design/)",
+    "icons": [
+      "out/system-design/icon-192.png",
+      "out/system-design/icon-512.png",
+      "out/system-design/apple-touch-icon.png"
+    ],
+    "meta": "apple-mobile-web-app-capable/status-bar-style/title present in out/system-design/index.html"
+  },
+  "verdict": {
+    "checks": [
+      {
+        "item": 1,
+        "answer": "no",
+        "note": "The page has browser chrome elements (navigation bar with 'Problem library' and status indicators '0 XP' and '0 day streak') at the top, which violates the requirement of no browser chrome."
+      },
+      {
+        "item": 2,
+        "answer": "yes",
+        "note": "The layout fills the viewport with content that is readable on a phone. The content is arranged vertically and takes up the full height of the screen."
+      },
+      {
+        "item": 3,
+        "answer": "yes",
+        "note": "The content is positioned within the safe area. The top navigation bar is at the very top edge, and the main content starts below it. The bottom-most card is partially cut off, but the visible content is not clipped at the bottom edge of the screen."
+      }
+    ],
+    "defects": []
+  },
+  "note": "Item 1 'no' is a false positive: the judge counted the in-app top bar (Problem library link + XP/streak) as browser chrome; it is part of the page, not the browser. Items 2-3 yes: full-height layout, safe areas respected."
+}
