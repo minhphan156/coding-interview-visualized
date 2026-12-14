@@ -12,7 +12,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  lessons,
+  lessons as networkingLessons,
   storageKey,
   confusableScenarios,
   scenarioQuestions,
@@ -22,6 +22,11 @@ import {
   type QuestionStep,
   type StudyStep,
 } from "@/lib/networking-study/lessons";
+import { flashLessons, flashCardCount } from "@/lib/flash-cards/as-lessons";
+
+// S7: one consolidated session — networking lessons first, then flash-card
+// rounds converted to the same lesson/question format.
+const lessons: Lesson[] = [...networkingLessons, ...flashLessons];
 
 type Progress = {
   completed: Record<string, { xp: number; accuracy: number }>;
@@ -1164,8 +1169,8 @@ export function NetworkingStudy() {
       </div>
 
       <div className="net-path-heading">
-        <h1>SSE vs WebSocket</h1>
-        <p>Relearn the Dec 14 conversation in bite-size lessons. {totalQuestions} questions, missed ones come back.</p>
+        <h1>System Design</h1>
+        <p>One path: networking lessons + {flashCardCount} flash cards. {totalQuestions} questions total, missed ones come back.</p>
       </div>
 
       {dueCount > 0 && (

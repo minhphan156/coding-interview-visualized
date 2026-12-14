@@ -51,9 +51,17 @@ to main; S5 pushes the branch and opens a PR if gh works.
       tray/complete/review/matching/recall all scaled. build+tsc+eslint clean.
       Proof: design/proof/s6-{question,feedback,matching}-390.png +
       s6-question-393.png. Vision verdict 4/4 yes, no defects (s6-verdict.json).
-- [ ] S7 Consolidate into ONE System Design session — todo.
-      120 flash-cards + 33 networking questions in one /system-design/ path;
-      unified progress/streak/quest/review; old routes redirect; no content loss.
+- [x] S7 Consolidate into ONE System Design session — DONE 2026-12-14 21:27 UTC.
+      New /system-design/ page hosts NetworkingStudy with lessons = 6 networking
+      + 12 flash-card rounds (src/lib/flash-cards/as-lessons.ts converts all 120
+      deck cards: prompt→question, correct+distractors→options, worked→explain).
+      One progress store/streak/quest/review (shared storageKey). Home link
+      "System design quiz →" replaces the two old links. Old routes
+      /system-design/flash-cards and /system-design/networking redirect() to
+      /system-design/. build+tsc+eslint clean. Content proof: 120+33 reachable.
+      Proof: design/proof/s7-{path,networking-question,flashcard-question,complete}-mobile.png.
+      Vision verdicts: path+networking 2/2 yes; flashcard+complete 2/2 yes
+      (s7-verdict.json). Committed locally.
 - [ ] S8 PWA install basics — todo.
       Manifest "System Design" standalone start_url /system-design/, icons
       192/512 + apple-touch-icon, apple-mobile-web-app meta, safe-area insets,

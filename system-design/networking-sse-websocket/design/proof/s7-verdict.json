@@ -1,0 +1,56 @@
+{
+  "story": "S7",
+  "screens": [
+    "s7-path-mobile.png",
+    "s7-networking-question-mobile.png",
+    "s7-flashcard-question-mobile.png",
+    "s7-complete-mobile.png"
+  ],
+  "content_proof": {
+    "flash_cards": 120,
+    "networking_questions": 33,
+    "reachable": "all 120 flash cards + 33 networking questions in one /system-design/ session; old routes redirect"
+  },
+  "verdicts": [
+    {
+      "checks": [
+        {
+          "item": 1,
+          "answer": "yes",
+          "note": "The path page clearly states 'One path: networking lessons + 120 flash cards' and shows lesson cards like 'One-way or two-way?' and 'Why not always WebSocket?' which are networking lessons, and the text implies flash-card rounds are part of the same path."
+        },
+        {
+          "item": 2,
+          "answer": "yes",
+          "note": "The networking question screen displays a large, clear question text ('In SSE, which direction can messages travel on the open stream?') and four answer cards with readable text, all fitting well within the mobile viewport."
+        },
+        {
+          "item": 3,
+          "answer": "no",
+          "note": "The current screen is a networking question, not a flash-card question. The flash-card question screen is not shown in the provided images."
+        },
+        {
+          "item": 4,
+          "answer": "no",
+          "note": "The provided image is the path page, not the lesson-complete screen. The Duolingo-style completion screen with stat cards and Daily Quest is not visible."
+        }
+      ],
+      "defects": []
+    },
+    {
+      "checks": [
+        {
+          "item": 1,
+          "answer": "yes",
+          "note": "The screen displays a system-design flash card question with large, mobile-readable text and answer cards in the Duolingo style (rounded buttons, clear spacing)."
+        },
+        {
+          "item": 2,
+          "answer": "yes",
+          "note": "The screen shows the Duolingo-style completion with 'You're a learner!' headline, TOTAL XP, ACCURACY, and TIME stat cards, a Daily Quest card, and a CLAIM XP button."
+        }
+      ],
+      "defects": []
+    }
+  ]
+}
