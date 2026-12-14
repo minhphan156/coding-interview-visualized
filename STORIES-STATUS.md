@@ -77,4 +77,16 @@ to main; S5 pushes the branch and opens a PR if gh works.
 
 ## Log
 
+(final entry 2026-12-14 21:31 UTC — S6/S7/S8 complete)
+- S6 DONE b25b3f9; S7 DONE 71bf974; S8 DONE 906f1eb. Branch HEAD 906f1eb.
+- Evidence: design/proof/s6-{question,feedback,matching}-390.png,
+  s6-question-393.png, s6-verdict.json; s7-{path,networking-question,
+  flashcard-question,complete}-mobile.png, s7-verdict.json;
+  s8-standalone-path.png, s8-verdict.json.
+- Checks: build+tsc+eslint clean per story; static export verified for S8
+  (manifest/icons/meta in out/). Vision: S6 4/4 yes; S7 4/4 yes across two
+  calls; S8 items 2-3 yes, item 1 false positive noted.
+- Blocked: none. Push still pending credentials (branch local, as S5).
+- Dev servers stopped (4317 + CDP chromes).
+
 (append per state change)
