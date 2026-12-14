@@ -919,6 +919,132 @@
   flex: 1;
 }
 
+/* S6: Mobile-first — bigger text, full-height layout, pinned bottom. */
+@media (max-width: 640px) {
+  .net-canvas {
+    min-height: 100svh;
+  }
+  .net-main {
+    padding: 0 16px 96px;
+  }
+  .net-teach-section {
+    padding: 24px 0;
+  }
+  .net-new-concept {
+    font-size: 14px;
+  }
+  .net-teach-headline {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+  .net-bubble-text {
+    font-size: 18px;
+    padding: 16px 18px;
+  }
+  .net-diagram {
+    font-size: 14px;
+    padding: 14px 16px;
+  }
+  .net-question-section {
+    padding: 24px 0;
+  }
+  .net-question-tag {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .net-question-headline {
+    font-size: 28px;
+    margin-bottom: 24px;
+  }
+  .net-answer-cards {
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .net-answer-card {
+    padding: 18px 18px;
+    font-size: 18px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+  }
+  .net-bottom {
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .net-btn {
+    padding: 18px;
+    font-size: 18px;
+  }
+  .net-tray {
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .net-tray-line1 {
+    font-size: 22px;
+  }
+  .net-tray-line2 {
+    font-size: 16px;
+  }
+  .net-match-section {
+    padding: 24px 0;
+  }
+  .net-match-grid {
+    gap: 14px;
+  }
+  .net-match-card {
+    padding: 22px 8px;
+    font-size: 17px;
+  }
+  .net-complete-main {
+    padding: 24px 16px calc(112px + env(safe-area-inset-bottom));
+  }
+  .net-complete-headline {
+    font-size: 42px;
+  }
+  .net-complete-subtitle {
+    font-size: 17px;
+  }
+  .net-stat-band {
+    font-size: 11px;
+  }
+  .net-stat-value {
+    font-size: 20px;
+  }
+  .net-quest-goal {
+    font-size: 18px;
+  }
+  .net-review-main {
+    padding: 24px 16px calc(112px + env(safe-area-inset-bottom));
+  }
+  .net-review-headline {
+    font-size: 28px;
+    margin-bottom: 20px;
+  }
+  .net-review-lesson {
+    font-size: 13px;
+  }
+  .net-recall-input {
+    font-size: 17px;
+    min-height: 110px;
+  }
+  .net-recall-answer {
+    font-size: 17px;
+  }
+  .net-recall-explain {
+    font-size: 16px;
+  }
+  .net-why label {
+    font-size: 14px;
+  }
+  .net-why-input {
+    font-size: 16px;
+  }
+  .net-teachback-label {
+    font-size: 16px;
+  }
+  .net-teachback-input {
+    font-size: 16px;
+  }
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .net-progress-fill { transition: none; }

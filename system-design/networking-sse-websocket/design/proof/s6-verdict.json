@@ -1,0 +1,32 @@
+{
+  "story": "S6",
+  "screens": [
+    "s6-question-390.png",
+    "s6-feedback-390.png"
+  ],
+  "verdict": {
+    "checks": [
+      {
+        "item": 1,
+        "answer": "yes",
+        "note": "The question text and answer-card text are large and bold, clearly readable on a phone."
+      },
+      {
+        "item": 2,
+        "answer": "yes",
+        "note": "There is no large dead white gap between the last answer card and the bottom button area; the feedback and 'CONTINUE' button are immediately below the answer cards."
+      },
+      {
+        "item": 3,
+        "answer": "yes",
+        "note": "Nothing is clipped, overlapping, or cut off at the bottom of the viewport."
+      },
+      {
+        "item": 4,
+        "answer": "yes",
+        "note": "The layout fills the viewport height, with the content area growing to accommodate the feedback and the 'CONTINUE' button is pinned near the bottom."
+      }
+    ],
+    "defects": []
+  }
+}

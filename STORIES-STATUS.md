@@ -44,6 +44,20 @@ to main; S5 pushes the branch and opens a PR if gh works.
       local; note for human: push with credentials or run `gh pr create`.
       Dev server stopped (fuser -k 4317/tcp). Final state: S1-S4 done, no
       blocked stories, S5 push pending credentials.
+- [x] S6 Mobile: bigger text, no dead white space — DONE 2026-12-14 21:19 UTC.
+      Mobile-first media query (max-width 640px) in globals.css: question/answer/
+      label/headline text 28/18/18px, taller answer cards (min-height 64px),
+      full-height canvas (100svh), CHECK pinned bottom with safe-area inset,
+      tray/complete/review/matching/recall all scaled. build+tsc+eslint clean.
+      Proof: design/proof/s6-{question,feedback,matching}-390.png +
+      s6-question-393.png. Vision verdict 4/4 yes, no defects (s6-verdict.json).
+- [ ] S7 Consolidate into ONE System Design session — todo.
+      120 flash-cards + 33 networking questions in one /system-design/ path;
+      unified progress/streak/quest/review; old routes redirect; no content loss.
+- [ ] S8 PWA install basics — todo.
+      Manifest "System Design" standalone start_url /system-design/, icons
+      192/512 + apple-touch-icon, apple-mobile-web-app meta, safe-area insets,
+      navigator.storage.persist() on first interaction.
 
 ## Log
 
