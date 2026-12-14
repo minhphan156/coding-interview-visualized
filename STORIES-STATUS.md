@@ -86,9 +86,27 @@ to main; S5 pushes the branch and opens a PR if gh works.
       resolve under the prefix. No root-absolute /system-design/ asset paths
       remain in out/system-design/index.html. build+tsc+eslint clean.
 
+- [x] F20+F21 fix round — DONE 2026-12-14T22:02:47Z.
+      F20: manifest href changed from "system-design/manifest.webmanifest" to
+      "manifest.webmanifest" in src/app/system-design/layout.tsx. Resolved from
+      page URL /coding-interview-visualized/system-design/ → manifest at
+      /coding-interview-visualized/system-design/manifest.webmanifest = 200.
+      apple-touch-icon "apple-touch-icon.png" unchanged, resolves to
+      /coding-interview-visualized/system-design/apple-touch-icon.png = 200.
+      Manifest start_url "./" resolves to page = 200. Icon srcs icon-192.png
+      and icon-512.png resolve under manifest dir = 200.
+      F21: flash-card correct position varied per card using choices(card,
+      cardIndex) from quiz.ts. Correct-index distribution across 120 cards:
+      [24, 36, 36, 24] (positions 0,1,2,3). Not all 0.
+      build+tsc+eslint clean. Committed locally.
+
 ## Log
 
-(final entry 2026-12-14 21:52 UTC — F19 done)
+(final entry 2026-12-14 22:02 UTC — F20+F21 done)
+- F20+F21 DONE 2026-12-14T22:02:47Z. Manifest href fixed to relative
+  "manifest.webmanifest"; flash-card correct position varied per card via
+  choices() from quiz.ts. Distribution [24,36,36,24]. All URLs 200 under
+  /coding-interview-visualized/ prefix. build+tsc+eslint clean.
 - F19 DONE 2026-12-14T21:52:31Z. S8 PWA paths made basePath-aware:
   manifest start_url "./" + relative icon srcs; layout manifest/apple-touch-icon
   links relative. Verified under /coding-interview-visualized/ prefix: all 5

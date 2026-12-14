@@ -4,6 +4,7 @@
 // worked=explanatory feedback. Grouped by deck round (topics url/pay/rtc/http/net).
 import type { Lesson, QuestionStep } from "@/lib/networking-study/lessons";
 import { flashRounds } from "@/lib/flash-cards/deck";
+import { choices } from "@/lib/flash-cards/quiz";
 
 const TOPIC_LABEL: Record<string, string> = {
   url: "URL shortener",
@@ -19,15 +20,16 @@ function topicOf(id: string): string {
 }
 
 export const flashLessons: Lesson[] = flashRounds.map((round) => {
-  const questions: QuestionStep[] = round.items.map((card) => {
-    const choices = [card.correct, ...card.distractors];
+  const questions: QuestionStep[] = round.items.map((card, cardIndex) => {
+    const opts = choices(card, cardIndex);
+    const correctIdx = opts.indexOf(card.correct);
     return {
       kind: "question",
       id: `fc-${card.id}-r${round.round}`,
       tag: topicOf(card.id),
       prompt: card.prompt,
-      choices,
-      correct: 0,
+      choices: opts,
+      correct: correctIdx,
       explain: card.worked,
     };
   });

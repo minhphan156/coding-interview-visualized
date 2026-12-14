@@ -7,7 +7,7 @@ import { StoragePersist } from "@/components/storage-persist";
 // (resolved against the manifest URL), so everything works under
 // /<repo>/ on GitHub Pages and at the root locally.
 export const metadata: Metadata = {
-  manifest: "system-design/manifest.webmanifest",
+  manifest: "manifest.webmanifest",
   appleWebApp: {
     capable: true,
     title: "System Design",
