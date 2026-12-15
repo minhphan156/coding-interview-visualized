@@ -255,10 +255,11 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 function startMatchRound(step: MatchStep): MatchRoundState {
-  const cells = shuffle([
-    ...step.pairs.map((p) => p.id),
-    ...step.pairs.map((p) => `def:${p.id}`),
-  ]);
+  // Terms always left column, definitions always right column (grid is
+  // row-wise 2-col, so interleave). A pair can never land same-side (F26).
+  const left = shuffle(step.pairs.map((p) => p.id));
+  const right = shuffle(step.pairs.map((p) => `def:${p.id}`));
+  const cells = left.flatMap((cell, i) => [cell, right[i]]);
   return { stepId: step.id, cells, selected: [], matched: [], wrong: [], done: false };
 }
 
@@ -599,7 +600,17 @@ export function NetworkingStudy() {
   function tapMatchCell(cell: string) {
     if (!session || session.match === null || session.match.done) return;
     const m = session.match;
-    if (m.matched.includes(cell) || m.selected.includes(cell) || m.wrong.includes(cell)) return;
+    if (m.matched.includes(cell) || m.wrong.includes(cell)) return;
+    // F26: tapping selected tile deselects; tapping another same-side tile
+    // moves selection. Only opposite-column taps can form a pair.
+    if (m.selected.includes(cell)) {
+      setSession({ ...session, match: { ...m, selected: [] } });
+      return;
+    }
+    if (m.selected.length === 1 && m.selected[0].startsWith("def:") === cell.startsWith("def:")) {
+      setSession({ ...session, match: { ...m, selected: [cell] } });
+      return;
+    }
     const selected = [...m.selected, cell];
     if (selected.length < 2) {
       setSession({ ...session, match: { ...m, selected } });
@@ -630,7 +641,17 @@ export function NetworkingStudy() {
   function tapReviewMatchCell(cell: string) {
     if (!review || review.match === null || review.match.done) return;
     const m = review.match;
-    if (m.matched.includes(cell) || m.selected.includes(cell) || m.wrong.includes(cell)) return;
+    if (m.matched.includes(cell) || m.wrong.includes(cell)) return;
+    // F26: tapping selected tile deselects; tapping another same-side tile
+    // moves selection. Only opposite-column taps can form a pair.
+    if (m.selected.includes(cell)) {
+      setReview({ ...review, match: { ...m, selected: [] } });
+      return;
+    }
+    if (m.selected.length === 1 && m.selected[0].startsWith("def:") === cell.startsWith("def:")) {
+      setReview({ ...review, match: { ...m, selected: [cell] } });
+      return;
+    }
     const selected = [...m.selected, cell];
     if (selected.length < 2) {
       setReview({ ...review, match: { ...m, selected } });
