@@ -695,6 +695,138 @@ export const lessons: Lesson[] = [
       },
     ],
   },
+
+  {
+    id: "protocol-vs-style-grpc",
+    unit: "Unit 7 · Protocols & gRPC",
+    title: "Protocol vs style, and why gRPC is small",
+    subtitle: "HTTP moves it. REST is an agreement. Protobuf skips the labels.",
+    recap: [
+      "HTTP, WebSocket, gRPC = protocols. REST, GraphQL = styles on HTTP.",
+      "Protobuf sends field numbers (box 1, 2, 3), not field names — request and response both shrink.",
+      "Unary is gRPC's default; streaming patterns are chosen in the .proto.",
+    ],
+    steps: [
+      {
+        kind: "teach",
+        id: "g-teach-1",
+        title: "Three buckets",
+        body: "Protocols (HTTP, WebSocket, gRPC) define exact message rules. Styles (REST, GraphQL) are agreements for using HTTP — REST is not a protocol. Patterns (SSE, gRPC streaming) are ways of using a protocol.",
+        diagram: "Protocol: HTTP · WebSocket · gRPC\nStyle: REST · GraphQL\nPattern: SSE · streaming",
+      },
+      {
+        kind: "teach",
+        id: "g-teach-2",
+        title: "The shared form",
+        body: "Order calls Inventory.reserve(orderId=o1, productId=p7, quantity=2). JSON repeats the labels every call (~48 bytes). Protobuf sends box numbers from the shared .proto schema: 10 bytes. The response shrinks the same way.",
+        diagram: "JSON: {\"orderId\":\"o1\",...} ~48B\ngRPC: 0A 02 6F 31 12 02 70 37 18 02 = 10B",
+      },
+      {
+        kind: "question",
+        id: "g-q1",
+        tag: "Protocol or style",
+        prompt: "Which one is NOT a protocol?",
+        choices: ["HTTP", "WebSocket", "REST", "gRPC"],
+        correct: 2,
+        explain: "REST is a design style for using HTTP (URLs = resources, methods = verbs). HTTP, WebSocket, and gRPC have specs defining exact message rules.",
+      },
+      {
+        kind: "question",
+        id: "g-q2",
+        tag: "Protobuf",
+        prompt: "Why is the protobuf request only 10 bytes vs ~48 for JSON?",
+        choices: [
+          "It zips/compresses the JSON",
+          "It sends field numbers instead of field names",
+          "It drops the quantity value",
+          "It uses a shorter URL",
+        ],
+        correct: 1,
+        explain: "Both sides share the .proto form, so box 1/2/3 replace the words orderId/productId/quantity. No compression — the labels are simply never sent.",
+      },
+      {
+        kind: "question",
+        id: "g-q3",
+        tag: "HTTP/2 frames",
+        prompt: "What is a binary frame in HTTP/2?",
+        choices: [
+          "A screenshot of the request",
+          "A zip file containing the JSON",
+          "A small sealed envelope of raw bytes; many share one connection",
+          "A readable text header",
+        ],
+        correct: 2,
+        explain: "HTTP/2 breaks messages into small binary frames that interleave on one connection, with compressed headers. HTTP/1.1 sends readable text, one turn at a time.",
+      },
+      {
+        kind: "question",
+        id: "g-q4",
+        tag: "Streaming default",
+        prompt: "What is gRPC's default call pattern?",
+        choices: [
+          "Bidirectional streaming",
+          "Server streaming",
+          "Client streaming",
+          "Unary: one request, one response",
+        ],
+        correct: 3,
+        explain: "Unary is the default, like a function call. Streaming patterns are opt-in, chosen when you design the .proto.",
+      },
+      {
+        kind: "question",
+        id: "g-q5",
+        tag: "Headers & auth",
+        prompt: "Where does the auth token go in a gRPC call?",
+        choices: [
+          "Nowhere — gRPC has no headers",
+          "In compact metadata header frames, like REST headers but binary",
+          "Inside the quantity field",
+          "In the .proto file name",
+        ],
+        correct: 1,
+        explain: "Both have headers. REST uses text headers; gRPC metadata rides in compressed HTTP/2 header frames while the body stays tiny protobuf.",
+      },
+      {
+        kind: "question",
+        id: "g-q6",
+        tag: "Schema sharing",
+        prompt: "How do Order and Inventory agree on box 1 = orderId?",
+        choices: [
+          "They negotiate at every launch",
+          "The client guesses from the values",
+          "One shared .proto file; code is generated from it at build time",
+          "The load balancer translates",
+        ],
+        correct: 2,
+        explain: "The .proto lives in a shared repo; codegen builds Order's client stub and Inventory's server skeleton. Field numbers are never reused for a new meaning.",
+      },
+      {
+        kind: "question",
+        id: "g-q7",
+        tag: "Three actions",
+        prompt: "Reserve, then buy, then cancel. How does gRPC differ from REST here?",
+        choices: [
+          "REST needs 3 round trips; gRPC can do 3 tiny unary calls or one bidirectional stream",
+          "gRPC needs no responses at all",
+          "REST sends one stream by default",
+          "They are identical on the wire",
+        ],
+        correct: 0,
+        explain: "REST = 3 request/response trips with text headers + JSON names. gRPC unary calls are tiny, or one stream carries all three actions as small frames.",
+      },
+      {
+        kind: "match",
+        id: "g-m1",
+        pairs: [
+          { id: "g-m1a", term: "REST", definition: "Style for using HTTP, not a protocol" },
+          { id: "g-m1b", term: "Protobuf", definition: "Field numbers from a shared .proto schema" },
+          { id: "g-m1c", term: "Binary frame", definition: "Small envelope of raw bytes on one HTTP/2 connection" },
+          { id: "g-m1d", term: "Unary", definition: "gRPC default: one request, one response" },
+          { id: "g-m1e", term: "gRPC metadata", definition: "Auth token in compact header frames" },
+        ],
+      },
+    ],
+  },
 ];
 
 // ── Task 7 content: interleaved confusables, scenario-transfer, free recall ──
@@ -794,6 +926,7 @@ export const scenarioQuestions: ScenarioStep[] = [
     correct: 0,
     explain: "GraphQL's client-asked-exact-fields is the match. REST returns a fixed shape; SSE/WebSocket are push channels, not field selection.",
   },
+
 ];
 
 // Free-recall-before-reveal cards (Memory science §2): recall first, then

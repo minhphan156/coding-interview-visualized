@@ -300,10 +300,26 @@ function buildReviewSession(memory: Record<string, MemoryEntry>, today: string):
       if (step.kind !== "teach" && dueIds.has(step.id)) steps.push(step);
     }
   }
+  // Mixed-review items (confusable/scenario) also record memory entries;
+  // map them into question steps so a due count from mixed review never
+  // leaves Start review with nothing to show (dead-button bug).
+  for (const step of [...confusableScenarios, ...scenarioQuestions]) {
+    if (!dueIds.has(step.id)) continue;
+    steps.push({
+      kind: "question",
+      id: step.id,
+      tag: step.tag,
+      prompt: step.kind === "confusable" ? step.scenario : step.prompt,
+      choices: step.choices,
+      correct: step.correct,
+      explain: step.explain,
+    });
+  }
   if (steps.length === 0) return null;
-  const first = steps[0];
+  const shuffled = shuffle(steps);
+  const first = shuffled[0];
   return {
-    steps: shuffle(steps),
+    steps: shuffled,
     index: 0,
     selected: null,
     checked: false,
@@ -389,7 +405,12 @@ export function NetworkingStudy() {
   const today = dayKey(new Date());
   const memory = progress.memory ?? {};
   const studyDays = progress.studyDays ?? [];
-  const dueCount = Object.values(memory).filter((entry) => isDue(entry, today)).length;
+  const reviewableIds = new Set([
+    ...lessons.flatMap((l) => l.steps.filter((st) => st.kind !== "teach").map((st) => st.id)),
+    ...confusableScenarios.map((st) => st.id),
+    ...scenarioQuestions.map((st) => st.id),
+  ]);
+  const dueCount = Object.entries(memory).filter(([id, entry]) => reviewableIds.has(id) && isDue(entry, today)).length;
 
   // Daily Quest: due-review completion first; fallback = complete 2 lessons.
   const quest = progress.quest && progress.quest.date === today ? progress.quest : { date: today, reviews: 0, lessons: 0 };

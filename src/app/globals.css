@@ -300,14 +300,14 @@
   margin-bottom: 8px;
 }
 .net-teach-headline {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 800;
   line-height: 1.25;
   color: #3c3c3c;
   margin: 0 0 12px;
 }
 .net-teach-body {
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 400;
   line-height: 1.45;
   color: #3c3c3c;
@@ -316,15 +316,15 @@
 .net-speech-bubble {
   border: 2px solid #e5e5e5;
   border-radius: 16px;
-  padding: 14px 16px;
-  font-size: 16px;
+  padding: 16px 18px;
+  font-size: 19px;
   line-height: 1.45;
   color: #3c3c3c;
   margin-bottom: 16px;
 }
 .net-diagram {
   font-family: var(--font-mono), monospace;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
   color: #3c3c3c;
   background: #f9f9f9;
@@ -349,7 +349,7 @@
   margin-bottom: 8px;
 }
 .net-question-headline {
-  font-size: 24px;
+  font-size: 27px;
   font-weight: 800;
   line-height: 1.25;
   color: #3c3c3c;
@@ -368,8 +368,9 @@
   border: 2px solid #e5e5e5;
   border-bottom-width: 4px;
   border-radius: 14px;
-  padding: 15px 16px;
-  font-size: 16px;
+  padding: 18px;
+  font-size: 18px;
+  line-height: 1.4;
   color: #3c3c3c;
   text-align: left;
   cursor: pointer;
@@ -545,8 +546,9 @@
   border: 2px solid #e5e5e5;
   border-bottom-width: 4px;
   border-radius: 14px;
-  padding: 18px 8px;
-  font-size: 15px;
+  padding: 20px 10px;
+  font-size: 17px;
+  line-height: 1.35;
   color: #3c3c3c;
   text-align: center;
   cursor: pointer;
@@ -732,7 +734,7 @@
   margin: 0;
 }
 .net-path-heading p {
-  font-size: 14px;
+  font-size: 16px;
   color: #cfcfcf;
   margin: 6px 0 0;
 }
@@ -752,13 +754,13 @@
   border-color: #84d8ff;
 }
 .net-lesson-card .net-lesson-title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   color: #3c3c3c;
   display: block;
 }
 .net-lesson-card .net-lesson-subtitle {
-  font-size: 14px;
+  font-size: 16px;
   color: #afafaf;
   display: block;
   margin-top: 4px;
