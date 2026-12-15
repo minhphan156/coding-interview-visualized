@@ -57,6 +57,9 @@ test('converted snippets execute their stated algorithms on representative input
   assert.equal(solution('guess-number-higher-or-lower', 'var guess = (num) => num === 6 ? 0 : num < 6 ? 1 : -1; guessNumber(10)'), 6);
   assert.equal(solution('guess-number-higher-or-lower', 'var guess = (num) => num === 1 ? 0 : num < 1 ? 1 : -1; guessNumber(1)'), 1);
   assert.equal(solution('guess-number-higher-or-lower', 'var guess = (num) => num === 1 ? 0 : num < 1 ? 1 : -1; guessNumber(2)'), 1);
+  assert.equal(JSON.stringify(solution('counting-bits', 'countBits(2)')), '[0,1,1]');
+  assert.equal(JSON.stringify(solution('counting-bits', 'countBits(5)')), '[0,1,1,2,1,2]');
+  assert.equal(JSON.stringify(solution('counting-bits', 'countBits(0)')), '[0]');
   assert.equal(solution('number-of-islands', 'numIslands([["1","1","0"],["0","1","0"],["0","0","1"]])'), 2);
   assert.equal(JSON.stringify(solution('number-of-recent-calls', 'const c = new RecentCounter(); [1,100,3001,3002,7000].map(t => c.ping(t))')), '[1,2,3,3,1]');
   for (const method of ['reverseList', 'reverseListRecursive']) {
