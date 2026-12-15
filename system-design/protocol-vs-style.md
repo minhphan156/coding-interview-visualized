@@ -52,3 +52,8 @@ Running example: Order Service → Inventory Service, reserve(orderId="o1", prod
 
 One-liner: HTTP/WebSocket/gRPC are protocols (how messages move and are framed);
 REST/GraphQL are styles (what the messages mean); SSE/streaming are patterns (how the conversation flows).
+
+## RPC vs gRPC
+- **RPC (Remote Procedure Call)** — a concept/pattern: call a function on another machine as if it were local. It does not specify wire format, transport, or schema.
+- **gRPC** — one concrete implementation/protocol of RPC: HTTP/2 transport, Protocol Buffers schema (.proto), defined framing, unary + streaming patterns.
+- Analogy: RPC is the idea "phone call"; gRPC is a specific phone system with defined handsets, numbers, and call rules. Other RPC implementations exist (e.g. JSON-RPC, XML-RPC, Thrift).
