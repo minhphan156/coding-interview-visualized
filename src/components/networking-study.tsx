@@ -692,6 +692,56 @@ export function NetworkingStudy() {
     else setSession(next);
   }
 
+  // Review complete screen. Must render before the in-session branch:
+  // reviewAdvance sets index === steps.length when finished, so reading
+  // steps[index] there is undefined and crashes the page (Dec 14 bug).
+  if (review?.finished) {
+    const accuracy = review.answered === 0 ? 100 : Math.round((review.firstTryCorrect / review.answered) * 100);
+    return (
+      <div className="net-canvas">
+        <div className="net-complete-main">
+          <h1 className="net-complete-headline">Review complete!</h1>
+          <p className="net-complete-subtitle">Queue cleared — {review.steps.length} item{review.steps.length === 1 ? "" : "s"} reviewed</p>
+          <div className="net-stat-row">
+            <div className="net-stat-card xp">
+              <div className="net-stat-band">Total XP</div>
+              <div className="net-stat-value">⚡ {review.xpEarned}</div>
+            </div>
+            <div className="net-stat-card accuracy">
+              <div className="net-stat-band">Accuracy</div>
+              <div className="net-stat-value">◎ {accuracy}%</div>
+            </div>
+            <div className="net-stat-card time">
+              <div className="net-stat-band">Best streak</div>
+              <div className="net-stat-value">🔥 {review.bestStreak}</div>
+            </div>
+          </div>
+          <div className="net-quest-card">
+            <span className="net-quest-ribbon">Daily Quest</span>
+            <p className="net-quest-goal">{questGoal}</p>
+            <div className="net-quest-bar" role="progressbar" aria-valuenow={questProgress} aria-valuemin={0} aria-valuemax={questGoalDue ? dueCount : 2} aria-label="Daily quest progress">
+              <div className="net-quest-fill" style={{ width: `${(questProgress / (questGoalDue ? dueCount : 2)) * 100}%` }} />
+              <span className="net-quest-fraction">{questProgress}/{questGoalDue ? dueCount : 2}</span>
+            </div>
+            <div className="net-quest-streak">
+              <span>🔥 {streakDays} day streak</span>
+              <span className="net-week-dots" aria-label="This week's study days">
+                {weekDone.map((done, i) => (
+                  <span key={i} className={`net-week-dot ${done ? "done" : ""}`} aria-label={`${WEEKDAY_LABELS[i]}${done ? ": studied" : ""}`} />
+                ))}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="net-bottom">
+          <button type="button" className="net-btn blue" onClick={() => { save({ ...progress!, xp: progress!.xp + review.xpEarned, bestStreak: Math.max(progress!.bestStreak, review.bestStreak) }); setReview(null); }}>
+            Claim XP
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (review) {
     const step = review.steps[review.index];
     const isMatch = step.kind === "match";
@@ -822,6 +872,39 @@ export function NetworkingStudy() {
             </button>
           </div>
         )}
+      </div>
+    );
+  }
+
+  // Mixed complete screen — same finished-before-index rule as review:
+  // mixedAdvance sets index === steps.length when finished.
+  if (mixed?.finished) {
+    const accuracy = mixed.answered === 0 ? 100 : Math.round((mixed.firstTryCorrect / mixed.answered) * 100);
+    return (
+      <div className="net-canvas">
+        <div className="net-complete-main">
+          <h1 className="net-complete-headline">Mixed review complete!</h1>
+          <p className="net-complete-subtitle">Confusables cleared — {mixed.steps.length} items</p>
+          <div className="net-stat-row">
+            <div className="net-stat-card xp">
+              <div className="net-stat-band">Total XP</div>
+              <div className="net-stat-value">⚡ {mixed.xpEarned}</div>
+            </div>
+            <div className="net-stat-card accuracy">
+              <div className="net-stat-band">Accuracy</div>
+              <div className="net-stat-value">◎ {accuracy}%</div>
+            </div>
+            <div className="net-stat-card time">
+              <div className="net-stat-band">Best streak</div>
+              <div className="net-stat-value">🔥 {mixed.bestStreak}</div>
+            </div>
+          </div>
+        </div>
+        <div className="net-bottom">
+          <button type="button" className="net-btn blue" onClick={() => { save({ ...progress!, xp: progress!.xp + mixed.xpEarned, bestStreak: Math.max(progress!.bestStreak, mixed.bestStreak) }); setMixed(null); }}>
+            Claim XP
+          </button>
+        </div>
       </div>
     );
   }
