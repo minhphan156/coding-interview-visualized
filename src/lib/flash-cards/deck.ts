@@ -1873,5 +1873,56 @@ export const flashRounds: FlashRound[] = [
         "worked": "Choosing UDP or TCP is a Layer 4 decision; Layer 3 only moves packets best-effort, and Layer 7 works out what a request means."
       }
     ]
+  },
+  {
+    "round": 13,
+    "reviewOnly": false,
+    "items": [
+      {
+        "id": "net-layer3-ip-packets",
+        "prompt": "Layer 3 is the network layer. What does IP do there?",
+        "correct": "Routes packets best-effort toward the destination IP address",
+        "distractors": [
+          "Guarantees every packet arrives in order",
+          "Opens a reliable connection before sending",
+          "Defines what an HTTP request means"
+        ],
+        "hints": [
+          "Best-effort means no delivery promise.",
+          "Routers forward packets hop by hop."
+        ],
+        "worked": "IP at Layer 3 (network) carries data as packets addressed to a destination IP, and routers forward them best-effort: packets can be lost, duplicated, or arrive out of order. Reliability, if needed, comes from a higher layer such as TCP."
+      },
+      {
+        "id": "net-layer4-tcp-vs-udp",
+        "prompt": "Layer 4 is the transport layer. How do TCP and UDP differ there?",
+        "correct": "TCP is reliable and ordered; UDP is leaner but unreliable",
+        "distractors": [
+          "TCP is unreliable; UDP guarantees order",
+          "Both guarantee delivery; UDP is just newer",
+          "TCP routes packets; UDP defines HTTP"
+        ],
+        "hints": [
+          "One resends and reorders for you.",
+          "The other sends datagrams and moves on."
+        ],
+        "worked": "TCP provides a reliable, ordered byte stream using acknowledgements and retransmission, which adds overhead and can add delay. UDP sends datagrams with no delivery or ordering guarantee, so it usually has lower latency, at the cost of handling loss yourself. UDP is not automatically faster in every situation."
+      },
+      {
+        "id": "net-layer7-protocol-transports",
+        "prompt": "At Layer 7, which transport do DNS, HTTP, WebSocket, and WebRTC normally use?",
+        "correct": "DNS and WebRTC over UDP; HTTP and WebSocket over TCP",
+        "distractors": [
+          "All four over TCP",
+          "All four over UDP",
+          "DNS and HTTP over UDP; WebSocket and WebRTC over TCP"
+        ],
+        "hints": [
+          "Small lookups and live media favor low latency.",
+          "Web pages and sockets want every byte in order."
+        ],
+        "worked": "DNS normally uses UDP port 53, with TCP as the fallback for large or truncated answers. HTTP/1.1, HTTP/2, and WebSocket run over TCP; HTTP/3 is the exception, running over QUIC on UDP. WebRTC media normally runs over UDP for low latency, with a TCP/TURN relay as a fallback."
+      }
+    ]
   }
 ];
