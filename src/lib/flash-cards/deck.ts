@@ -1922,6 +1922,51 @@ export const flashRounds: FlashRound[] = [
           "Web pages and sockets want every byte in order."
         ],
         "worked": "DNS normally uses UDP port 53, with TCP as the fallback for large or truncated answers. HTTP/1.1, HTTP/2, and WebSocket run over TCP; HTTP/3 is the exception, running over QUIC on UDP. WebRTC media normally runs over UDP for low latency, with a TCP/TURN relay as a fallback."
+      },
+      {
+        "id": "net-http2-multiplexed-streams",
+        "prompt": "Order Service opens one TCP + HTTP/2 connection, sends ReserveItems on Stream 1 and GetStock on Stream 3, and GetStock answers first. What made that possible?",
+        "correct": "HTTP/2 multiplexing: independent streams share one connection",
+        "distractors": [
+          "HTTP/2 opened a second TCP connection",
+          "UDP reordered the two responses",
+          "GetStock was cached at Layer 3"
+        ],
+        "hints": [
+          "Stream IDs keep the two calls apart.",
+          "Responses need not return in request order."
+        ],
+        "worked": "HTTP/2 multiplexes many independent streams over one TCP connection. ReserveItems (Stream 1) and GetStock (Stream 3) are in flight at the same time, their frames interleave, and the faster call can finish first instead of waiting for the slow one. Client-initiated streams use odd IDs, which is why they are 1 and 3. One limit remains: all streams share TCP, so a lost packet can stall every stream until retransmission, the problem HTTP/3 over QUIC later addresses."
+      },
+      {
+        "id": "net-http11-keepalive-sequential",
+        "prompt": "The same two calls reuse one TCP connection, but GetStock is only sent after ReserveItems returns. What is this pattern, and its cost?",
+        "correct": "Keep-alive reuse, but requests run one at a time",
+        "distractors": [
+          "HTTP/2 multiplexing on two streams",
+          "A new handshake before each request",
+          "UDP datagrams with no connection"
+        ],
+        "hints": [
+          "The connection survives between calls.",
+          "Nothing overlaps: call two waits for call one."
+        ],
+        "worked": "This is HTTP/1.1-style keep-alive: one TCP connection is reused, saving repeated handshakes, but requests on it complete in order, so a slow ReserveItems blocks GetStock behind it. That is head-of-line blocking at the HTTP layer; browsers work around it by opening several parallel connections."
+      },
+      {
+        "id": "net-connection-per-request-cost",
+        "prompt": "Each call does its own TCP handshake, sends one request, then closes the connection. What does that cost versus reusing a connection?",
+        "correct": "A handshake, and TLS if used, paid on every call",
+        "distractors": [
+          "Nothing; handshakes are free after the first",
+          "Responses can return out of order",
+          "The server must cache every response"
+        ],
+        "hints": [
+          "Count the round trips before any data moves.",
+          "TCP slow start also resets each time."
+        ],
+        "worked": "Connection-per-request, the HTTP/1.0 default, pays a full TCP handshake, plus a TLS handshake for HTTPS, before each call, and TCP slow start restarts each time, so small calls spend most of their time on setup. Reusing a connection with keep-alive, or multiplexing streams with HTTP/2, amortizes that cost across many calls."
       }
     ]
   }

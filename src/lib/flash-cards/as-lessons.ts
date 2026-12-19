@@ -1,5 +1,5 @@
 // S7: flash-card deck converted into the same lesson/question format the
-// networking study path uses, so all 123 cards live inside ONE session.
+// networking study path uses, so all 126 cards live inside ONE session.
 // prompt=question, correct+distractors=options, hints→explain feedback,
 // worked=explanatory feedback. Grouped by deck round (topics url/pay/rtc/http/net).
 import type { Lesson, QuestionStep } from "@/lib/networking-study/lessons";
