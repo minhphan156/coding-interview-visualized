@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { dayKey } from "./day-key";
 
 export interface PlanningEntry {
   date: string; // ISO date string (YYYY-MM-DD)
@@ -52,10 +53,11 @@ function setState(next: PlanningEntry[]) {
   listeners.forEach((l) => l());
 }
 
-function createDefaultEntry(): PlanningEntry {
-  const today = new Date().toISOString().split("T")[0];
+export function createDefaultEntry(now: Date = new Date()): PlanningEntry {
   return {
-    date: today,
+    // Local calendar day, consistent with progress dayKey — planning
+    // "today" rolls over at the user's midnight, not ~4 PM PT (UTC).
+    date: dayKey(now),
     leetcode: { problems: [], minutes: 30, completed: false },
     systemDesign: { topic: "System Design Basics", notes: [], completed: false },
     backendProject: { project: "MUSE Project", tasks: [], completed: false },
@@ -63,13 +65,33 @@ function createDefaultEntry(): PlanningEntry {
   };
 }
 
+/**
+ * Guarantee an entry for the local today without touching history.
+ * Entries written before the local-day fix may be keyed by a UTC date
+ * (e.g. tomorrow, during a PT evening); they are preserved as-is —
+ * at worst one day off, never wiped — and a fresh local-today entry
+ * is appended so today's edits have somewhere to land.
+ */
+export function ensureTodayEntry(
+  entries: PlanningEntry[],
+  now: Date = new Date(),
+): PlanningEntry[] {
+  const today = dayKey(now);
+  if (entries.some((e) => e.date === today)) return entries;
+  return [...entries, createDefaultEntry(now)];
+}
+
 function load() {
   // User data lives only in this browser's localStorage. The site is a
   // static export (GitHub Pages), so there is no server or repo file to
   // save to — planning stays on the user's own machine.
-  state = parse(window.localStorage.getItem(STORAGE_KEY));
-  if (state.length === 0) setState([createDefaultEntry()]);
-  else listeners.forEach((l) => l());
+  const parsed = parse(window.localStorage.getItem(STORAGE_KEY));
+  const ensured = ensureTodayEntry(parsed);
+  if (ensured !== parsed) setState(ensured);
+  else {
+    state = parsed;
+    listeners.forEach((l) => l());
+  }
 }
 
 function subscribe(onChange: () => void) {

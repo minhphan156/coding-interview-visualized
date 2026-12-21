@@ -14,7 +14,7 @@ require.extensions[".ts"] = (module, filename) => {
 // Only the pure helper is exercised; the storage/hook half of planning.ts
 // needs a browser (window/localStorage) and is intentionally not imported
 // beyond module load.
-const { getUncompletedProblems } = require("./planning.ts");
+const { getUncompletedProblems, createDefaultEntry, ensureTodayEntry } = require("./planning.ts");
 
 const available = [{ slug: "two-sum" }, { slug: "move-zeroes" }, { slug: "counting-bits" }];
 
@@ -50,4 +50,24 @@ test("planning: incomplete entries and unknown slugs exclude nothing", () => {
     "counting-bits",
   ]);
   assert.deepEqual(getUncompletedProblems([], { "two-sum": 1 }, []), []);
+});
+
+test("planning: default entry uses LOCAL calendar day, not UTC", () => {
+  // 11:30 PM local Dec 20 is already Dec 21 in UTC for PT; the entry
+  // must still be keyed Dec 20 (same rule as progress dayKey).
+  assert.equal(createDefaultEntry(new Date(2026, 11, 20, 23, 30)).date, "2026-12-20");
+  assert.equal(createDefaultEntry(new Date(2026, 11, 20, 0, 30)).date, "2026-12-20");
+  assert.equal(createDefaultEntry(new Date(2026, 0, 5, 12, 0)).date, "2026-01-05");
+});
+
+test("planning: ensureTodayEntry appends local today, preserves UTC-keyed history", () => {
+  const evening = new Date(2026, 11, 20, 20, 0); // PT evening; old code keyed 2026-12-21
+  const utcKeyed = { ...entry(["two-sum"], true), date: "2026-12-21" };
+  const ensured = ensureTodayEntry([utcKeyed], evening);
+  assert.equal(ensured.length, 2);
+  assert.equal(ensured[0], utcKeyed); // history untouched, never wiped
+  assert.equal(ensured[1].date, "2026-12-20");
+  // Idempotent once today exists; empty history gets today's entry.
+  assert.equal(ensureTodayEntry(ensured, evening), ensured);
+  assert.deepEqual(ensureTodayEntry([], evening).map((e) => e.date), ["2026-12-20"]);
 });

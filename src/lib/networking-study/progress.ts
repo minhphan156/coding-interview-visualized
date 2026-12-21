@@ -16,6 +16,9 @@ import {
   type StudyStep,
 } from "./lessons";
 import { flashLessons } from "../flash-cards/as-lessons";
+import { dayKey } from "../day-key";
+
+export { dayKey };
 
 // S7: one consolidated session — networking lessons first, then flash-card
 // rounds converted to the same lesson/question format.
@@ -52,16 +55,6 @@ export const LEITNER_INTERVALS = [1, 3, 7, 16];
 // react-hooks/purity never flags it, even inside event handlers.
 export function nowMs(): number {
   return Date.now();
-}
-
-// Local calendar day (device timezone), NOT UTC: quest/streak/due dates must
-// roll over at the user's midnight, not ~4 PM PT. Saves written before this
-// fix hold UTC day strings; they stay valid keys (comparisons are plain
-// string ordering) and at worst sit one day off until new entries replace
-// them — progress is never wiped.
-export function dayKey(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 export function addDays(iso: string, days: number): string {

@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlanningEntry, updatePlanningEntries, usePlanningEntries, getUncompletedProblems } from "@/lib/planning";
+import { dayKey } from "@/lib/day-key";
 import { problems } from "@/problems";
 import { useDoneProblems } from "@/lib/progress";
 import type { Problem } from "@/lib/viz/types";
@@ -103,13 +104,14 @@ function ProblemSelector({
 
 // Keep the prerender and hydration snapshots identical before reading the browser clock.
 const getPrerenderDate = () => "2026-01-01";
-const getCurrentUtcDate = () => new Date().toISOString().slice(0, 10);
+// Local calendar day (device timezone), matching progress dayKey.
+const getCurrentLocalDate = () => dayKey(new Date());
 const subscribeToDate = () => () => {};
 
 type PlanningSection = Exclude<keyof PlanningEntry, "date">;
 
 export function DailyPlanningCard() {
-  const today = useSyncExternalStore(subscribeToDate, getCurrentUtcDate, getPrerenderDate);
+  const today = useSyncExternalStore(subscribeToDate, getCurrentLocalDate, getPrerenderDate);
   const [editedTargetDate, setEditedTargetDate] = useState<string | null>(null);
   const targetDate = editedTargetDate ?? today;
   const [priorDate, setPriorDate] = useState<string>(""); // Date for new entry
