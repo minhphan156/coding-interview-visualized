@@ -5,7 +5,7 @@ export const cellTone: Record<Tone | "default", string> = {
   active: "border-amber-400 bg-amber-400/15 text-amber-200 shadow-[0_0_0_3px] shadow-amber-400/20",
   compare: "border-sky-400 bg-sky-400/15 text-sky-200",
   found: "border-emerald-400 bg-emerald-400/20 text-emerald-200 shadow-[0_0_0_3px] shadow-emerald-400/25",
-  muted: "border-border/50 bg-muted/30 text-muted-foreground/60",
+  muted: "border-border/50 bg-muted/30 text-muted-foreground",
   error: "border-rose-400 bg-rose-400/15 text-rose-200",
   visited: "border-violet-400/70 bg-violet-500/25 text-violet-200",
 };

@@ -391,7 +391,7 @@ export function ApiDesignShell() {
                 borderRadius: 20,
                 border: "1px solid #3a3a3a",
                 background: allOpen ? "#2a2a2a" : "#1c1c1c",
-                color: allOpen ? "#555" : "#aaaaaa",
+                color: allOpen ? "#8a8a8a" : "#aaaaaa",
                 cursor: allOpen ? "default" : "pointer",
                 fontWeight: 600,
               }}
@@ -409,7 +409,7 @@ export function ApiDesignShell() {
                 borderRadius: 20,
                 border: "1px solid #3a3a3a",
                 background: allClosed ? "#2a2a2a" : "#1c1c1c",
-                color: allClosed ? "#555" : "#aaaaaa",
+                color: allClosed ? "#8a8a8a" : "#aaaaaa",
                 cursor: allClosed ? "default" : "pointer",
                 fontWeight: 600,
               }}
@@ -488,7 +488,7 @@ export function ApiDesignShell() {
             Hello Interview — API Design
           </a>
         </p>
-        <p style={{ fontSize: 14, color: "#555", marginBottom: 16 }}>
+        <p style={{ fontSize: 14, color: "#8a8a8a", marginBottom: 16 }}>
           Live study page — tap a chip to jump to any topic. Reload to see new sections.
         </p>
       </div>

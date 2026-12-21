@@ -27,7 +27,7 @@ export function highlight(line: string) {
   while ((m = TOKEN.exec(line))) {
     const [text, comment, str, num, ident] = m;
     let cls = "";
-    if (comment) cls = "text-zinc-500 italic";
+    if (comment) cls = "text-zinc-400 italic";
     else if (str) cls = "text-emerald-300";
     else if (num) cls = "text-orange-300";
     else if (ident && KEYWORDS.has(ident)) cls = "text-violet-300";
@@ -88,7 +88,7 @@ export function CodePanel({ code, activeLine, recallMode, revealedLines, classNa
             <span
               className={cn(
                 "relative w-10 shrink-0 pr-3 text-right select-none",
-                active ? "text-amber-300" : "text-zinc-600",
+                active ? "text-amber-300" : "text-zinc-400",
               )}
             >
               {n}

@@ -34,7 +34,7 @@ export function StudyGuide({ problem, languageName }: { problem: Problem; langua
         <ol className="flex flex-col gap-1.5">
           {why.points.map((point, i) => (
             <li key={i} className="flex gap-2.5">
-              <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-violet-400/15 font-mono text-[11px] text-violet-200">
+              <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-violet-400/15 font-mono text-xs text-violet-200">
                 {i + 1}
               </span>
               {point}
@@ -63,13 +63,13 @@ export function StudyGuide({ problem, languageName }: { problem: Problem; langua
       <Section label="HOW" title="how to solve it" accent="text-amber-300">
         <p>{how.insight}</p>
         <div className="rounded-lg border border-amber-400/25 bg-amber-400/5 p-3">
-          <p className="mb-2 font-mono text-[11px] font-semibold tracking-wide text-amber-200/90 uppercase">
+          <p className="mb-2 font-mono text-xs font-semibold tracking-wide text-amber-200/90 uppercase">
             The general idea, step by step
           </p>
           <ol className="flex flex-col gap-2">
             {problem.keyIdeas.map((idea, i) => (
               <li key={i} className="flex gap-2.5">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-400/15 font-mono text-[11px] text-amber-200">
+                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-400/15 font-mono text-xs text-amber-200">
                   {i + 1}
                 </span>
                 {idea}
@@ -78,7 +78,7 @@ export function StudyGuide({ problem, languageName }: { problem: Problem; langua
           </ol>
         </div>
         <div className="overflow-x-auto rounded-lg border border-border bg-zinc-950/80">
-          <div className="border-b border-border px-3 py-1 font-mono text-[11px] text-muted-foreground">
+          <div className="border-b border-border px-3 py-1 font-mono text-xs text-muted-foreground">
             {languageName}
           </div>
           <pre className="px-3 py-2 font-mono text-[12.5px] leading-6 text-zinc-200">

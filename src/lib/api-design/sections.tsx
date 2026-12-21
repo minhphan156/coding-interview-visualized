@@ -175,7 +175,7 @@ export function FlowBox({
   return (
     <div className={`w-full min-w-0 rounded-lg border-2 px-2 py-2 text-center text-[14px] font-semibold leading-tight ${styles[color]}`}>
       {label}
-      {sublabel && <div className="text-[11px] font-normal text-[#aaaaaa] mt-0.5">{sublabel}</div>}
+      {sublabel && <div className="text-xs font-normal text-[#aaaaaa] mt-0.5">{sublabel}</div>}
     </div>
   );
 }
@@ -1626,7 +1626,7 @@ Idempotency-Key: abc-123`}</CodeBlock>
               <span className="text-[#e57373] text-[18px] mt-0.5 leading-none">❌</span>
               <div>
                 <p className="text-[14px] font-semibold text-[#e57373]">Breaking</p>
-                <p className="text-[13px] text-[#aaaaaa]">Rename, remove, or change the type/meaning of a field — old clients read <code className="font-mono text-[11px]">undefined</code> or parse the wrong thing</p>
+                <p className="text-[13px] text-[#aaaaaa]">Rename, remove, or change the type/meaning of a field — old clients read <code className="font-mono text-xs">undefined</code> or parse the wrong thing</p>
               </div>
             </div>
           </div>

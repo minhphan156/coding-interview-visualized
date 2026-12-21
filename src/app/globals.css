@@ -433,7 +433,7 @@
   box-shadow: 0 4px 0 #58a700;
 }
 .net-btn.blue {
-  background: #1cb0f6;
+  background: #0a6ea8;
   color: #fff;
   box-shadow: 0 4px 0 #1899d6;
 }
@@ -617,7 +617,7 @@
   background: #ffffff;
 }
 .net-stat-band {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.8px;
   color: #ffffff;
@@ -632,14 +632,14 @@
   padding: 10px 4px;
 }
 .net-stat-card.xp { border-color: #ffc800; }
-.net-stat-card.xp .net-stat-band { background: #ffc800; }
-.net-stat-card.xp .net-stat-value { color: #ff9600; }
+.net-stat-card.xp .net-stat-band { background: #ffc800; color: #5c4300; }
+.net-stat-card.xp .net-stat-value { color: #b25f00; }
 .net-stat-card.accuracy { border-color: #58cc02; }
-.net-stat-card.accuracy .net-stat-band { background: #58cc02; }
-.net-stat-card.accuracy .net-stat-value { color: #58a700; }
+.net-stat-card.accuracy .net-stat-band { background: #357a01; }
+.net-stat-card.accuracy .net-stat-value { color: #357a01; }
 .net-stat-card.time { border-color: #1cb0f6; }
-.net-stat-card.time .net-stat-band { background: #1cb0f6; }
-.net-stat-card.time .net-stat-value { color: #1899d6; }
+.net-stat-card.time .net-stat-band { background: #0a6ea8; }
+.net-stat-card.time .net-stat-value { color: #0a6ea8; }
 
 /* Daily Quest card (path + complete screen) */
 .net-quest-card {
@@ -650,9 +650,9 @@
 }
 .net-quest-ribbon {
   display: inline-block;
-  background: #1cb0f6;
+  background: #0a6ea8;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.6px;
   border-radius: 6px;
@@ -775,9 +775,9 @@
   position: absolute;
   top: -10px;
   right: 12px;
-  background: #1cb0f6;
+  background: #0a6ea8;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.6px;
   border-radius: 6px;
@@ -1008,7 +1008,7 @@
     font-size: 17px;
   }
   .net-stat-band {
-    font-size: 11px;
+    font-size: 12px;
   }
   .net-stat-value {
     font-size: 20px;

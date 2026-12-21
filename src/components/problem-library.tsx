@@ -130,7 +130,7 @@ function ProblemCard({ problem: p, doneAt }: { problem: Problem; doneAt: number 
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <div className="flex flex-wrap gap-1">
             {p.tags.map((t) => (
-              <Badge key={t} variant="secondary" className="text-[11px]">
+              <Badge key={t} variant="secondary" className="text-xs">
                 {t}
               </Badge>
             ))}

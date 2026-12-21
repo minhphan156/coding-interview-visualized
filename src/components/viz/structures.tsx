@@ -9,7 +9,7 @@ const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mb-2 font-mono text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+    <div className="mb-2 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase">
       {children}
     </div>
   );
@@ -30,7 +30,7 @@ function ArrayBoxes({ viz }: { viz: ArrayViz }) {
           const here = pointers.filter((p) => p.index === i);
           return (
             <div key={i} className="flex w-11 flex-col items-center gap-1 sm:w-12">
-              <span className="font-mono text-[10px] text-muted-foreground">{i}</span>
+              <span className="font-mono text-xs text-muted-foreground">{i}</span>
               <motion.div
                 layoutId={viz.ids ? `${viz.id}-cell-${viz.ids[i]}` : undefined}
                 initial={{ opacity: 0, scale: 0.5, y: -10 }}
@@ -50,7 +50,7 @@ function ArrayBoxes({ viz }: { viz: ArrayViz }) {
                     layoutId={`${viz.id}-ptr-${p.name}`}
                     transition={spring}
                     className={cn(
-                      "flex flex-col items-center rounded-md px-1.5 py-0.5 font-mono text-[11px] leading-tight font-bold",
+                      "flex flex-col items-center rounded-md px-1.5 py-0.5 font-mono text-xs leading-tight font-bold",
                       pointerTone[p.tone ?? "default"],
                     )}
                   >
@@ -95,7 +95,7 @@ function ArrayBars({ viz }: { viz: ArrayViz }) {
         </AnimatePresence>
         {values.map((v, i) => (
           <div key={i} className="relative flex h-full flex-1 flex-col items-center justify-end">
-            <span className="mb-1 font-mono text-[11px] text-muted-foreground">{v}</span>
+            <span className="mb-1 font-mono text-xs text-muted-foreground">{v}</span>
             <motion.div
               animate={{ height: `${(v / max) * 100}%` }}
               transition={spring}
@@ -110,7 +110,7 @@ function ArrayBars({ viz }: { viz: ArrayViz }) {
       <div className="flex gap-1">
         {values.map((_, i) => (
           <div key={i} className="flex flex-1 flex-col items-center gap-0.5 pt-1">
-            <span className="font-mono text-[10px] text-muted-foreground">{i}</span>
+            <span className="font-mono text-xs text-muted-foreground">{i}</span>
             {pointers
               .filter((p) => p.index === i)
               .map((p) => (
@@ -118,7 +118,7 @@ function ArrayBars({ viz }: { viz: ArrayViz }) {
                   key={p.name}
                   layoutId={`${viz.id}-ptr-${p.name}`}
                   transition={spring}
-                  className={cn("rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold", pointerTone[p.tone ?? "default"])}
+                  className={cn("rounded-md px-1.5 py-0.5 font-mono text-xs font-bold", pointerTone[p.tone ?? "default"])}
                 >
                   {p.name}
                 </motion.div>
@@ -192,7 +192,7 @@ function StackView({ viz }: { viz: StackViz }) {
             >
               {formatValue(item)}
               {isTop && (
-                <span className="absolute top-1/2 -right-12 -translate-y-1/2 font-mono text-[10px] font-normal text-muted-foreground">
+                <span className="absolute top-1/2 -right-12 -translate-y-1/2 font-mono text-xs font-normal text-muted-foreground">
                   ← top
                 </span>
               )}
@@ -211,13 +211,13 @@ function GridView({ viz }: { viz: GridViz }) {
       <div className="inline-grid gap-1" style={{ gridTemplateColumns: `auto repeat(${cols}, minmax(0, 1fr))` }}>
         <span />
         {Array.from({ length: cols }, (_, c) => (
-          <span key={c} className="text-center font-mono text-[10px] text-muted-foreground">
+          <span key={c} className="text-center font-mono text-xs text-muted-foreground">
             {c}
           </span>
         ))}
         {viz.cells.map((row, r) => (
           <div key={r} className="contents">
-            <span className="flex items-center pr-1 font-mono text-[10px] text-muted-foreground">{r}</span>
+            <span className="flex items-center pr-1 font-mono text-xs text-muted-foreground">{r}</span>
             {row.map((cell, c) => {
               const tone = viz.tones?.[`${r},${c}`];
               const isCursor = viz.cursor?.r === r && viz.cursor?.c === c;
@@ -384,7 +384,7 @@ function LinkedListView({ viz }: { viz: LinkedListViz }) {
                     layoutId={`${viz.id}-ptr-${pointer.name}`}
                     transition={spring}
                     className={cn(
-                      "flex flex-col items-center rounded-md px-1.5 py-0.5 font-mono text-[11px] leading-tight font-bold",
+                      "flex flex-col items-center rounded-md px-1.5 py-0.5 font-mono text-xs leading-tight font-bold",
                       pointerTone[pointer.tone ?? "default"],
                     )}
                   >
@@ -398,7 +398,7 @@ function LinkedListView({ viz }: { viz: LinkedListViz }) {
         })}
       </div>
       {(viz.pointers ?? []).some((pointer) => pointer.nodeId === null) && (
-        <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap gap-1.5 font-mono text-xs text-muted-foreground">
           {(viz.pointers ?? []).filter((pointer) => pointer.nodeId === null).map((pointer) => (
             <span key={pointer.name} className="rounded-md border border-dashed border-border px-2 py-1">
               {pointer.name} → null
@@ -425,7 +425,7 @@ function VarsView({ viz }: { viz: VarsViz }) {
             )}
           >
             <span className="text-muted-foreground">{k}</span>
-            <span className="text-muted-foreground/50">=</span>
+            <span className="text-muted-foreground/80">=</span>
             <motion.span
               key={formatValue(v)}
               initial={{ opacity: 0, y: -6 }}

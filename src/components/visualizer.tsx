@@ -180,7 +180,7 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
                 placeholder={f.placeholder}
                 spellCheck={false}
                 onChange={(e) => setDraft((d) => ({ ...d, [f.name]: e.target.value }))}
-                className="h-11 w-full min-w-0 bg-transparent font-mono text-sm outline-none placeholder:text-muted-foreground/50 sm:h-8"
+                className="h-11 w-full min-w-0 bg-transparent font-mono text-sm outline-none placeholder:text-muted-foreground/80 sm:h-8"
               />
             </label>
           ))}
@@ -205,7 +205,7 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
           <div className="flex min-h-16 items-start gap-3 border-b border-border bg-background/40 px-4 py-3">
             <span
               className={cn(
-                "mt-0.5 shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold",
+                "mt-0.5 shrink-0 rounded-md px-1.5 py-0.5 font-mono text-xs font-semibold",
                 frame.done ? "bg-emerald-400/20 text-emerald-300" : "bg-amber-400/15 text-amber-300",
               )}
             >
@@ -294,7 +294,7 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
           ))}
         </div>
       </div>
-      <p className="mt-2 hidden text-[11px] text-muted-foreground sm:block">
+      <p className="mt-2 hidden text-xs text-muted-foreground sm:block">
         Shortcuts: <kbd className="font-mono">space</kbd> play/pause · <kbd className="font-mono">← →</kbd> step ·{" "}
         <kbd className="font-mono">r</kbd> recall mode
       </p>

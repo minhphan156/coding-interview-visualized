@@ -92,7 +92,7 @@ export function NotesPanel({ slug, title, seed = "" }: { slug: string; title: st
           spellCheck
           autoFocus={focusEditor}
           aria-label={`Notes for ${title}`}
-          className="min-h-80 flex-1 resize-y rounded-lg border border-input bg-zinc-950/60 p-3 font-mono text-[13px] leading-relaxed text-zinc-100 outline-none placeholder:text-muted-foreground/50 focus:border-ring focus:ring-3 focus:ring-ring/40 disabled:opacity-60"
+          className="min-h-80 flex-1 resize-y rounded-lg border border-input bg-zinc-950/60 p-3 font-mono text-[13px] leading-relaxed text-zinc-100 outline-none placeholder:text-muted-foreground/80 focus:border-ring focus:ring-3 focus:ring-ring/40 disabled:opacity-60"
         />
       ) : (
         <div
@@ -103,11 +103,11 @@ export function NotesPanel({ slug, title, seed = "" }: { slug: string; title: st
           {note.trim() ? (
             <MarkdownView>{note}</MarkdownView>
           ) : (
-            <p className="text-sm text-muted-foreground/60">Nothing to preview yet. Switch to Write to add notes.</p>
+            <p className="text-sm text-muted-foreground">Nothing to preview yet. Switch to Write to add notes.</p>
           )}
         </div>
       )}
-      <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+      <div className="flex items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
         <span className="flex items-center gap-1" aria-live="polite">
           {loaded && (
             <>
