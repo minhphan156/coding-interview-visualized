@@ -30,6 +30,13 @@ export function ShardingShell() {
             detail="Pick a shard key, break routing, scatter-gather, reshard, and run a saga — with real counts."
             icon="📱"
           />
+          <SiblingLessonCard
+            href="/system-design/caching/"
+            eyebrow="Next lesson · Sibling"
+            title="Caching →"
+            detail="The other scale lever: memory in front of disk, with patterns, eviction, and failure modes."
+            icon="⚡"
+          />
         </>
       }
     />

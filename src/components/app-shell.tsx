@@ -65,6 +65,8 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   "db-indexing-simulator": Zap,
   sharding: Scale,
   "sharding-simulator": Network,
+  caching: Zap,
+  "caching-simulator": Smartphone,
   "api-simulator": Smartphone,
   infographics: Images,
 };
@@ -411,7 +413,9 @@ function PrevNextFooter({ pathname }: { pathname: string }) {
   const columnClass =
     path === "/system-design/api-design" ||
     path === "/system-design/data-modeling" ||
-    path === "/system-design/db-indexing"
+    path === "/system-design/db-indexing" ||
+    path === "/system-design/sharding" ||
+    path === "/system-design/caching"
       ? "max-w-[760px] px-4"
       : path === "/system-design" || path === "/planning"
         ? "max-w-5xl px-4 sm:px-6"
@@ -600,7 +604,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     normalizePath(pathname) === "/system-design/api-design" ||
     normalizePath(pathname) === "/system-design/data-modeling" ||
     normalizePath(pathname) === "/system-design/db-indexing" ||
-    normalizePath(pathname) === "/system-design/sharding"
+    normalizePath(pathname) === "/system-design/sharding" ||
+    normalizePath(pathname) === "/system-design/caching"
       ? toc
       : null;
 

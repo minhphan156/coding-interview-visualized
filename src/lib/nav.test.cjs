@@ -62,6 +62,26 @@ test("nav registry: DB Indexing simulator sits right after Database Indexing", (
     breadcrumbsFor("/system-design/db-indexing/simulator/").map((c) => c.label),
     ["Home", "System Design", "Database Indexing", "Simulator"],
   );
+  assert.equal(prevNextFor("/system-design/db-indexing/simulator/").next.id, "sharding");
+});
+
+test("nav registry: Caching + simulator follow Sharding", () => {
+  const ids = NAV_ORDER.map((i) => i.id);
+  assert.equal(ids[ids.indexOf("sharding-simulator") + 1], "caching");
+  assert.equal(ids[ids.indexOf("caching") + 1], "caching-simulator");
+  assert.equal(prevNextFor("/system-design/caching/").prev.id, "sharding-simulator");
+  assert.equal(prevNextFor("/system-design/caching/").next.id, "caching-simulator");
+  assert.equal(prevNextFor("/system-design/caching/simulator/").prev.id, "caching");
+  assert.equal(activeNavId("/system-design/caching/"), "caching");
+  assert.equal(activeNavId("/system-design/caching/simulator"), "caching-simulator");
+  assert.deepEqual(
+    breadcrumbsFor("/system-design/caching/").map((c) => c.label),
+    ["Home", "System Design", "Caching"],
+  );
+  assert.deepEqual(
+    breadcrumbsFor("/system-design/caching/simulator/").map((c) => c.label),
+    ["Home", "System Design", "Caching", "Simulator"],
+  );
 });
 
 test("nav registry: Sharding follows the DB Indexing simulator", () => {
@@ -82,7 +102,7 @@ test("nav registry: Sharding simulator sits right after Sharding", () => {
   const ids = NAV_ORDER.map((i) => i.id);
   assert.equal(ids[ids.indexOf("sharding") + 1], "sharding-simulator");
   assert.equal(prevNextFor("/system-design/sharding/simulator/").prev.id, "sharding");
-  assert.equal(prevNextFor("/system-design/sharding/simulator/").next.id, "api-simulator");
+  assert.equal(prevNextFor("/system-design/sharding/simulator/").next.id, "caching");
   assert.equal(activeNavId("/system-design/sharding/simulator/"), "sharding-simulator");
   assert.deepEqual(
     breadcrumbsFor("/system-design/sharding/simulator/").map((c) => c.label),

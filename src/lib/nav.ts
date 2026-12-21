@@ -89,6 +89,18 @@ export const NAV_GROUPS: NavGroup[] = [
         blurb: "Tap a request, watch router + shards",
       },
       {
+        id: "caching",
+        label: "Caching study notes",
+        href: "/system-design/caching",
+        blurb: "13 topics, visuals, self-checks",
+      },
+      {
+        id: "caching-simulator",
+        label: "Caching simulator",
+        href: "/system-design/caching/simulator",
+        blurb: "Miss/hit, stampede, eviction, hot keys",
+      },
+      {
         id: "api-simulator",
         label: "API simulator",
         href: "/system-design/api-design/simulator",
@@ -170,6 +182,17 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
       home,
       { label: "System Design", href: "/system-design" },
       { label: "Sharding", href: "/system-design/sharding" },
+      { label: "Simulator" },
+    ];
+  }
+  if (path === "/system-design/caching") {
+    return [home, { label: "System Design", href: "/system-design" }, { label: "Caching" }];
+  }
+  if (path === "/system-design/caching/simulator") {
+    return [
+      home,
+      { label: "System Design", href: "/system-design" },
+      { label: "Caching", href: "/system-design/caching" },
       { label: "Simulator" },
     ];
   }
