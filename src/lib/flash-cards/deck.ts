@@ -1,5 +1,5 @@
 export type FlashCard = { id: string; prompt: string; correct: string; distractors: string[]; hints: string[]; worked: string };
-export type FlashRound = { round: number; reviewOnly: boolean; items: FlashCard[] };
+export type FlashRound = { round: number; reviewOnly: boolean; title?: string; unit?: string; items: FlashCard[] };
 
 export const flashRounds: FlashRound[] = [
   {
@@ -1967,6 +1967,314 @@ export const flashRounds: FlashRound[] = [
           "TCP slow start also resets each time."
         ],
         "worked": "Connection-per-request, the HTTP/1.0 default, pays a full TCP handshake, plus a TLS handshake for HTTPS, before each call, and TCP slow start restarts each time, so small calls spend most of their time on setup. Reusing a connection with keep-alive, or multiplexing streams with HTTP/2, amortizes that cost across many calls."
+      }
+    ]
+  },
+  {
+    "round": 14,
+    "reviewOnly": false,
+    "title": "API Design",
+    "unit": "Unit · API Design",
+    "items": [
+      {
+        "id": "api-resources-not-actions",
+        "prompt": "Bad: POST /bookTicket. Good: POST /events/123/bookings. Why is the second better REST?",
+        "correct": "The URL names the thing; the method is the verb",
+        "distractors": [
+          "POST is faster than other methods",
+          "URLs should contain the action name",
+          "It hides the event ID from clients"
+        ],
+        "hints": [
+          "Things in the URL, actions in the method.",
+          "Bookings is a noun; POST creates one."
+        ],
+        "worked": "REST models resources (events, bookings) as plural nouns and lets the HTTP method express the action. POST /events/123/bookings reads as: create a booking under event 123. Interview line: design around resources, not actions."
+      },
+      {
+        "id": "api-visualize-endpoints",
+        "prompt": "How do you visualize GET /events, GET /events/123/tickets, POST /events/123/bookings, GET /bookings/789?",
+        "correct": "A screen journey: home list, seat picker, Buy, confirmation",
+        "distractors": [
+          "Four unrelated database tables",
+          "One request repeated four times",
+          "A gRPC stream between services"
+        ],
+        "hints": [
+          "Every URL is a screen.",
+          "Read the path as a place, the method as what you do there."
+        ],
+        "worked": "Map endpoints to screens: GET /events is the home list, GET /events/123/tickets is the seat picker, POST /events/123/bookings is the Buy button, GET /bookings/789 is the confirmation. Nested paths mean the child belongs to the parent."
+      },
+      {
+        "id": "api-path-query-body",
+        "prompt": "Booking VIP tickets for event 123 with a notify option: where does each input go?",
+        "correct": "123 in the path, notify in the query, tickets in the body",
+        "distractors": [
+          "Everything in the query string",
+          "123 in the body, tickets in the path",
+          "notify in the path, 123 in the query"
+        ],
+        "hints": [
+          "Path identifies, query modifies, body is the payload.",
+          "Required identity vs optional filter vs data."
+        ],
+        "worked": "Path parameters identify the required resource (/events/123), query parameters are optional modifiers (?notify=true, filters, pagination), and the request body carries the complex data being created (the tickets)."
+      },
+      {
+        "id": "api-naturally-idempotent",
+        "prompt": "Which methods are naturally idempotent — repeating them leaves the same final state?",
+        "correct": "GET, PUT, and DELETE",
+        "distractors": [
+          "POST, PATCH, and GET",
+          "Only GET",
+          "All methods, if you retry carefully"
+        ],
+        "hints": [
+          "Read, replace, remove: same result twice.",
+          "Create is the odd one out."
+        ],
+        "worked": "GET changes nothing, PUT replaces with the same data, DELETE leaves the resource deleted — all idempotent. POST creates a new resource each time and PATCH depends on implementation, so retries there need protection like idempotency keys."
+      },
+      {
+        "id": "api-rest-vs-rpc-boundary",
+        "prompt": "Ticketmaster: phone app plus booking, inventory, and payment services. Cleanest API split?",
+        "correct": "REST for the public API, gRPC between internal services",
+        "distractors": [
+          "gRPC everywhere, including the phone",
+          "REST everywhere, JSON between services",
+          "GraphQL between internal services"
+        ],
+        "hints": [
+          "Public edge vs internal calls.",
+          "Browsers love REST; services love typed binary."
+        ],
+        "worked": "Interview sentence: REST for the public API phones and browsers consume; gRPC for internal service-to-service calls like reserveTickets() and chargeCard(), where performance and type safety matter and resource semantics do not."
+      },
+      {
+        "id": "api-proto-contract",
+        "prompt": "Booking service calls ticket service over gRPC. How do both sides agree on the payload?",
+        "correct": "A shared .proto contract generates typed code for both",
+        "distractors": [
+          "They parse each other's JSON field names",
+          "The caller sends a SQL schema first",
+          "They negotiate the format per request"
+        ],
+        "hints": [
+          "Contract first, code generated from it.",
+          "Mismatches caught at build time."
+        ],
+        "worked": "The .proto file defines methods and message types once; gRPC generates client and server code in each language. Both sides share the contract before deployment, so a renamed field breaks the build, not production."
+      },
+      {
+        "id": "api-grpc-efficient",
+        "prompt": "Why is gRPC usually lighter than JSON-over-HTTP REST between services?",
+        "correct": "Protobuf binary plus HTTP/2 multiplexing on one connection",
+        "distractors": [
+          "It skips the network entirely",
+          "JSON is encrypted, protobuf is not",
+          "It caches every response forever"
+        ],
+        "hints": [
+          "Binary field numbers, not text field names.",
+          "Many streams, one connection."
+        ],
+        "worked": "Protobuf sends compact binary with field numbers instead of JSON text keys, and HTTP/2 multiplexes many streams over one connection so calls overlap. Limit: streams share TCP, so one lost packet can stall them all — HTTP/3/QUIC addresses that."
+      },
+      {
+        "id": "api-graphql-when",
+        "prompt": "Mobile app needs name+date; web dashboard needs venue, tickets, analytics. REST returns everything to both. Signal for what?",
+        "correct": "GraphQL — each client asks for exactly the fields it needs",
+        "distractors": [
+          "gRPC streaming to the phone",
+          "More REST endpoints per screen",
+          "WebSockets for the dashboard"
+        ],
+        "hints": [
+          "Over-fetching is the tell.",
+          "One endpoint, client-shaped responses."
+        ],
+        "worked": "GraphQL fits diverse clients with different data needs: one endpoint, the client specifies the response shape, avoiding over-fetching and under-fetching. Default to REST unless that flexibility problem is real — GraphQL adds schema, caching, and authorization complexity."
+      },
+      {
+        "id": "api-graphql-n-plus-1",
+        "prompt": "GraphQL query: 100 events, each with its venue. Server runs 101 database queries. Name and fix?",
+        "correct": "N+1 problem — batch venue loads with a DataLoader",
+        "distractors": [
+          "Cache stampede — add a TTL",
+          "Head-of-line blocking — use HTTP/2",
+          "Split brain — add a quorum"
+        ],
+        "hints": [
+          "One query for events, then one per venue.",
+          "Group the child loads into one batch."
+        ],
+        "worked": "The N+1 problem: 1 query for events plus N queries for their venues. DataLoader batches all venue IDs requested in a tick into a single query. Mentioning N+1 unprompted is a strong GraphQL interview signal."
+      },
+      {
+        "id": "api-pagination-cursor",
+        "prompt": "A bookings list grows to millions and new rows arrive while paging. Offset or cursor?",
+        "correct": "Cursor — stable pointer to the last record seen",
+        "distractors": [
+          "Offset — page numbers never shift",
+          "Neither; return everything at once",
+          "Offset with a bigger limit"
+        ],
+        "hints": [
+          "Offset counts rows; inserts shift the count.",
+          "Cursor points at a record, not a position."
+        ],
+        "worked": "Offset pagination (offset=20&limit=10) duplicates or skips rows when data changes mid-scroll and gets slow deep in the list. Cursor pagination points at the last record seen, so it stays stable and fast — at the cost of no jump-to-page-5. Always cap page size."
+      },
+      {
+        "id": "api-idempotency-double-charge",
+        "prompt": "User taps Buy ($200). Server books and charges, response is lost, phone retries. What prevents a double charge?",
+        "correct": "Same idempotency key — server returns the stored booking",
+        "distractors": [
+          "Disabling the Buy button in the app",
+          "Retrying with a brand new key",
+          "Making POST return 200 faster"
+        ],
+        "hints": [
+          "Same key, same result.",
+          "The retry is the same logical purchase."
+        ],
+        "worked": "The client generates one idempotency key per purchase attempt and reuses it on retry. The server stores key -> result; a repeat returns the stored booking without charging again. This is how Stripe handles payment retries, and interviewers love hearing it for bookings/payments."
+      },
+      {
+        "id": "api-idempotency-key-scope",
+        "prompt": "Server logic: if store.has(key) return store.get(key). When does the client generate a new key?",
+        "correct": "Once per new purchase attempt — not per retry",
+        "distractors": [
+          "On every HTTP request, including retries",
+          "Once per user, forever",
+          "Once per event, shared by all buyers"
+        ],
+        "hints": [
+          "Key = one logical operation.",
+          "A genuinely new purchase is a new operation."
+        ],
+        "worked": "The key identifies one logical operation: retries of the same tap reuse it, a new purchase gets a fresh key. Scope keys per user/endpoint and expire them after a window, so one user's key can never replay another's result."
+      },
+      {
+        "id": "api-rate-limit-429",
+        "prompt": "Attacker tries 1,000 passwords/minute against one account. Correct API response after the limit?",
+        "correct": "429 Too Many Requests with a Retry-After header",
+        "distractors": [
+          "404 so they think the account is gone",
+          "500 until they stop",
+          "200 with an empty body"
+        ],
+        "hints": [
+          "Count attempts per IP and per user ID.",
+          "Tell the client when to come back."
+        ],
+        "worked": "Rate limit per IP (stops one machine hammering) and per user ID (stops a distributed attack on one account). Over the limit: 429 plus Retry-After. Secure by default means auth and limits on every endpoint, not opt-in."
+      },
+      {
+        "id": "api-401-vs-403",
+        "prompt": "Request has no token vs request has a valid token but tries to cancel someone else's booking. Statuses?",
+        "correct": "401 unauthenticated, then 403 authenticated but not allowed",
+        "distractors": [
+          "403 first, then 401",
+          "404 for both, always",
+          "400 for both"
+        ],
+        "hints": [
+          "Who are you? vs You may not do that.",
+          "Authentication before authorization."
+        ],
+        "worked": "401 means authentication is missing or invalid — we don't know who you are. 403 means we know who you are but you're not authorized for this resource. Authorization checks the specific resource: John can cancel his bookings, not everyone's."
+      },
+      {
+        "id": "api-keys-vs-jwt",
+        "prompt": "Partner server-to-server integration vs logged-in user sessions in a mobile app. Typical credential split?",
+        "correct": "API keys for partners, JWT/session tokens for users",
+        "distractors": [
+          "JWTs for partners, API keys per user",
+          "Passwords sent with every request",
+          "No credentials inside the network"
+        ],
+        "hints": [
+          "Keys identify an application; tokens carry a user.",
+          "Stateless tokens scale across servers."
+        ],
+        "worked": "API keys identify a calling application and suit server-to-server partners. User sessions use tokens like JWTs carrying identity and expiry, which keep APIs stateless — any server can verify the token without remembering the session, so horizontal scaling stays simple."
+      },
+      {
+        "id": "api-versioning-additive",
+        "prompt": "Live ticket app, old versions still installed. API returns price: 100. Bad vs good change?",
+        "correct": "Bad: rename to price_cents. Good: keep price, add price_cents",
+        "distractors": [
+          "Bad: add a field. Good: rename in place",
+          "Force every user to update first",
+          "Change the meaning of price silently"
+        ],
+        "hints": [
+          "You don't control when clients update.",
+          "Additive changes don't break old apps."
+        ],
+        "worked": "Renaming price to price_cents breaks every old app reading price — it gets undefined and checkout dies. Additive changes (keep price, add price_cents, deprecate later) evolve the API without breaking clients. Breaking changes need a version, e.g. /v2."
+      },
+      {
+        "id": "api-error-envelope",
+        "prompt": "VIP section has 1 seat left but user asked for 2. What should the error response contain?",
+        "correct": "4xx status plus a machine-readable code and human message",
+        "distractors": [
+          "200 with success: false in the body",
+          "A stack trace for debugging",
+          "Just the status code, no body"
+        ],
+        "hints": [
+          "Clients branch on the code, humans read the message.",
+          "Same envelope shape on every endpoint."
+        ],
+        "worked": "Actionable errors: right status class (4xx client, 5xx server) plus a consistent envelope — code: SEAT_UNAVAILABLE for client logic, message for humans. One shape everywhere means consumers write error handling once."
+      },
+      {
+        "id": "api-stateless",
+        "prompt": "Why keep the API stateless — every request carrying its token and parameters?",
+        "correct": "Any server can handle any request, so scaling is just adding servers",
+        "distractors": [
+          "It makes responses cacheable forever",
+          "It removes the need for a database",
+          "Sessions are banned by HTTP"
+        ],
+        "hints": [
+          "No server memory of previous requests.",
+          "Load balancer problem, not app problem."
+        ],
+        "worked": "Stateless requests carry everything needed (auth token, params, payload), so no server must remember prior requests. Any instance can serve any request behind a load balancer — that is what makes horizontal scaling easy, and a big reason JWTs are popular."
+      },
+      {
+        "id": "api-status-201",
+        "prompt": "POST /events/123/bookings succeeds and creates booking 789. Best status and body?",
+        "correct": "201 Created with the new booking, including its ID",
+        "distractors": [
+          "200 with an empty body",
+          "204 No Content",
+          "302 redirect to the event"
+        ],
+        "hints": [
+          "Created a resource? Say so.",
+          "Client needs the ID for confirmation."
+        ],
+        "worked": "201 Created signals a new resource exists; returning the booking with its ID lets the client show confirmation and later GET /bookings/789. Use HTTP the way everyone expects — least surprise is an API design principle."
+      },
+      {
+        "id": "api-consistency",
+        "prompt": "Events filter with ?status=paid but bookings filter with ?state=paid. Which principle is broken?",
+        "correct": "Consistency — same names and shapes everywhere",
+        "distractors": [
+          "Statelessness",
+          "Idempotency",
+          "Pagination"
+        ],
+        "hints": [
+          "Predictable APIs are boring on purpose.",
+          "See one endpoint, guess the rest."
+        ],
+        "worked": "Consistency: same parameter names, naming conventions, and response shapes across endpoints. If consumers must memorize exceptions, every endpoint taxes them forever. Boring and predictable is the compliment."
       }
     ]
   }

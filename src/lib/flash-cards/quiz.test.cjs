@@ -10,11 +10,11 @@ const { flashRounds } = require("./deck.ts");
 const { advance, answer, cardKey, choices, current, emptyState, hint, parseSaved, startRound } = require("./quiz.ts");
 
 test("the public deck keeps ordered rounds and unique composite identities", () => {
-  assert.deepEqual(flashRounds.map((r) => r.round), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  assert.deepEqual(flashRounds.map((r) => r.items.length), Array(12).fill(10));
+  assert.deepEqual(flashRounds.map((r) => r.round), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.deepEqual(flashRounds.map((r) => r.items.length), [...Array(12).fill(10), 6, 20]);
   assert.deepEqual(flashRounds.filter((r) => r.reviewOnly).map((r) => r.round), [11, 12]);
   const ids = flashRounds.flatMap((r) => r.items.map((item) => cardKey(r.round, item.id)));
-  assert.equal(new Set(ids).size, 120);
+  assert.equal(new Set(ids).size, 146);
   assert.notEqual(cardKey(1, "url-cache-ttl"), cardKey(2, "url-cache-ttl"));
 });
 

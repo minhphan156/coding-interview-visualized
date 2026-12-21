@@ -5,7 +5,7 @@ import { NetworkingStudy } from "@/components/networking-study";
 export const metadata: Metadata = {
   title: "System design quiz — Coding Interview Visualized",
   description:
-    "One consolidated Duolingo-style session: networking lessons plus 126 system-design flash cards, unified progress, streak, Daily Quest, and review queue.",
+    "One consolidated Duolingo-style session: networking lessons plus 146 system-design flash cards, unified progress, streak, Daily Quest, and review queue.",
 };
 
 export default function SystemDesignPage() {

@@ -1,5 +1,5 @@
 // S7: flash-card deck converted into the same lesson/question format the
-// networking study path uses, so all 126 cards live inside ONE session.
+// networking study path uses, so all 146 cards live inside ONE session.
 // prompt=question, correct+distractors=options, hints→explain feedback,
 // worked=explanatory feedback. Grouped by deck round (topics url/pay/rtc/http/net).
 import type { Lesson, QuestionStep } from "@/lib/networking-study/lessons";
@@ -12,6 +12,7 @@ const TOPIC_LABEL: Record<string, string> = {
   rtc: "Realtime calls",
   http: "HTTP state",
   net: "Networking layers",
+  api: "API design",
 };
 
 function topicOf(id: string): string {
@@ -35,8 +36,8 @@ export const flashLessons: Lesson[] = flashRounds.map((round) => {
   });
   return {
     id: `flash-round-${round.round}`,
-    unit: `Flash cards · Round ${round.round}`,
-    title: `Round ${round.round}${round.reviewOnly ? " · Review" : ""}`,
+    unit: round.unit ?? `Flash cards · Round ${round.round}`,
+    title: round.title ?? `Round ${round.round}${round.reviewOnly ? " · Review" : ""}`,
     subtitle: `${round.items.length} cards · ${questions.map((q) => q.tag).filter((v, i, a) => a.indexOf(v) === i).join(", ")}`,
     recap: [],
     steps: questions,
