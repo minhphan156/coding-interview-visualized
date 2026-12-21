@@ -19,7 +19,7 @@ On GitHub Pages: `/coding-interview-visualized/system-design/api-design/`
 
 ## How to add a section mid-conversation
 
-1. Append one object to `apiDesignSections` in `src/lib/api-design/sections.tsx`.  
+1. Insert one object into `apiDesignSections` in `src/lib/api-design/sections.tsx` at the teaching position (append only when the topic belongs at the end).
    Required fields: `id`, `number` (e.g. `"15"`), `title`, `subtitle`, `blocks[]`.  
    Optional: `diagram: { file, title, takeaway }`.
 2. Each block: `{ heading, tone, content }`.  
@@ -50,23 +50,24 @@ First section open (`00 · API Types`), all others collapsed. Nav chip tap opens
 | HTTP methods + idempotency per method | ✅ Section 04 |
 | Passing data (path vs query vs body, booking example) | ✅ Section 04 |
 | Returning data + status codes (200/201/400/401/404/429/500) | ✅ Section 04 |
-| GraphQL schema/types/relationships | ✅ Section 05 |
-| N+1 + DataLoader/batching | ✅ Section 05 |
-| Field-level authorization in GraphQL | ✅ Section 05 |
+| Visualize endpoints as app screens (entity map, URL grammar, journey) | ✅ Section 05 |
+| GraphQL schema/types/relationships | ✅ Section 06 |
+| N+1 + DataLoader/batching | ✅ Section 06 |
+| Field-level authorization in GraphQL | ✅ Section 06 |
 | RPC: action-oriented, .proto, Protobuf, Thrift mention, HTTP/2 | ✅ Sections 01–03 |
 | When to use gRPC (perf/type-safety/streaming/internal) | ✅ Sections 01, 03 |
-| 9 principles each with code + Bad/Good | ✅ Sections 06–09, 10–11 |
-| Offset vs cursor pagination (stability, jump-to-page tradeoff) | ✅ Section 10 |
-| Filtering/sorting conventions (?status=, ?sort=-, consistent names) | ✅ Section 10 |
-| Idempotency keys (key per attempt, not per user/event) | ✅ Section 09 |
-| Consistent error envelope (machine-readable code + human message) | ✅ Section 11 |
-| Versioning URL vs header (URL safer in interviews) | ✅ Section 11 |
-| Security authn vs authz (two-step check) | ✅ Section 12 |
-| API keys vs JWT (server-to-server vs user sessions, stateless verify) | ✅ Section 12 |
-| RBAC (customer/venue_manager/admin) | ✅ Section 12 |
-| Rate limits with numbers (1000/hr user, 100/hr IP, 10/min endpoint) | ✅ Section 13 |
-| Gateway/middleware placement + 429 + Retry-After | ✅ Section 13 |
-| Conclusion (5 min max, judgment over perfection, fallback answers) | ✅ Section 14 |
+| 9 principles each with code + Bad/Good | ✅ Sections 07–10, 11–12 |
+| Offset vs cursor pagination (stability, jump-to-page tradeoff) | ✅ Section 11 |
+| Filtering/sorting conventions (?status=, ?sort=-, consistent names) | ✅ Section 11 |
+| Idempotency keys (key per attempt, not per user/event) | ✅ Section 10 |
+| Consistent error envelope (machine-readable code + human message) | ✅ Section 12 |
+| Versioning URL vs header (URL safer in interviews) | ✅ Section 12 |
+| Security authn vs authz (two-step check) | ✅ Section 13 |
+| API keys vs JWT (server-to-server vs user sessions, stateless verify) | ✅ Section 13 |
+| RBAC (customer/venue_manager/admin) | ✅ Section 13 |
+| Rate limits with numbers (1000/hr user, 100/hr IP, 10/min endpoint) | ✅ Section 14 |
+| Gateway/middleware placement + 429 + Retry-After | ✅ Section 14 |
+| Conclusion (5 min max, judgment over perfection, fallback answers) | ✅ Section 15 |
 | Source attribution link to Hello Interview | ✅ Page header |
 
 ## Source attribution

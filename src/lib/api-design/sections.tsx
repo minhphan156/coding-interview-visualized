@@ -932,9 +932,199 @@ POST /bookings (sold out)
       },
     ],
   },
+
+  // ── 05 · Visualize the endpoints ─────────────────────────────
+  {
+    id: "visualize-endpoints",
+    number: "05",
+    title: "Visualize the endpoints",
+    subtitle: "Every URL is a screen in the app — read the path as a place",
+    blocks: [
+      {
+        heading: "Architecture — entity map",
+        tone: "neutral",
+        content: (
+          <div className="flex flex-col gap-1">
+            <p className="text-[13px] text-[#aaaaaa] mb-1">
+              Name the things first. The URLs are just addresses for those things.
+            </p>
+            <FlowBox label="🏟 Venue" sublabel="one venue hosts many events" color="orange" />
+            <FlowArrow label="1 — many" />
+            <FlowBox label="📅 Event" sublabel="the show the fan is looking at" color="blue" />
+            <div className="mt-1 flex gap-2 w-full min-w-0">
+              <div className="flex min-w-0 flex-1 flex-col items-stretch gap-1">
+                <span className="text-[12px] text-[#aaaaaa] text-center">1 — many</span>
+                <span className="text-[18px] text-[#777777] text-center">↓</span>
+                <FlowBox label="🎟 Tickets" sublabel="seats for this event" color="green" />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col items-stretch gap-1">
+                <span className="text-[12px] text-[#aaaaaa] text-center">1 — many</span>
+                <span className="text-[18px] text-[#777777] text-center">↓</span>
+                <FlowBox label="🧾 Bookings" sublabel="a purchase of seats" color="green" />
+              </div>
+            </div>
+            <FlowArrow label="a booking points at chosen tickets" />
+            <FlowBox label="Booking → chosen Tickets" sublabel="the seats this purchase holds" color="neutral" />
+            <FlowBox label="👤 User" sublabel="one user has many bookings" color="blue" />
+            <FlowArrow label="1 — many" />
+            <FlowBox label="🧾 Bookings" sublabel="each booking belongs to one user" color="green" />
+          </div>
+        ),
+      },
+      {
+        heading: "Code — the six endpoints",
+        tone: "blue",
+        content: (
+          <CodeBlock>{`GET /events
+GET /events/{id}
+GET /venues/{id}
+GET /events/{id}/tickets
+POST /events/{id}/bookings
+GET /bookings/{id}`}</CodeBlock>
+        ),
+      },
+      {
+        heading: "Real example — screens for one purchase",
+        tone: "orange",
+        content: (
+          <>
+            <p className="text-[14px] text-[#aaaaaa] mb-2">
+              Event <code className="font-mono text-[13px] bg-[#2a2a2a] px-1 rounded">123</code> carries{" "}
+              <code className="font-mono text-[13px] bg-[#2a2a2a] px-1 rounded">venue_id: 9</code>.
+              One row = one screen:
+            </p>
+            <div className="overflow-x-auto rounded-lg border border-[#3a3a3a] mb-3" style={{ fontSize: 13 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", color: "#f0f0f0" }}>
+                <thead>
+                  <tr style={{ background: "#2a2a2a", textAlign: "left" }}>
+                    <th style={{ padding: "8px 10px", borderBottom: "1px solid #3a3a3a", color: "#aaaaaa", fontWeight: 700 }}>Request</th>
+                    <th style={{ padding: "8px 10px", borderBottom: "1px solid #3a3a3a", color: "#aaaaaa", fontWeight: 700 }}>Screen</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style={{ borderBottom: "1px solid #2a2a2a" }}>
+                    <td style={{ padding: "8px 10px", fontFamily: "monospace", color: "#64a0e8", whiteSpace: "nowrap" }}>GET /events</td>
+                    <td style={{ padding: "8px 10px" }}>Home list of shows</td>
+                  </tr>
+                  <tr style={{ borderBottom: "1px solid #2a2a2a" }}>
+                    <td style={{ padding: "8px 10px", fontFamily: "monospace", color: "#64a0e8", whiteSpace: "nowrap" }}>GET /events/123</td>
+                    <td style={{ padding: "8px 10px" }}>Event detail screen</td>
+                  </tr>
+                  <tr style={{ borderBottom: "1px solid #2a2a2a" }}>
+                    <td style={{ padding: "8px 10px", fontFamily: "monospace", color: "#64a0e8", whiteSpace: "nowrap" }}>GET /venues/9</td>
+                    <td style={{ padding: "8px 10px" }}>Venue card / map</td>
+                  </tr>
+                  <tr style={{ borderBottom: "1px solid #2a2a2a" }}>
+                    <td style={{ padding: "8px 10px", fontFamily: "monospace", color: "#64a0e8" }}>GET /events/123/tickets</td>
+                    <td style={{ padding: "8px 10px" }}>Seat picker for that event</td>
+                  </tr>
+                  <tr style={{ borderBottom: "1px solid #2a2a2a" }}>
+                    <td style={{ padding: "8px 10px", fontFamily: "monospace", color: "#64a0e8" }}>POST /events/123/bookings</td>
+                    <td style={{ padding: "8px 10px" }}>Buy button. Body = chosen tickets. Returns 201 + booking 789</td>
+                  </tr>
+                  <tr>
+                    <td style={{ padding: "8px 10px", fontFamily: "monospace", color: "#64a0e8", whiteSpace: "nowrap" }}>GET /bookings/789</td>
+                    <td style={{ padding: "8px 10px" }}>Confirmation / My Tickets</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="text-[13px] text-[#aaaaaa] mb-1">Journey as a flow:</p>
+            <div className="flex flex-col gap-0">
+              <FlowBox label="Home" sublabel="GET /events" color="blue" />
+              <FlowArrow />
+              <FlowBox label="Detail" sublabel="GET /events/123" color="blue" />
+              <FlowArrow />
+              <FlowBox label="Seats" sublabel="GET /events/123/tickets" color="orange" />
+              <FlowArrow />
+              <FlowBox label="Buy" sublabel="POST /events/123/bookings → 201, booking 789" color="green" />
+              <FlowArrow />
+              <FlowBox label="Confirmation" sublabel="GET /bookings/789" color="green" />
+            </div>
+          </>
+        ),
+      },
+      {
+        heading: "URL grammar — how to read a path",
+        tone: "neutral",
+        content: (
+          <>
+            <WhyRow icon="📚" lead="Plural noun = collection" detail="/events is the list of all events" />
+            <WhyRow icon="1️⃣" lead="/{id} = one item in it" detail="/events/123 is event 123, one show" />
+            <WhyRow icon="🪆" lead="Nested path = child of parent" detail="/events/123/tickets = tickets OF event 123" />
+            <WhyRow icon="👀" lead="GET = read, no change" detail="opening a screen; the server stays the same" />
+            <WhyRow icon="➕" lead="POST = create a child" detail="POST /events/123/bookings creates a booking under event 123" />
+          </>
+        ),
+      },
+      {
+        heading: "✗ Not good — action in the URL",
+        tone: "red",
+        content: (
+          <>
+            <p className="text-[14px] text-[#e57373] font-semibold mb-1">❌ POST /bookTicket</p>
+            <CodeBlock>{`POST /bookTicket
+# verb in the path
+# hides WHAT is created
+# hides WHICH event`}</CodeBlock>
+            <p className="text-[14px] text-[#aaaaaa] mt-2">
+              The URL names an action. You cannot see that a booking is created, or that it belongs to event 123.
+            </p>
+          </>
+        ),
+      },
+      {
+        heading: "✓ Good — method is the verb, URL names the thing",
+        tone: "green",
+        content: (
+          <>
+            <p className="text-[14px] text-[#66bb6a] font-semibold mb-1">✅ POST /events/123/bookings</p>
+            <CodeBlock>{`POST /events/123/bookings
+# creates a booking
+# under event 123
+# method = verb, URL = thing`}</CodeBlock>
+            <p className="text-[14px] text-[#aaaaaa] mt-2">
+              POST is the verb (create). The path names the booking and the event it belongs to.
+            </p>
+          </>
+        ),
+      },
+      {
+        heading: "Why it matters",
+        tone: "green",
+        content: (
+          <>
+            <WhyRow icon="🧩" lead="Name the entities and how they nest" detail="the endpoints write themselves from the map" />
+            <WhyRow icon="🎤" lead="Interviewers watch resource modeling" detail="they want the nouns and nesting, not memorized URLs" />
+            <WhyRow icon="📱" lead="Each URL is a screen" detail="if you can picture the app, you can write the path" />
+          </>
+        ),
+      },
+      {
+        heading: "Interview tip",
+        tone: "yellow",
+        content: (
+          <>
+            <p className="text-[15px]">Say the resource model out loud before you write any URL.</p>
+            <TipPill>{"I'll model events, venues, tickets, bookings as resources; nested where the child only makes sense under its parent."}</TipPill>
+          </>
+        ),
+      },
+      {
+        heading: "Self-check",
+        tone: "default",
+        content: (
+          <SelfCheck
+            question="Cancel booking 789 — method + URL?"
+            answer="DELETE /bookings/789. Idempotent: calling it again leaves the booking cancelled."
+          />
+        ),
+      },
+    ],
+  },
   {
     id: "graphql",
-    number: "05",
+    number: "06",
     title: "GraphQL",
     subtitle: "One endpoint — the client asks for exactly the fields it needs",
     diagram: {
@@ -1120,7 +1310,7 @@ query { event(id:"123") {
   },
   {
     id: "resources-not-actions",
-    number: "06",
+    number: "07",
     title: "Principle 1 — Resources, not actions",
     subtitle: "Name the thing that exists; let the HTTP method be the verb",
     diagram: {
@@ -1238,10 +1428,10 @@ DELETE /bookings/789         # remove`}</CodeBlock>
     ],
   },
 
-  // ── 07 · All 9 principles ─────────────────────────────────────
+  // ── 08 · All 9 principles ─────────────────────────────────────
   {
     id: "nine-principles",
-    number: "07",
+    number: "08",
     title: "All 9 principles — quick-reference",
     subtitle: "Checklist for 'anything else?' — apply to your design, don't recite the list",
     diagram: {
@@ -1416,7 +1606,7 @@ Idempotency-Key: abc-123`}</CodeBlock>
   },
   {
     id: "evolve-without-breaking",
-    number: "08",
+    number: "09",
     title: "Principle 8 — Evolve without breaking",
     subtitle: "Adding fields is safe — renaming or removing needs versioning + a deprecation window",
     blocks: [
@@ -1545,10 +1735,10 @@ GET /v1/events/123 → { "price": 200 }
     ],
   },
 
-  // ── 09 · Principle 5: Idempotency keys ───────────────────────
+  // ── 10 · Principle 5: Idempotency keys ───────────────────────
   {
     id: "idempotency-keys",
-    number: "09",
+    number: "10",
     title: "Principle 5 — Idempotency keys",
     subtitle: "Same key, same result — retries never double-charge",
     diagram: {
@@ -1733,10 +1923,10 @@ Idempotency-Key: uuid-abc-123  # same key
     ],
   },
 
-  // ── 10 · Pagination and filtering ───────────────────────────
+  // ── 11 · Pagination and filtering ───────────────────────────
   {
     id: "pagination-filtering",
-    number: "10",
+    number: "11",
     title: "Pagination and filtering",
     subtitle: "Offset is fine for small/stable lists — cursor is stabler when lists grow or change",
     diagram: {
@@ -1912,7 +2102,7 @@ GET /bookings?status=paid&limit=20
   },
   {
     id: "errors-versioning",
-    number: "11",
+    number: "12",
     title: "Errors and versioning",
     subtitle: "Same error envelope everywhere — 4xx is you, 5xx is us — /v1 for breaking changes",
     diagram: {
@@ -2073,7 +2263,7 @@ if error.code == "SEAT_UNAVAILABLE":
   },
   {
     id: "auth",
-    number: "12",
+    number: "13",
     title: "Auth",
     subtitle: "Who are you (authn) then are you allowed (authz) — JWT, API keys, RBAC",
     diagram: {
@@ -2255,7 +2445,7 @@ if booking.user_id != user.id:
   },
   {
     id: "rate-limiting",
-    number: "13",
+    number: "14",
     title: "Rate limiting",
     subtitle: "Gateway enforces limits — services stay safe from bots and retry storms",
     diagram: {
@@ -2406,7 +2596,7 @@ booking_limit:     10 req/min (POST /bookings)
   },
   {
     id: "interview-takeaway",
-    number: "14",
+    number: "15",
     title: "Interview takeaway",
     subtitle: "Spend ~5 min on API design, then move to the hard parts of the system",
     blocks: [
@@ -2575,10 +2765,10 @@ DELETE /bookings/{id}
     ],
   },
 
-  // ── 15 · Real-time: WebSocket & SSE ──────────────────────────
+  // ── 16 · Real-time: WebSocket & SSE ──────────────────────────
   {
     id: "realtime-websocket-sse",
-    number: "15",
+    number: "16",
     title: "Real-time updates",
     subtitle: "Signal: interviewer says 'live', 'instant', 'push', 'notifications' — switch from request-response",
     blocks: [
