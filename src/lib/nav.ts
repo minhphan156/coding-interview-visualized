@@ -65,6 +65,12 @@ export const NAV_GROUPS: NavGroup[] = [
         blurb: "12 topics, visuals, self-checks",
       },
       {
+        id: "db-indexing",
+        label: "Database Indexing study notes",
+        href: "/system-design/db-indexing",
+        blurb: "12 topics, visuals, self-checks",
+      },
+      {
         id: "api-simulator",
         label: "API simulator",
         href: "/system-design/api-design/simulator",
@@ -126,6 +132,9 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
   }
   if (path === "/system-design/data-modeling") {
     return [home, { label: "System Design", href: "/system-design" }, { label: "Data Modeling" }];
+  }
+  if (path === "/system-design/db-indexing") {
+    return [home, { label: "System Design", href: "/system-design" }, { label: "Database Indexing" }];
   }
   if (path === "/system-design/api-design/simulator") {
     return [

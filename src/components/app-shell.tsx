@@ -22,6 +22,7 @@ import {
   Flame,
   GraduationCap,
   Images,
+  ListTree,
   Menu,
   Smartphone,
   Terminal,
@@ -58,6 +59,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   quiz: GraduationCap,
   "api-design": Braces,
   "data-modeling": Database,
+  "db-indexing": ListTree,
   "api-simulator": Smartphone,
   infographics: Images,
 };
@@ -402,7 +404,9 @@ function PrevNextFooter({ pathname }: { pathname: string }) {
   // quiz/planning max-w-5xl, home/infographics max-w-6xl.
   const path = normalizePath(pathname);
   const columnClass =
-    path === "/system-design/api-design" || path === "/system-design/data-modeling"
+    path === "/system-design/api-design" ||
+    path === "/system-design/data-modeling" ||
+    path === "/system-design/db-indexing"
       ? "max-w-[760px] px-4"
       : path === "/system-design" || path === "/planning"
         ? "max-w-5xl px-4 sm:px-6"
@@ -589,7 +593,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const crumbs = breadcrumbsFor(pathname);
   const showToc =
     normalizePath(pathname) === "/system-design/api-design" ||
-    normalizePath(pathname) === "/system-design/data-modeling"
+    normalizePath(pathname) === "/system-design/data-modeling" ||
+    normalizePath(pathname) === "/system-design/db-indexing"
       ? toc
       : null;
 

@@ -15,13 +15,22 @@ export function DataModelingShell() {
       tocId="data-modeling-mobile-toc"
       diagramBase="/system-design/data-modeling/diagrams"
       headerExtra={
-        <SiblingLessonCard
-          href="/system-design/api-design/"
-          eyebrow="Previous lesson · Sibling"
-          title="← API Design"
-          detail="Access patterns come from endpoints — revisit the API shapes that drive this schema."
-          icon="🔌"
-        />
+        <>
+          <SiblingLessonCard
+            href="/system-design/api-design/"
+            eyebrow="Previous lesson · Sibling"
+            title="← API Design"
+            detail="Access patterns come from endpoints — revisit the API shapes that drive this schema."
+            icon="🔌"
+          />
+          <SiblingLessonCard
+            href="/system-design/db-indexing/"
+            eyebrow="Next lesson · Sibling"
+            title="Database Indexing →"
+            detail="B-trees, LSM trees, composite and covering indexes — the deep dive behind topic 08."
+            icon="🌲"
+          />
+        </>
       }
     />
   );

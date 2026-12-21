@@ -605,7 +605,7 @@ CREATE INDEX ON posts (user_id, created_at);`}</CodeBlock>
       {
         heading: "Real example — name the endpoint",
         tone: "orange",
-        content: <P>🔗 “<code>GET /users/{"{id}"}/posts</code> needs an index on <code>posts.user_id</code>” connects schema to API in one sentence — exactly what interviewers listen for. (Deeper: B-trees, hash indexes — the Database Indexing deep dive.)</P>,
+        content: <P>🔗 “<code>GET /users/{"{id}"}/posts</code> needs an index on <code>posts.user_id</code>” connects schema to API in one sentence — exactly what interviewers listen for. (Deeper: B-trees, hash indexes — the <a href={`${basePath}/system-design/db-indexing/`} style={{ color: "#a78bfa", textDecoration: "underline", display: "inline-flex", alignItems: "center", minHeight: 44 }}>Database Indexing</a> deep dive.)</P>,
       },
       {
         heading: "Why it matters",
