@@ -149,6 +149,8 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
           <Button
             key={p.label}
             size="xs"
+            className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0"
+            aria-pressed={activePreset === i}
             variant={activePreset === i ? "secondary" : "ghost"}
             onClick={() => {
               setActivePreset(i);
@@ -178,12 +180,12 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
                 placeholder={f.placeholder}
                 spellCheck={false}
                 onChange={(e) => setDraft((d) => ({ ...d, [f.name]: e.target.value }))}
-                className="h-8 w-full min-w-0 bg-transparent font-mono text-sm outline-none placeholder:text-muted-foreground/50"
+                className="h-11 w-full min-w-0 bg-transparent font-mono text-sm outline-none placeholder:text-muted-foreground/50 sm:h-8"
               />
             </label>
           ))}
         </div>
-        <Button type="submit" size="default" disabled={!!draftError || !dirty}>
+        <Button type="submit" size="default" className="min-h-11 sm:min-h-0" disabled={!!draftError || !dirty}>
           Visualize
         </Button>
       </form>
@@ -258,19 +260,19 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" aria-label="First step" disabled={!frames.length} onClick={() => { setPlaying(false); setIndex(0); }}>
+          <Button variant="ghost" size="icon" className="size-11 sm:size-8" aria-label="First step" disabled={!frames.length || index === 0} onClick={() => { setPlaying(false); setIndex(0); }}>
             <ChevronFirst />
           </Button>
-          <Button variant="ghost" size="icon" aria-label="Previous step" disabled={index === 0} onClick={() => { setPlaying(false); setIndex((i) => Math.max(0, i - 1)); }}>
+          <Button variant="ghost" size="icon" className="size-11 sm:size-8" aria-label="Previous step" disabled={index === 0} onClick={() => { setPlaying(false); setIndex((i) => Math.max(0, i - 1)); }}>
             <StepBack />
           </Button>
-          <Button size="icon-lg" className="rounded-full" aria-label={playing ? "Pause" : atEnd ? "Replay" : "Play"} disabled={!frames.length} onClick={togglePlay}>
+          <Button size="icon-lg" className="size-11 rounded-full sm:size-9" aria-label={playing ? "Pause" : atEnd ? "Replay" : "Play"} disabled={!frames.length} onClick={togglePlay}>
             {playing ? <Pause /> : atEnd ? <RotateCcw /> : <Play />}
           </Button>
-          <Button variant="ghost" size="icon" aria-label="Next step" disabled={atEnd} onClick={() => { setPlaying(false); setIndex((i) => Math.min(last, i + 1)); }}>
+          <Button variant="ghost" size="icon" className="size-11 sm:size-8" aria-label="Next step" disabled={atEnd} onClick={() => { setPlaying(false); setIndex((i) => Math.min(last, i + 1)); }}>
             <StepForward />
           </Button>
-          <Button variant="ghost" size="icon" aria-label="Last step" disabled={!frames.length} onClick={() => { setPlaying(false); setIndex(last); }}>
+          <Button variant="ghost" size="icon" className="size-11 sm:size-8" aria-label="Last step" disabled={!frames.length || atEnd} onClick={() => { setPlaying(false); setIndex(last); }}>
             <ChevronLast />
           </Button>
         </div>
@@ -278,9 +280,12 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
           {SPEEDS.map((s) => (
             <button
               key={s}
+              type="button"
+              aria-pressed={speed === s}
+              aria-label={`Playback speed ${s} times`}
               onClick={() => setSpeed(s)}
               className={cn(
-                "rounded-md px-2 py-1 font-mono text-xs transition-colors",
+                "min-h-11 min-w-11 rounded-md px-2 py-1 font-mono text-xs transition-colors sm:min-h-0 sm:min-w-0",
                 speed === s ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -312,6 +317,7 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
           </span>
           <Button
             size="xs"
+            className="min-h-11 sm:min-h-0"
             variant={recallMode ? "secondary" : "ghost"}
             onClick={() => setRecallMode((r) => !r)}
             aria-pressed={recallMode}
@@ -402,7 +408,7 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
           <Link
             href="/"
             aria-label="Back to all problems"
-            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "mt-0.5")}
+            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "mt-0.5 size-11 sm:size-8")}
           >
             <ArrowLeft />
           </Link>

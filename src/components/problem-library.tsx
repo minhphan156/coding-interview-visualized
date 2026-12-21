@@ -30,6 +30,8 @@ export function ProblemLibrary() {
   const [difficulty, setDifficulty] = useState<"All" | Difficulty>("All");
   const done = useDoneProblems();
   const doneCount = problems.filter((p) => p.slug in done).length;
+  const countFor = (f: "All" | Difficulty) =>
+    f === "All" ? problems.length : problems.filter((p) => p.difficulty === f).length;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -49,7 +51,7 @@ export function ProblemLibrary() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by title, number, pattern or tag"
-            className="h-9 pl-8"
+            className="h-11 pl-8 sm:h-9"
             aria-label="Search problems"
           />
         </div>
@@ -62,13 +64,15 @@ export function ProblemLibrary() {
             {FILTERS.map((f) => (
               <button
                 key={f}
+                type="button"
+                aria-pressed={difficulty === f}
                 onClick={() => setDifficulty(f)}
                 className={cn(
-                  "rounded-md px-3 py-1 text-sm transition-colors",
+                  "min-h-11 rounded-md px-3 py-1 text-sm transition-colors sm:min-h-0",
                   difficulty === f ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {f}
+                {f} <span className="text-xs opacity-70">({countFor(f)})</span>
               </button>
             ))}
           </div>
@@ -77,9 +81,17 @@ export function ProblemLibrary() {
 
       {filtered.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-border p-10 text-center">
-          <p className="font-medium">No problems match your search</p>
-          <p className="mt-1 text-sm text-muted-foreground">Try a different keyword or difficulty.</p>
-          <Button variant="outline" size="sm" className="mt-4" onClick={() => { setQuery(""); setDifficulty("All"); }}>
+          <p className="font-medium">
+            {difficulty !== "All" && countFor(difficulty) === 0 && !query.trim()
+              ? `No ${difficulty} problems yet`
+              : "No problems match your search"}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {difficulty !== "All" && countFor(difficulty) === 0 && !query.trim()
+              ? `There are no ${difficulty} problems in the library right now. Try Easy or Medium.`
+              : "Try a different keyword or difficulty."}
+          </p>
+          <Button variant="outline" className="mt-4 min-h-11 sm:min-h-0" onClick={() => { setQuery(""); setDifficulty("All"); }}>
             Clear filters
           </Button>
         </div>
@@ -133,7 +145,7 @@ function ProblemCard({ problem: p, doneAt }: { problem: Problem; doneAt: number 
           aria-pressed={isDone}
           aria-label={isDone ? `Mark ${p.title} as not done` : `Mark ${p.title} as done`}
           className={cn(
-            "group/done flex items-center gap-2 rounded-md text-xs transition-colors",
+            "group/done flex min-h-11 items-center gap-2 rounded-md px-1 text-sm transition-colors sm:min-h-0 sm:text-xs",
             isDone ? "text-emerald-300" : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -148,7 +160,7 @@ function ProblemCard({ problem: p, doneAt }: { problem: Problem; doneAt: number 
           {isDone ? "Done" : "Mark as done"}
         </button>
         {isDone && (
-          <time dateTime={new Date(doneAt).toISOString()} className="text-xs text-muted-foreground">
+          <time dateTime={new Date(doneAt).toISOString()} className="text-sm text-muted-foreground sm:text-xs">
             {formatDoneAt(doneAt)}
           </time>
         )}

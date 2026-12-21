@@ -376,6 +376,7 @@ export function NetworkingStudy() {
   const [review, setReview] = useState<ReviewSession | null>(null);
   const [mixed, setMixed] = useState<MixedSession | null>(null);
   const [sessionStartedAt, setSessionStartedAt] = useState(0);
+  const [lockedTap, setLockedTap] = useState<{ id: string; nonce: number } | null>(null);
 
   useEffect(() => {
     let loaded = emptyProgress;
@@ -1351,17 +1352,24 @@ export function NetworkingStudy() {
             <li key={lesson.id}>
               <button
                 type="button"
-                disabled={!unlocked}
+                aria-disabled={!unlocked || undefined}
+                aria-label={unlocked ? undefined : `${lesson.title} (locked — finish "${lessons[i - 1].title}" to unlock)`}
                 onClick={() => {
+                  if (!unlocked) {
+                    setLockedTap({ id: lesson.id, nonce: Date.now() });
+                    return;
+                  }
+                  setLockedTap(null);
                   setSessionStartedAt(nowMs());
                   setSession(startSession(lesson));
                 }}
-                className="net-lesson-card"
-                style={unlocked ? undefined : { opacity: 0.55, cursor: "default" }}
+                className={`net-lesson-card${!unlocked && lockedTap?.id === lesson.id ? " locked-shake" : ""}`}
+                key={!unlocked && lockedTap?.id === lesson.id ? lockedTap.nonce : lesson.id}
+                style={unlocked ? undefined : { opacity: 0.55, cursor: "not-allowed" }}
               >
                 {isRecommended && <span className="net-ribbon">Recommended</span>}
                 <span className="net-lesson-title">
-                  {done ? <span className="net-lesson-check">✓ </span> : null}
+                  {done ? <span className="net-lesson-check">✓ </span> : !unlocked ? <span aria-hidden="true">🔒 </span> : null}
                   {lesson.title}
                 </span>
                 <span className="net-lesson-subtitle">{lesson.subtitle}</span>
@@ -1370,8 +1378,13 @@ export function NetworkingStudy() {
                     ? `Completed · best accuracy ${done.accuracy}% · tap to practice again`
                     : unlocked
                       ? `${lesson.steps.filter((s) => s.kind === "question").length} questions · tap to start`
-                      : "Finish the lesson above to unlock"}
+                      : `Finish "${lessons[i - 1].title}" to unlock`}
                 </span>
+                {!unlocked && lockedTap?.id === lesson.id && (
+                  <span role="status" aria-live="polite" className="net-lesson-meta" style={{ color: "#b45309", fontWeight: 700 }}>
+                    🔒 Locked — finish &ldquo;{lessons[i - 1].title}&rdquo; first, then this opens.
+                  </span>
+                )}
               </button>
             </li>
           );

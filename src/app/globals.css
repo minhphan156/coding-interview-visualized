@@ -1058,3 +1058,45 @@
   .net-match-card.wrong { animation: none; }
   .net-quest-fill { transition: none; }
 }
+/* Audit fixes Dec 20 2026 (F1/F3/F5/F6): visible focus + 44px phone tap targets */
+:focus-visible {
+  outline: 2px solid oklch(0.75 0.15 290);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"],
+  [role="tab"] {
+    min-height: 44px;
+  }
+  button {
+    min-width: 44px;
+  }
+  /* Icon-only back link on problem pages (buttonVariants ghost/icon) */
+  a[data-slot="button"],
+  header a[aria-label^="Back"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* Slider thumb hit area */
+  [role="slider"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@keyframes locked-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.locked-shake {
+  animation: locked-shake 0.4s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .locked-shake { animation: none; }
+}
