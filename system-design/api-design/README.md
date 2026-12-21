@@ -1,39 +1,79 @@
 # API Design — live study page
 
-Phone-first study notes from the December 20, 2026 voice-call session on API design. The page is meant to be reloaded during the conversation as new concepts are appended.
+Phone-first study notes audited against Hello Interview's [API Design](https://www.hellointerview.com/learn/system-design/core-concepts/api-design) article. Redesigned with the collapsible card system from the 09-rate-limiting diagram (branch `api-design-redesign`).
 
 ## Stable URL
 
 `/system-design/api-design/`
 
-Locally: `http://localhost:4318/system-design/api-design`
+**Preview = production build, never dev server.** Dev (`next dev`) hydration fails via the tailnet IP (HMR websocket) — every button is a no-op for Minh. Serve: `npm run build && npx next start -p 4318 -H 0.0.0.0`, rebuild + restart after edits. Dev server is localhost-only debugging.
 
-Live session preview: run the dev server on the Mac (`next dev -p 4318`) and open it over Tailscale at the Mac's tailnet address, port 4318 — edits show on reload with no deploy wait. GitHub `main` + Pages remain the durable copy; push after each update.
-
-On GitHub Pages the site base path is `/coding-interview-visualized`, so the published URL is `/coding-interview-visualized/system-design/api-design/`.
+On GitHub Pages: `/coding-interview-visualized/system-design/api-design/`
 
 ## Where the source lives
 
-- Section content: `src/lib/api-design/sections.tsx` (`apiDesignSections`)
-- Page: `src/app/system-design/api-design/page.tsx`
-- Diagrams: `public/system-design/api-design/diagrams/` (the nine HTML files, copied unchanged)
-- Nav entry: a small link on `src/app/system-design/page.tsx`
+- **Section content:** `src/lib/api-design/sections.tsx` — one `ApiDesignSection` object per topic
+- **Shell (collapsible UI + sticky nav):** `src/app/system-design/api-design/shell.tsx`
+- **Page entry:** `src/app/system-design/api-design/page.tsx` — renders `<ApiDesignShell />`
+- **Diagrams:** `public/system-design/api-design/diagrams/` — 9 HTML files, do not edit
 
 ## How to add a section mid-conversation
 
-1. Append one object to `apiDesignSections` in `src/lib/api-design/sections.tsx` (`id`, `kicker`, `title`, optional `diagram`, `body`).
-2. If the concept has a diagram, copy the HTML file into `public/system-design/api-design/diagrams/` and set `diagram.file` to that filename.
-3. Run `node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json` and `npx eslint`.
-4. Commit and push to `main`. GitHub Pages rebuilds.
-5. Minh reloads the page.
+1. Append one object to `apiDesignSections` in `src/lib/api-design/sections.tsx`.  
+   Required fields: `id`, `number` (e.g. `"15"`), `title`, `subtitle`, `blocks[]`.  
+   Optional: `diagram: { file, title, takeaway }`.
+2. Each block: `{ heading, tone, content }`.  
+   Tones: `neutral` (arch/flow) · `blue` (code) · `orange` (real example) · `green` (why it matters / ✓ good) · `red` (✗ not good) · `yellow` (interview tip) · `default` (self-check).
+3. Every section needs a `red` Bad block and a `green` Good block.
+4. Run `node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json` and `npx eslint`.
+5. Rebuild + restart the production preview (above), click-test buttons at 390px via the tailnet URL. Do **not** commit/push — Chopper reviews and ships.
+
+## Design system
+
+Matches the `09-rate-limiting.html` diagram aesthetic:
+- Dark palette: bg `#0f0f0f`, card `#1c1c1c`, border `#3a3a3a`, text `#f0f0f0`, sub `#aaaaaa`
+- Color meanings: neutral/blue = arch, orange = real example, green = why/good, red = bad, yellow = tip
+- Cards: 1.5px border, 12px radius, 14px padding, 16px gap, 17px bold heading
+- Code blocks: 13px monospace, `#2a2a2a` bg, `whitespace-pre` with horizontal scroll
+- Nav: sticky chips scroll horizontally; active chip = purple highlight; expand/collapse all controls
+
+## Default panel state
+
+First section open (`00 · API Types`), all others collapsed. Nav chip tap opens + scrolls + updates hash. URL hash deep-links work on load (`#graphql` → opens that panel).
+
+## Content coverage (audited vs Hello Interview)
+
+| Topic | Status |
+|---|---|
+| API types flowchart (REST default, GraphQL signal, RPC internal) | ✅ Section 00 |
+| REST resource modeling (nested vs flat, path/query/body) | ✅ Section 04 |
+| HTTP methods + idempotency per method | ✅ Section 04 |
+| Passing data (path vs query vs body, booking example) | ✅ Section 04 |
+| Returning data + status codes (200/201/400/401/404/429/500) | ✅ Section 04 |
+| GraphQL schema/types/relationships | ✅ Section 05 |
+| N+1 + DataLoader/batching | ✅ Section 05 |
+| Field-level authorization in GraphQL | ✅ Section 05 |
+| RPC: action-oriented, .proto, Protobuf, Thrift mention, HTTP/2 | ✅ Sections 01–03 |
+| When to use gRPC (perf/type-safety/streaming/internal) | ✅ Sections 01, 03 |
+| 9 principles each with code + Bad/Good | ✅ Sections 06–09, 10–11 |
+| Offset vs cursor pagination (stability, jump-to-page tradeoff) | ✅ Section 10 |
+| Filtering/sorting conventions (?status=, ?sort=-, consistent names) | ✅ Section 10 |
+| Idempotency keys (key per attempt, not per user/event) | ✅ Section 09 |
+| Consistent error envelope (machine-readable code + human message) | ✅ Section 11 |
+| Versioning URL vs header (URL safer in interviews) | ✅ Section 11 |
+| Security authn vs authz (two-step check) | ✅ Section 12 |
+| API keys vs JWT (server-to-server vs user sessions, stateless verify) | ✅ Section 12 |
+| RBAC (customer/venue_manager/admin) | ✅ Section 12 |
+| Rate limits with numbers (1000/hr user, 100/hr IP, 10/min endpoint) | ✅ Section 13 |
+| Gateway/middleware placement + 429 + Retry-After | ✅ Section 13 |
+| Conclusion (5 min max, judgment over perfection, fallback answers) | ✅ Section 14 |
+| Source attribution link to Hello Interview | ✅ Page header |
 
 ## Source attribution
 
-Study notes follow the December 20, 2026 discussion, using Hello Interview’s [API Design](https://www.hellointerview.com/learn/system-design/core-concepts/api-design) article as the source outline (Ticketmaster examples, REST / GraphQL / RPC, principles, pagination, idempotency, errors, versioning, auth, rate limiting). These notes are our own Q&A write-up of that conversation, not a copy of the article.
+Study notes follow Hello Interview's [API Design](https://www.hellointerview.com/learn/system-design/core-concepts/api-design) article as the source outline (Ticketmaster running example throughout). These notes are our own Q&A write-up with Bad/Good examples and interview tips — not a copy of the article.
 
 ## Diagram credits
-
-Diagrams were generated December 20, 2026. Credits from the diagram set README:
 
 | Diagram | Made by |
 |---------|---------|
