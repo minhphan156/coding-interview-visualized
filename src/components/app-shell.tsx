@@ -22,6 +22,7 @@ import {
   GraduationCap,
   Images,
   Menu,
+  Smartphone,
   Terminal,
   X,
   Zap,
@@ -55,6 +56,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   planning: CalendarCheck,
   quiz: GraduationCap,
   "api-design": Braces,
+  "api-simulator": Smartphone,
   infographics: Images,
 };
 

@@ -59,6 +59,12 @@ export const NAV_GROUPS: NavGroup[] = [
         blurb: "17 topics, diagrams, self-checks",
       },
       {
+        id: "api-simulator",
+        label: "API simulator",
+        href: "/system-design/api-design/simulator",
+        blurb: "Tap a phone, watch the wire + DB",
+      },
+      {
         id: "infographics",
         label: "Infographics",
         href: "/system-design/infographics",
@@ -111,6 +117,14 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
   if (path === "/system-design") return [home, { label: "System Design" }];
   if (path === "/system-design/api-design") {
     return [home, { label: "System Design", href: "/system-design" }, { label: "API Design" }];
+  }
+  if (path === "/system-design/api-design/simulator") {
+    return [
+      home,
+      { label: "System Design", href: "/system-design" },
+      { label: "API Design", href: "/system-design/api-design" },
+      { label: "Simulator" },
+    ];
   }
   if (path === "/system-design/infographics") {
     return [home, { label: "System Design", href: "/system-design" }, { label: "Infographics" }];
