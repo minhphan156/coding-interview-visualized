@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import Link from "next/link";
+import { useEffect, useMemo, useState, useCallback } from "react";
+import { useRegisterPageToc } from "@/components/app-shell";
 import { apiDesignSections, type BlockTone } from "@/lib/api-design/sections";
 
 const basePath = process.env.NEXT_PUBLIC_GALLERY_BASE_PATH ?? "";
@@ -99,7 +99,7 @@ function SectionPanel({
     <section
       id={section.id}
       style={{
-        scrollMarginTop: 64, // sticky nav height
+        scrollMarginTop: 72, // shell top bar (56px) + breathing room
         borderTop: "1px solid #3a3a3a",
         paddingTop: 0,
         marginTop: 0,
@@ -259,13 +259,17 @@ function SectionPanel({
 // ─────────────────────────────────────────────────────────────
 // Main shell
 // ─────────────────────────────────────────────────────────────
+// Navigation lives in the app shell now: the sidebar shows an
+// "On this page" sub-list on desktop (registered below), and this page
+// renders a collapsible TOC box on mobile. The old sticky chip strip
+// and "← System design" link are gone — breadcrumb + sidebar replace them.
 export function ApiDesignShell() {
   // Default: first open, rest collapsed
   const [openIds, setOpenIds] = useState<Set<string>>(
     () => new Set([apiDesignSections[0].id])
   );
-
-  const navRef = useRef<HTMLDivElement>(null);
+  const [activeId, setActiveId] = useState<string>(apiDesignSections[0].id);
+  const [mobileTocOpen, setMobileTocOpen] = useState(false);
 
   // Expand a section by id (without toggling others closed)
   const openSection = useCallback((id: string) => {
@@ -290,6 +294,31 @@ export function ApiDesignShell() {
     });
   }, []);
 
+  // TOC jump: update hash + expand + scroll + mark active
+  const jumpTo = useCallback(
+    (id: string) => {
+      history.pushState(null, "", `#${id}`);
+      openSection(id);
+      setActiveId(id);
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    },
+    [openSection]
+  );
+
+  // Register the sidebar "On this page" sub-list with the app shell
+  const toc = useMemo(
+    () => ({
+      items: apiDesignSections.map((s) => ({ id: s.id, number: s.number, title: s.title })),
+      activeId,
+      onJump: jumpTo,
+    }),
+    [activeId, jumpTo]
+  );
+  useRegisterPageToc(toc);
+
   // Handle hash on mount + popstate
   useEffect(() => {
     function handleHash() {
@@ -298,6 +327,7 @@ export function ApiDesignShell() {
       const section = apiDesignSections.find((s) => s.id === hash);
       if (!section) return;
       openSection(section.id);
+      setActiveId(section.id);
       // Scroll after the panel is revealed (one frame)
       requestAnimationFrame(() => {
         const el = document.getElementById(section.id);
@@ -309,18 +339,26 @@ export function ApiDesignShell() {
     return () => window.removeEventListener("popstate", handleHash);
   }, [openSection]);
 
-  // Nav chip click: update hash + expand + scroll
-  function handleNavClick(id: string) {
-    history.pushState(null, "", `#${id}`);
-    openSection(id);
-    requestAnimationFrame(() => {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }
+  // Track which section is in view so the TOC highlight follows scrolling
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        }
+      },
+      { rootMargin: "-72px 0px -65% 0px" }
+    );
+    for (const section of apiDesignSections) {
+      const el = document.getElementById(section.id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
 
   const allOpen = apiDesignSections.every((s) => openIds.has(s.id));
   const allClosed = openIds.size === 0;
+  const activeSection = apiDesignSections.find((s) => s.id === activeId);
 
   function expandAll() {
     setOpenIds(new Set(apiDesignSections.map((s) => s.id)));
@@ -328,6 +366,18 @@ export function ApiDesignShell() {
   function collapseAll() {
     setOpenIds(new Set());
   }
+
+  const pillButton = (disabled: boolean): React.CSSProperties => ({
+    fontSize: 13,
+    padding: "0 14px",
+    minHeight: 44,
+    borderRadius: 20,
+    border: "1px solid #3a3a3a",
+    background: disabled ? "#2a2a2a" : "#1c1c1c",
+    color: disabled ? "#8a8a8a" : "#cccccc",
+    cursor: disabled ? "default" : "pointer",
+    fontWeight: 600,
+  });
 
   return (
     <div
@@ -337,144 +387,34 @@ export function ApiDesignShell() {
         fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
         fontSize: 17,
         lineHeight: 1.5,
-        minHeight: "100vh",
       }}
     >
-      {/* ── Sticky nav ───────────────────────────────────────── */}
-      <div
-        ref={navRef}
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 50,
-          background: "#0f0f0f",
-          borderBottom: "1px solid #3a3a3a",
-          padding: "10px 16px",
-        }}
-      >
-        {/* Title row */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 8,
-            gap: 8,
-          }}
-        >
-          <Link
-            href="/system-design"
-            style={{
-              fontSize: 14,
-              color: "#a78bfa",
-              textDecoration: "underline",
-              textUnderlineOffset: 3,
-              flexShrink: 0,
-              minHeight: 44,
-              display: "flex",
-              alignItems: "center",
-              paddingTop: 4,
-              paddingBottom: 4,
-            }}
-          >
-            ← System design
-          </Link>
-          <div style={{ display: "flex", gap: 6 }}>
-            <button
-              type="button"
-              onClick={expandAll}
-              disabled={allOpen}
-              style={{
-                fontSize: 12,
-                padding: "0 12px",
-                minHeight: 44,
-                borderRadius: 20,
-                border: "1px solid #3a3a3a",
-                background: allOpen ? "#2a2a2a" : "#1c1c1c",
-                color: allOpen ? "#8a8a8a" : "#aaaaaa",
-                cursor: allOpen ? "default" : "pointer",
-                fontWeight: 600,
-              }}
-            >
-              Expand all
-            </button>
-            <button
-              type="button"
-              onClick={collapseAll}
-              disabled={allClosed}
-              style={{
-                fontSize: 12,
-                padding: "0 12px",
-                minHeight: 44,
-                borderRadius: 20,
-                border: "1px solid #3a3a3a",
-                background: allClosed ? "#2a2a2a" : "#1c1c1c",
-                color: allClosed ? "#8a8a8a" : "#aaaaaa",
-                cursor: allClosed ? "default" : "pointer",
-                fontWeight: 600,
-              }}
-            >
-              Collapse all
-            </button>
-          </div>
-        </div>
-
-        {/* Scrollable chips */}
-        <nav
-          aria-label="Jump to section"
-          style={{
-            overflowX: "auto",
-            display: "flex",
-            gap: 6,
-            paddingBottom: 2,
-            WebkitOverflowScrolling: "touch",
-            scrollbarWidth: "none",
-          }}
-        >
-          {apiDesignSections.map((section) => {
-            const active = openIds.has(section.id);
-            return (
-              <button
-                key={section.id}
-                type="button"
-                onClick={() => handleNavClick(section.id)}
-                style={{
-                  flexShrink: 0,
-                  borderRadius: 20,
-                  border: active ? "1.5px solid #a78bfa" : "1px solid #3a3a3a",
-                  background: active ? "#1e1535" : "#1c1c1c",
-                  color: active ? "#a78bfa" : "#aaaaaa",
-                  fontSize: 13,
-                  fontWeight: active ? 700 : 400,
-                  padding: "0 12px",
-                  minHeight: 44,
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                  lineHeight: 1.4,
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                {section.number} · {section.title}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-
       {/* ── Page header ──────────────────────────────────────── */}
       <div
         style={{
-          maxWidth: 600,
+          maxWidth: 760,
           margin: "0 auto",
-          padding: "20px 16px 0",
+          padding: "28px 16px 0",
         }}
       >
+        <p
+          style={{
+            fontFamily: "monospace",
+            fontSize: 12,
+            letterSpacing: "0.18em",
+            textTransform: "uppercase",
+            color: "#a78bfa",
+            marginBottom: 8,
+          }}
+        >
+          System Design · Study notes
+        </p>
         <h1
           style={{
-            fontSize: 22,
+            fontSize: 30,
             fontWeight: 800,
-            marginBottom: 4,
+            letterSpacing: "-0.01em",
+            marginBottom: 6,
           }}
         >
           API Design
@@ -483,20 +423,173 @@ export function ApiDesignShell() {
           Source:{" "}
           <a
             href="https://www.hellointerview.com/learn/system-design/core-concepts/api-design"
-            style={{ color: "#a78bfa", textDecoration: "underline", textUnderlineOffset: 3 }}
+            style={{ color: "#a78bfa", textDecoration: "underline", textUnderlineOffset: 3, display: "inline-flex", alignItems: "center", minHeight: 44 }}
           >
             Hello Interview — API Design
           </a>
         </p>
-        <p style={{ fontSize: 14, color: "#8a8a8a", marginBottom: 16 }}>
-          Live study page — tap a chip to jump to any topic. Reload to see new sections.
+        <p style={{ fontSize: 15, color: "#8a8a8a", marginBottom: 16 }}>
+          {apiDesignSections.length} topics with diagrams and self-checks. Use
+          “On this page” to jump to any topic — it opens as you land.
         </p>
+
+        {/* Topic count + expand/collapse */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+            flexWrap: "wrap",
+            marginBottom: 16,
+          }}
+        >
+          <span style={{ fontSize: 14, color: "#888" }}>
+            {openIds.size} of {apiDesignSections.length} topics open
+          </span>
+          <div style={{ display: "flex", gap: 6 }}>
+            <button type="button" onClick={expandAll} disabled={allOpen} style={pillButton(allOpen)}>
+              Expand all
+            </button>
+            <button type="button" onClick={collapseAll} disabled={allClosed} style={pillButton(allClosed)}>
+              Collapse all
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile "On this page" TOC (desktop gets the sidebar sub-list) */}
+        <div
+          className="lg:hidden"
+          style={{
+            border: "1px solid #3a3a3a",
+            borderRadius: 12,
+            background: "#161616",
+            marginBottom: 8,
+            overflow: "hidden",
+          }}
+        >
+          <button
+            type="button"
+            aria-expanded={mobileTocOpen}
+            aria-controls="api-design-mobile-toc"
+            onClick={() => setMobileTocOpen((open) => !open)}
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              minHeight: 52,
+              padding: "10px 14px",
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              textAlign: "left",
+              color: "#f0f0f0",
+            }}
+          >
+            <span style={{ minWidth: 0 }}>
+              <span
+                style={{
+                  display: "block",
+                  fontFamily: "monospace",
+                  fontSize: 12,
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "#888",
+                }}
+              >
+                On this page
+              </span>
+              <span
+                style={{
+                  display: "block",
+                  fontSize: 15,
+                  fontWeight: 700,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {activeSection ? `${activeSection.number} · ${activeSection.title}` : "Jump to a topic"}
+              </span>
+            </span>
+            <span
+              aria-hidden
+              style={{
+                flexShrink: 0,
+                fontSize: 18,
+                color: "#aaaaaa",
+                transition: "transform 0.2s",
+                transform: mobileTocOpen ? "rotate(180deg)" : "rotate(0deg)",
+                lineHeight: 1,
+              }}
+            >
+              ▾
+            </span>
+          </button>
+          {mobileTocOpen && (
+            <nav id="api-design-mobile-toc" aria-label="On this page" style={{ padding: "0 8px 8px" }}>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                {apiDesignSections.map((section) => {
+                  const active = section.id === activeId;
+                  return (
+                    <li key={section.id}>
+                      <button
+                        type="button"
+                        aria-current={active ? "location" : undefined}
+                        onClick={() => {
+                          setMobileTocOpen(false);
+                          jumpTo(section.id);
+                        }}
+                        style={{
+                          width: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 10,
+                          minHeight: 44,
+                          padding: "8px 10px",
+                          borderRadius: 8,
+                          border: "none",
+                          background: active ? "#1e1535" : "transparent",
+                          color: active ? "#c4b5fd" : "#cccccc",
+                          fontSize: 15,
+                          fontWeight: active ? 700 : 400,
+                          cursor: "pointer",
+                          textAlign: "left",
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        <span
+                          style={{
+                            flexShrink: 0,
+                            fontFamily: "monospace",
+                            fontSize: 12,
+                            color: active ? "#a78bfa" : "#8a8a8a",
+                          }}
+                        >
+                          {section.number}
+                        </span>
+                        <span style={{ minWidth: 0 }}>{section.title}</span>
+                        {openIds.has(section.id) && (
+                          <span aria-hidden style={{ marginLeft: "auto", flexShrink: 0, color: "#66bb6a", fontSize: 13 }}>
+                            ●
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
+        </div>
       </div>
 
       {/* ── Collapsible panels ───────────────────────────────── */}
       <div
         style={{
-          maxWidth: 600,
+          maxWidth: 760,
           margin: "0 auto",
           padding: "0 16px 48px",
         }}

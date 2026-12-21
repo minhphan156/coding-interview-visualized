@@ -213,7 +213,10 @@
   border-radius: 24px;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  /* Below the app shell's 3.5rem top bar. In immersive session mode
+     the shell drops the page's vertical padding + prev/next footer
+     (see [data-immersive] below), so this fits the viewport exactly. */
+  min-height: calc(100dvh - 3.5rem);
   /* S8: safe-area insets for standalone (notch / home indicator). */
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
@@ -927,7 +930,7 @@
 /* S6: Mobile-first — bigger text, full-height layout, pinned bottom. */
 @media (max-width: 640px) {
   .net-canvas {
-    min-height: 100svh;
+    min-height: calc(100svh - 3.5rem);
   }
   .net-main {
     padding: 0 16px 96px;
@@ -1099,4 +1102,27 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .locked-shake { animation: none; }
+}
+/* Quiz session immersive mode (registered via useRegisterImmersive):
+   drop the page column's vertical padding so .net-canvas
+   (100dvh - 3.5rem top bar) fills the viewport with no footer peek. */
+[data-immersive="true"] main {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Session canvas is exactly the space under the top bar and scrolls
+   internally on small screens, so long steps never push the document
+   (or a footer) past the viewport; the bottom action bar stays pinned
+   via its existing sticky positioning inside this scrollport. */
+[data-immersive="true"] .net-canvas {
+  height: calc(100dvh - 3.5rem);
+  min-height: 0;
+  overflow-y: auto;
+}
+[data-immersive="true"] .net-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: #ffffff;
 }

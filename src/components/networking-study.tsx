@@ -9,7 +9,6 @@
 // inside the dark site, chunky 3D buttons, top bar with progress/hearts,
 // teach screens with an original robot character and dual-coding diagrams.
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   lessons as networkingLessons,
@@ -23,6 +22,7 @@ import {
   type StudyStep,
 } from "@/lib/networking-study/lessons";
 import { flashLessons, flashCardCount } from "@/lib/flash-cards/as-lessons";
+import { QUIZ_PROGRESS_EVENT, useRegisterImmersive } from "@/components/app-shell";
 
 // S7: one consolidated session — networking lessons first, then flash-card
 // rounds converted to the same lesson/question format.
@@ -377,6 +377,9 @@ export function NetworkingStudy() {
   const [mixed, setMixed] = useState<MixedSession | null>(null);
   const [sessionStartedAt, setSessionStartedAt] = useState(0);
   const [lockedTap, setLockedTap] = useState<{ id: string; nonce: number } | null>(null);
+  // In-session (lesson/review/mixed, incl. complete screens) the shell
+  // goes immersive: no prev/next footer, no page padding peek.
+  useRegisterImmersive(!!(session || review || mixed));
 
   useEffect(() => {
     let loaded = emptyProgress;
@@ -394,6 +397,11 @@ export function NetworkingStudy() {
       window.localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
       // Storage unavailable: progress lasts for this page view only.
+    } finally {
+      // Let the app shell's top bar refresh XP/study-days without a
+      // navigation — even when the write failed (quota), so it never
+      // sits stale against this page's in-memory progress.
+      window.dispatchEvent(new Event(QUIZ_PROGRESS_EVENT));
     }
   }
 
@@ -746,7 +754,7 @@ export function NetworkingStudy() {
               <span className="net-quest-fraction">{questProgress}/{questGoalDue ? dueCount : 2}</span>
             </div>
             <div className="net-quest-streak">
-              <span>🔥 {streakDays} day streak</span>
+              <span>🔥 {streakDays} study {streakDays === 1 ? "day" : "days"}</span>
               <span className="net-week-dots" aria-label="This week's study days">
                 {weekDone.map((done, i) => (
                   <span key={i} className={`net-week-dot ${done ? "done" : ""}`} aria-label={`${WEEKDAY_LABELS[i]}${done ? ": studied" : ""}`} />
@@ -1116,7 +1124,7 @@ export function NetworkingStudy() {
               <span className="net-quest-fraction">{questProgress}/{questGoalDue ? dueCount : 2}</span>
             </div>
             <div className="net-quest-streak">
-              <span>🔥 {streakDays} day streak</span>
+              <span>🔥 {streakDays} study {streakDays === 1 ? "day" : "days"}</span>
               <span className="net-week-dots" aria-label="This week's study days">
                 {weekDone.map((done, i) => (
                   <span key={i} className={`net-week-dot ${done ? "done" : ""}`} aria-label={`${WEEKDAY_LABELS[i]}${done ? ": studied" : ""}`} />
@@ -1284,16 +1292,6 @@ export function NetworkingStudy() {
   const recommendedId = lessons.find((l) => !progress.completed[l.id])?.id ?? null;
   return (
     <div className="net-path">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/" className="text-sm text-violet-300 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
-          ← Problem library
-        </Link>
-        <div className="flex gap-4 text-sm font-bold">
-          <span className="text-amber-300">⚡ {progress.xp} XP</span>
-          <span className="text-orange-300">🔥 {streakDays} day streak</span>
-        </div>
-      </div>
-
       <div className="net-path-heading">
         <h1>System Design</h1>
         <p>One path: networking lessons + {flashCardCount} flash cards. {totalQuestions} questions total, missed ones come back.</p>
@@ -1334,7 +1332,7 @@ export function NetworkingStudy() {
           <span className="net-quest-fraction">{questProgress}/{questGoalDue ? dueCount : 2}</span>
         </div>
         <div className="net-quest-streak">
-          <span>🔥 {streakDays} day streak</span>
+          <span>🔥 {streakDays} study {streakDays === 1 ? "day" : "days"}</span>
           <span className="net-week-dots" aria-label="This week's study days">
             {weekDone.map((done, i) => (
               <span key={i} className={`net-week-dot ${done ? "done" : ""}`} aria-label={`${WEEKDAY_LABELS[i]}${done ? ": studied" : ""}`} />

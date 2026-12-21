@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowLeft,
   Brain,
   ChevronFirst,
   ChevronLast,
@@ -15,10 +14,9 @@ import {
   CircleCheck,
 } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodePanel } from "@/components/viz/code-panel";
@@ -402,16 +400,9 @@ export function Visualizer({ slug, noteSeed = "" }: { slug: string; noteSeed?: s
   );
 
   return (
-    <div className={cn("mx-auto flex w-full flex-1 flex-col gap-4 px-4 py-5 sm:px-6", isDesktop ? "h-dvh min-h-0 flex-none gap-3 py-4" : "max-w-[1400px]")}>
+    <div className={cn("mx-auto flex w-full flex-1 flex-col gap-4 px-4 py-5 sm:px-6", isDesktop ? "h-[calc(100dvh-3.5rem)] min-h-0 flex-none gap-3 py-4" : "max-w-[1400px]")}>
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <Link
-            href="/"
-            aria-label="Back to all problems"
-            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "mt-0.5 size-11 sm:size-8")}
-          >
-            <ArrowLeft />
-          </Link>
           <div>
             <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
               {problem.number !== undefined && <span className="text-muted-foreground">{problem.number}.</span>}{" "}
