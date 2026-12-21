@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06 · Idempotency Keys</title>
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --border: #d0d0d0;
+    --text: #1a1a1a;
+    --sub: #555555;
+    --red: #c0392b;
+    --redbg: #fdecea;
+    --green: #1a7a3f;
+    --greenbg: #e8f5ee;
+    --blue: #1a4f8a;
+    --bluebg: #e8f0fa;
+    --yellow: #7a5c00;
+    --yellowbg: #fff8e1;
+    --code-bg: #f0f0f0;
+    --arrow: #888888;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f0f;
+      --card: #1c1c1c;
+      --border: #3a3a3a;
+      --text: #f0f0f0;
+      --sub: #aaaaaa;
+      --red: #e57373;
+      --redbg: #2a1515;
+      --green: #66bb6a;
+      --greenbg: #0f2a14;
+      --blue: #64a0e8;
+      --bluebg: #0f1e2a;
+      --yellow: #ffd54f;
+      --yellowbg: #2a2000;
+      --code-bg: #2a2a2a;
+      --arrow: #777777;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    color: var(--sub);
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+  h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .card.red   { border-color: var(--red);   background: var(--redbg); }
+  .card.green { border-color: var(--green); background: var(--greenbg); }
+  .card.blue  { border-color: var(--blue);  background: var(--bluebg); }
+  .card.yellow{ border-color: var(--yellow);background: var(--yellowbg);}
+
+  /* ── flow diagram ── */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .box {
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--card);
+    width: 100%;
+  }
+  .box.phone  { border-color: var(--blue);  color: var(--blue); }
+  .box.server { border-color: var(--green); color: var(--green); }
+  .box.bad    { border-color: var(--red);   color: var(--red);   background: var(--redbg); }
+  .box.ok     { border-color: var(--green); color: var(--green); background: var(--greenbg); }
+  .box.db     { border-color: var(--yellow);color: var(--yellow);}
+
+  .arrow {
+    color: var(--arrow);
+    font-size: 22px;
+    line-height: 1;
+    text-align: center;
+  }
+  .arrow-label {
+    font-size: 13px;
+    color: var(--sub);
+    text-align: center;
+    margin-top: -4px;
+    margin-bottom: 2px;
+  }
+
+  .label-bad  { color: var(--red);   font-weight: 700; }
+  .label-good { color: var(--green); font-weight: 700; }
+
+  /* ── code block ── */
+  pre {
+    background: var(--code-bg);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+  }
+  .kw  { color: #e06c00; font-weight: 700; }
+  .hdr { color: #1a7a3f; }
+  .val { color: #1a4f8a; }
+  @media (prefers-color-scheme: dark) {
+    .kw  { color: #f0a060; }
+    .hdr { color: #66bb6a; }
+    .val { color: #64a0e8; }
+  }
+
+  /* ── rule table ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    margin-top: 6px;
+  }
+  th {
+    text-align: left;
+    color: var(--sub);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 6px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  .tag {
+    display: inline-block;
+    border-radius: 5px;
+    padding: 1px 7px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .tag.safe    { background: var(--greenbg); color: var(--green); }
+  .tag.unsafe  { background: var(--redbg);   color: var(--red); }
+
+  .pill {
+    display: inline-block;
+    background: var(--yellowbg);
+    color: var(--yellow);
+    border: 1px solid var(--yellow);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1.5px solid var(--border);
+    margin: 18px 0;
+  }
+
+  .step-num {
+    display: inline-block;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    text-align: center;
+    line-height: 22px;
+    font-size: 13px;
+    font-weight: 800;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    .step-num { background: var(--blue); color: #0f0f0f; }
+  }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+<h1>06 · Idempotency Keys</h1>
+<p class="subtitle">Safe retries — same key → same result, no duplicates</p>
+
+<!-- ════════════════════════════════════
+     PROBLEM
+     ════════════════════════════════════ -->
+<div class="card red">
+  <h2><span class="label-bad">✗ Without key — double charge</span></h2>
+
+  <div class="flow">
+    <div class="box phone">📱 Phone — POST /events/123/bookings</div>
+    <div class="arrow">↓</div>
+    <div class="box server">Server — books seats, charges card ✓</div>
+    <div class="arrow">↓</div>
+    <div class="box bad">Response times out — phone never sees 200</div>
+    <div class="arrow">↓</div>
+    <div class="box phone">📱 Phone retries (same POST)</div>
+    <div class="arrow">↓</div>
+    <div class="box bad">⚠ Server books again + charges again</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     FIX
+     ════════════════════════════════════ -->
+<div class="card green">
+  <h2><span class="label-good">✓ With key — safe retry</span></h2>
+
+  <div class="flow">
+    <div class="box phone">📱 Phone — POST with Idempotency-Key</div>
+    <div class="arrow">↓</div>
+    <div class="box server">Server checks key in store</div>
+    <div class="arrow">↓</div>
+    <div class="box db">🗄 Key not seen → process + save result</div>
+    <div class="arrow">↓</div>
+    <div class="box bad">Response times out again</div>
+    <div class="arrow">↓</div>
+    <div class="box phone">📱 Retry — same Idempotency-Key</div>
+    <div class="arrow">↓</div>
+    <div class="box ok">✓ Key found → return stored result, no re-booking</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     CODE SNIPPET
+     ════════════════════════════════════ -->
+<div class="card blue">
+  <h2>Request header</h2>
+<pre><span class="kw">POST</span> /events/123/bookings
+<span class="hdr">Idempotency-Key:</span> <span class="val">8e03978e-af09-4ae4-b2f4-...
+</span><span class="hdr">Content-Type:</span> <span class="val">application/json</span>
+
+{
+  "tickets": [
+    { "type": "VIP", "qty": 2 }
+  ]
+}</pre>
+  <p style="font-size:13px; color:var(--sub); margin-top:8px;">
+    Client generates one UUID per logical operation, reuses it on every retry.
+  </p>
+</div>
+
+<!-- ════════════════════════════════════
+     SERVER LOGIC (pseudocode)
+     ════════════════════════════════════ -->
+<div class="card">
+  <h2>Server logic</h2>
+<pre><span class="kw">key</span> = request.headers["Idempotency-Key"]
+
+<span class="kw">if</span> store.has(key):
+    <span class="kw">return</span> store.get(key)   <span style="color:var(--green);"># replay</span>
+
+result = process_booking(request)
+store.set(key, result, ttl=24h)
+<span class="kw">return</span> result</pre>
+</div>
+
+<!-- ════════════════════════════════════
+     WHICH METHODS NEED KEYS
+     ════════════════════════════════════ -->
+<div class="card">
+  <h2>Which methods need keys?</h2>
+  <table>
+    <thead>
+      <tr><th>Method</th><th>Idempotent?</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>GET</strong></td>
+        <td><span class="tag safe">natural</span></td>
+        <td>Read only</td>
+      </tr>
+      <tr>
+        <td><strong>PUT</strong></td>
+        <td><span class="tag safe">natural</span></td>
+        <td>Replace = same result each time</td>
+      </tr>
+      <tr>
+        <td><strong>DELETE</strong></td>
+        <td><span class="tag safe">natural</span></td>
+        <td>Delete twice = still deleted</td>
+      </tr>
+      <tr>
+        <td><strong>POST bookings</strong></td>
+        <td><span class="tag unsafe">needs key</span></td>
+        <td>Creates new resource each call</td>
+      </tr>
+      <tr>
+        <td><strong>POST payments</strong></td>
+        <td><span class="tag unsafe">needs key</span></td>
+        <td>Charges money each call</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ════════════════════════════════════
+     REAL WORLD
+     ════════════════════════════════════ -->
+<div class="card yellow">
+  <h2>Real-world example</h2>
+  <p style="font-size:15px;">
+    <strong>Stripe</strong> requires an <code>Idempotency-Key</code> header on every payment
+    POST — same key within 24 hours returns the original charge, never creates a new one.
+  </p>
+  <div class="pill">Interview: "POST /bookings and /payments use idempotency keys so retries can't double-book or double-charge."</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REST = things</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --fg: #161616;
+      --muted: #3d3d3d;
+      --card: #fffdf8;
+      --line: #2a2a2a;
+      --rest: #0b5cab;
+      --rest-bg: #d7e8fb;
+      --ok: #0b6b45;
+      --ok-bg: #d4f0e2;
+      --warn: #8a3b12;
+      --warn-bg: #f8e0d0;
+      --path: #5b2d8e;
+      --path-bg: #eadcf8;
+      --code-bg: #ece7dc;
+      --shadow: 0 2px 0 rgba(0,0,0,.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12141a;
+        --fg: #f3f3f3;
+        --muted: #c8c8c8;
+        --card: #1c2030;
+        --line: #e8e8e8;
+        --rest: #7eb6f5;
+        --rest-bg: #1a3354;
+        --ok: #6ed9a4;
+        --ok-bg: #16382a;
+        --warn: #f0b089;
+        --warn-bg: #3a2418;
+        --path: #d2b4f5;
+        --path-bg: #2c1d42;
+        --code-bg: #10131c;
+        --shadow: 0 2px 0 rgba(0,0,0,.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 20px;
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    main {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      margin: 0 0 18px;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin: 0 0 12px;
+    }
+
+    section {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 12px 18px;
+      margin: 0 0 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .box {
+      background: var(--rest-bg);
+      border: 3px solid var(--rest);
+      border-radius: 12px;
+      padding: 14px 8px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--rest);
+    }
+
+    .box small {
+      display: block;
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ep {
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .pair {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      border: 3px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg);
+    }
+
+    .card.nest { border-color: var(--path); }
+    .card.flat { border-color: var(--rest); }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .card.nest h3 { color: var(--path); }
+    .card.flat h3 { color: var(--rest); }
+
+    .tag {
+      display: inline-block;
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .card.nest .tag { color: var(--path); }
+    .card.flat .tag { color: var(--rest); }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--code-bg);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: hidden;
+    }
+
+    .slots {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slot {
+      border-radius: 12px;
+      padding: 12px;
+      border: 3px solid var(--line);
+    }
+
+    .slot.path { background: var(--path-bg); border-color: var(--path); }
+    .slot.query { background: var(--rest-bg); border-color: var(--rest); }
+    .slot.body { background: var(--ok-bg); border-color: var(--ok); }
+
+    .slot strong {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .slot.path strong { color: var(--path); }
+    .slot.query strong { color: var(--rest); }
+    .slot.body strong { color: var(--ok); }
+
+    .slot span {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .req {
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 17px;
+    }
+
+    th, td {
+      border: 2px solid var(--line);
+      padding: 8px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    td.yes { color: var(--ok); font-weight: 800; }
+    td.no { color: var(--warn); font-weight: 800; }
+    td.maybe { color: var(--path); font-weight: 800; }
+
+    .note {
+      margin: 12px 0 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 3px solid var(--warn);
+      color: var(--warn);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    @media (min-width: 700px) {
+      main { max-width: 720px; }
+      .pair { flex-direction: row; }
+      .pair .card { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>REST = things</h1>
+
+    <section>
+      <h2>1 · Resources = plural nouns</h2>
+      <div class="grid">
+        <div class="box">events<small>shows</small></div>
+        <div class="box">venues<small>places</small></div>
+        <div class="box">tickets<small>seats</small></div>
+        <div class="box">bookings<small>holds</small></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2 · Ticketmaster endpoints</h2>
+      <div class="list">
+        <div class="ep">GET /events</div>
+        <div class="ep">GET /events/{id}</div>
+        <div class="ep">GET /venues/{id}</div>
+        <div class="ep">GET /events/{id}/tickets</div>
+        <div class="ep">POST /events/{id}/bookings</div>
+        <div class="ep">GET /bookings/{id}</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3 · Nested vs flat</h2>
+      <div class="pair">
+        <div class="card nest">
+          <h3>Nested</h3>
+          <p class="tag">required parent → path</p>
+          <pre>GET /events/{id}/tickets</pre>
+        </div>
+        <div class="card flat">
+          <h3>Flat</h3>
+          <p class="tag">optional filters → query</p>
+          <pre>GET /tickets?event_id=123
+&amp;section=VIP</pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4 · Where data goes</h2>
+      <div class="slots">
+        <div class="slot path">
+          <strong>Path param</strong>
+          <span>which resource</span>
+        </div>
+        <div class="slot query">
+          <strong>Query param</strong>
+          <span>filter / sort / paginate</span>
+        </div>
+        <div class="slot body">
+          <strong>Request body</strong>
+          <span>payload</span>
+        </div>
+      </div>
+      <div class="req">
+        <pre>POST /events/123/bookings
+{
+  "seat_ids": ["A12"],
+  "user_id": "u9"
+}</pre>
+      </div>
+    </section>
+
+    <section>
+      <h2>5 · Methods</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Does</th>
+            <th>Idempotent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>GET</td>
+            <td>read</td>
+            <td class="yes">yes</td>
+          </tr>
+          <tr>
+            <td>POST</td>
+            <td>create</td>
+            <td class="no">no</td>
+          </tr>
+          <tr>
+            <td>PUT</td>
+            <td>replace whole</td>
+            <td class="yes">yes</td>
+          </tr>
+          <tr>
+            <td>PATCH</td>
+            <td>update part</td>
+            <td class="maybe">not guaranteed</td>
+          </tr>
+          <tr>
+            <td>DELETE</td>
+            <td>remove</td>
+            <td class="yes">yes</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">Retrying POST can double-book.</p>
+    </section>
+  </main>
+</body>
+</html>

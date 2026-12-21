@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>09 · Rate Limiting</title>
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --border: #d0d0d0;
+    --text: #1a1a1a;
+    --sub: #555555;
+    --red: #c0392b;
+    --redbg: #fdecea;
+    --green: #1a7a3f;
+    --greenbg: #e8f5ee;
+    --blue: #1a4f8a;
+    --bluebg: #e8f0fa;
+    --orange: #8a3e00;
+    --orangebg: #fff0e0;
+    --yellow: #7a5c00;
+    --yellowbg: #fff8e1;
+    --code-bg: #f0f0f0;
+    --arrow: #888888;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f0f;
+      --card: #1c1c1c;
+      --border: #3a3a3a;
+      --text: #f0f0f0;
+      --sub: #aaaaaa;
+      --red: #e57373;
+      --redbg: #2a1515;
+      --green: #66bb6a;
+      --greenbg: #0f2a14;
+      --blue: #64a0e8;
+      --bluebg: #0f1e2a;
+      --orange: #ffb74d;
+      --orangebg: #2a1800;
+      --yellow: #ffd54f;
+      --yellowbg: #2a2000;
+      --code-bg: #2a2a2a;
+      --arrow: #777777;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    color: var(--sub);
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+  h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .card.red    { border-color: var(--red);    background: var(--redbg); }
+  .card.green  { border-color: var(--green);  background: var(--greenbg); }
+  .card.blue   { border-color: var(--blue);   background: var(--bluebg); }
+  .card.orange { border-color: var(--orange); background: var(--orangebg); }
+  .card.yellow { border-color: var(--yellow); background: var(--yellowbg); }
+
+  /* ── gateway flow ── */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .box {
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 14px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--card);
+  }
+  .box.clients  { border-color: var(--blue);   color: var(--blue); }
+  .box.gateway  { border-color: var(--orange);  color: var(--orange); background: var(--orangebg); }
+  .box.service  { border-color: var(--green);  color: var(--green); }
+  .box.blocked  { border-color: var(--red);    color: var(--red);   background: var(--redbg); }
+
+  .arrow-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 2px 0;
+  }
+  .arrow {
+    color: var(--arrow);
+    font-size: 22px;
+    line-height: 1;
+  }
+  .arrow-label {
+    font-size: 13px;
+    color: var(--sub);
+  }
+
+  /* branch fork */
+  .fork {
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .fork-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .fork-label {
+    font-size: 13px;
+    color: var(--sub);
+    text-align: center;
+  }
+
+  /* ── limit cards ── */
+  .limit-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .limit-row:last-child { border-bottom: none; }
+  .limit-num {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--orange);
+    min-width: 90px;
+    line-height: 1.2;
+  }
+  .limit-desc {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .limit-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 20px;
+    margin-top: 3px;
+  }
+  .tag-auth  { background: var(--bluebg);   color: var(--blue); }
+  .tag-ip    { background: var(--redbg);    color: var(--red); }
+  .tag-ep    { background: var(--greenbg);  color: var(--green); }
+
+  /* ── 429 response ── */
+  pre {
+    background: var(--code-bg);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+  }
+  .kw  { color: #c0392b; font-weight: 700; }
+  .hdr { color: #1a7a3f; }
+  .val { color: #1a4f8a; }
+  @media (prefers-color-scheme: dark) {
+    .kw  { color: #e57373; }
+    .hdr { color: #66bb6a; }
+    .val { color: #64a0e8; }
+  }
+
+  /* ── why table ── */
+  .why-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .why-icon {
+    font-size: 22px;
+    min-width: 32px;
+    text-align: center;
+  }
+  .why-text {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .pill {
+    display: inline-block;
+    background: var(--yellowbg);
+    color: var(--yellow);
+    border: 1px solid var(--yellow);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--redbg);
+    color: var(--red);
+    font-weight: 800;
+    font-size: 15px;
+    border-radius: 6px;
+    padding: 1px 8px;
+  }
+</style>
+</head>
+<body>
+
+<h1>09 · Rate Limiting</h1>
+<p class="subtitle">Gateway enforces limits — services stay safe</p>
+
+<!-- ════════════════════════════════════
+     GATEWAY FLOW
+     ════════════════════════════════════ -->
+<div class="card">
+  <h2>Architecture</h2>
+  <div class="flow">
+
+    <!-- clients -->
+    <div class="box clients">📱💻 Clients</div>
+
+    <div class="arrow-wrap"><div class="arrow">↓</div></div>
+
+    <!-- gateway -->
+    <div class="box gateway">
+      🛡 API Gateway<br>
+      <span style="font-size:13px; font-weight:400;">rate limit check</span>
+    </div>
+
+    <!-- fork: ok vs blocked -->
+    <div class="fork" style="margin-top:4px;">
+      <div class="fork-col">
+        <div class="fork-label">✓ under limit</div>
+        <div class="arrow" style="font-size:18px;">↓</div>
+        <div class="box service" style="font-size:14px;">📅 Booking<br>Service</div>
+        <div class="arrow" style="font-size:14px; color:var(--border);">│</div>
+        <div class="box service" style="font-size:14px;">🎟 Event<br>Service</div>
+      </div>
+      <div class="fork-col">
+        <div class="fork-label" style="color:var(--red);">✗ over limit</div>
+        <div class="arrow" style="font-size:18px;">↓</div>
+        <div class="box blocked">
+          <span class="badge">429</span><br>
+          <span style="font-size:13px;">Too Many Requests<br>never reaches services</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     THREE LIMIT TYPES
+     ════════════════════════════════════ -->
+<div class="card orange">
+  <h2>Three limit types</h2>
+
+  <div class="limit-row">
+    <div class="limit-num">1,000<br><span style="font-size:14px; font-weight:600;">/ hour</span></div>
+    <div class="limit-desc">
+      <strong>Per user</strong> — authenticated<br>
+      keyed on user ID
+      <br><span class="limit-tag tag-auth">authenticated</span>
+    </div>
+  </div>
+
+  <div class="limit-row">
+    <div class="limit-num">100<br><span style="font-size:14px; font-weight:600;">/ hour</span></div>
+    <div class="limit-desc">
+      <strong>Per IP</strong> — unauthenticated<br>
+      browse / search endpoints
+      <br><span class="limit-tag tag-ip">unauthenticated</span>
+    </div>
+  </div>
+
+  <div class="limit-row">
+    <div class="limit-num">10<br><span style="font-size:14px; font-weight:600;">/ minute</span></div>
+    <div class="limit-desc">
+      <strong>Per endpoint</strong> — POST /bookings<br>
+      anti-scalping protection
+      <br><span class="limit-tag tag-ep">anti-scalping</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     429 RESPONSE
+     ════════════════════════════════════ -->
+<div class="card red">
+  <h2>429 response</h2>
+<pre><span class="kw">HTTP/1.1 429 Too Many Requests</span>
+<span class="hdr">Retry-After:</span> <span class="val">60</span>
+<span class="hdr">X-RateLimit-Limit:</span> <span class="val">1000</span>
+<span class="hdr">X-RateLimit-Remaining:</span> <span class="val">0</span>
+<span class="hdr">X-RateLimit-Reset:</span> <span class="val">1716480000</span>
+
+{
+  "error": "rate_limit_exceeded"
+}</pre>
+</div>
+
+<!-- ════════════════════════════════════
+     WHY
+     ════════════════════════════════════ -->
+<div class="card green">
+  <h2>Why it matters</h2>
+
+  <div class="why-row">
+    <div class="why-icon">🛡</div>
+    <div class="why-text"><strong>Stops abuse</strong> — bots, scrapers, credential stuffing</div>
+  </div>
+  <div class="why-row">
+    <div class="why-icon">⚡</div>
+    <div class="why-text"><strong>Prevents overload</strong> — one bad client can't take down the service</div>
+  </div>
+  <div class="why-row">
+    <div class="why-icon">🎟</div>
+    <div class="why-text"><strong>Anti-scalping</strong> — tight limit on POST /bookings slows automated bulk-buying</div>
+  </div>
+  <div class="why-row" style="margin-bottom:0;">
+    <div class="why-icon">🤷</div>
+    <div class="why-text"><strong>Accidental overuse</strong> — a buggy client retrying in a tight loop gets throttled, not cascaded</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     INTERVIEW LINE
+     ════════════════════════════════════ -->
+<div class="card yellow">
+  <h2>Interview tip</h2>
+  <p style="font-size:15px;">
+    Mention rate limiting at the API gateway — per-user, per-IP, and per-endpoint limits.
+    You don't need to design the algorithm (token bucket, sliding window); just show you know <em>where</em> it goes and <em>why</em>.
+  </p>
+  <div class="pill">"The gateway enforces rate limits so no single client can overwhelm the booking service."</div>
+</div>
+
+</body>
+</html>

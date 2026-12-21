@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REST outside · gRPC inside</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --fg: #161616;
+      --muted: #3d3d3d;
+      --card: #fffdf8;
+      --line: #2a2a2a;
+      --rest: #0b5cab;
+      --rest-bg: #d7e8fb;
+      --grpc: #0b6b45;
+      --grpc-bg: #d4f0e2;
+      --queue: #8a3b12;
+      --queue-bg: #f8e0d0;
+      --stream: #5b2d8e;
+      --stream-bg: #eadcf8;
+      --code-bg: #ece7dc;
+      --shadow: 0 2px 0 rgba(0,0,0,.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12141a;
+        --fg: #f3f3f3;
+        --muted: #c8c8c8;
+        --card: #1c2030;
+        --line: #e8e8e8;
+        --rest: #7eb6f5;
+        --rest-bg: #1a3354;
+        --grpc: #6ed9a4;
+        --grpc-bg: #16382a;
+        --queue: #f0b089;
+        --queue-bg: #3a2418;
+        --stream: #d2b4f5;
+        --stream-bg: #2c1d42;
+        --code-bg: #10131c;
+        --shadow: 0 2px 0 rgba(0,0,0,.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 20px;
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    main {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      margin: 0 0 18px;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin: 0 0 12px;
+    }
+
+    section {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 12px 18px;
+      margin: 0 0 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .zone {
+      border: 3px dashed var(--rest);
+      background: var(--rest-bg);
+      border-radius: 14px;
+      padding: 12px 10px 14px;
+    }
+
+    .zone.inside {
+      border-style: solid;
+      border-color: var(--grpc);
+      background: var(--grpc-bg);
+      margin-top: 0;
+    }
+
+    .zone-label {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+
+    .zone .zone-label { color: var(--rest); }
+    .zone.inside .zone-label { color: var(--grpc); }
+
+    .box {
+      background: var(--card);
+      border: 3px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .box small {
+      display: block;
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 4px 10px;
+    }
+
+    .arrow .shaft {
+      width: 4px;
+      height: 22px;
+      background: var(--line);
+    }
+
+    .arrow .head {
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 14px solid var(--line);
+    }
+
+    .arrow .tag {
+      margin-top: 8px;
+      font-size: 17px;
+      font-weight: 800;
+      text-align: center;
+      max-width: 100%;
+    }
+
+    .arrow.rest .tag { color: var(--rest); }
+    .arrow.grpc .tag { color: var(--grpc); }
+
+    .split {
+      display: flex;
+      gap: 8px;
+    }
+
+    .split .box { flex: 1; font-size: 18px; }
+
+    .pair {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 700px) {
+      main { max-width: 720px; }
+      .pair { flex-direction: row; }
+      .pair .card { flex: 1; }
+    }
+
+    .card {
+      border: 3px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg);
+    }
+
+    .card.rest { border-color: var(--rest); }
+    .card.grpc { border-color: var(--grpc); }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+
+    .card.rest h3 { color: var(--rest); }
+    .card.grpc h3 { color: var(--grpc); }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--code-bg);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 17px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: hidden;
+    }
+
+    .http {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .conn {
+      border: 3px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 10px;
+    }
+
+    .conn h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+    }
+
+    .lane {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .req {
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .req.q { background: var(--queue-bg); color: var(--queue); border: 2px solid var(--queue); }
+    .req.s { background: var(--stream-bg); color: var(--stream); border: 2px solid var(--stream); }
+
+    .wait {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .streams {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .caption {
+      margin: 12px 0 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>REST outside · gRPC inside</h1>
+
+    <section>
+      <h2>1 · Flow</h2>
+
+      <div class="zone">
+        <p class="zone-label">REST outside</p>
+        <div class="box">Phone<small>public client</small></div>
+        <div class="arrow rest">
+          <div class="shaft"></div>
+          <div class="head"></div>
+          <div class="tag">REST + JSON (public API)</div>
+        </div>
+        <div class="box">Booking Service<small>public API edge</small></div>
+      </div>
+
+      <div class="arrow grpc">
+        <div class="shaft"></div>
+        <div class="head"></div>
+        <div class="tag">gRPC + Protobuf, shared .proto contract (internal)</div>
+      </div>
+
+      <div class="zone inside">
+        <p class="zone-label">gRPC inside</p>
+        <div class="split">
+          <div class="box">Ticket Service</div>
+          <div class="box">Payment Service</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2 · Things vs actions</h2>
+      <div class="pair">
+        <div class="card rest">
+          <h3>REST = things</h3>
+          <pre>GET /events/123
+POST /events/123/bookings</pre>
+        </div>
+        <div class="card grpc">
+          <h3>gRPC = actions</h3>
+          <pre>getEvent(eventId: "123")
+createBooking(...)
+reserveTickets(...)</pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3 · HTTP/1.1 vs HTTP/2</h2>
+      <div class="http">
+        <div class="conn">
+          <h3>HTTP/1.1 · one connection</h3>
+          <div class="lane">
+            <div class="req q">Request 1</div>
+            <div class="wait">↓ waits</div>
+            <div class="req q">Request 2</div>
+            <div class="wait">↓ waits</div>
+            <div class="req q">Request 3</div>
+          </div>
+        </div>
+        <div class="conn">
+          <h3>HTTP/2 · one connection</h3>
+          <div class="streams">
+            <div class="req s">Stream 1 · call</div>
+            <div class="req s">Stream 2 · call</div>
+            <div class="req s">Stream 3 · call</div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Same one handshake/connection; HTTP/2 streams run concurrently.</p>
+    </section>
+  </main>
+</body>
+</html>

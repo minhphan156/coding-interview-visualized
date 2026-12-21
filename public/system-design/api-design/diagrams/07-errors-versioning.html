@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Errors + versioning</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --fg: #161616;
+      --muted: #3d3d3d;
+      --card: #fffdf8;
+      --line: #2a2a2a;
+      --rest: #0b5cab;
+      --rest-bg: #d7e8fb;
+      --ok: #0b6b45;
+      --ok-bg: #d4f0e2;
+      --warn: #8a3b12;
+      --warn-bg: #f8e0d0;
+      --bad: #8b1e3f;
+      --bad-bg: #f8d6e0;
+      --code-bg: #ece7dc;
+      --shadow: 0 2px 0 rgba(0,0,0,.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12141a;
+        --fg: #f3f3f3;
+        --muted: #c8c8c8;
+        --card: #1c2030;
+        --line: #e8e8e8;
+        --rest: #7eb6f5;
+        --rest-bg: #1a3354;
+        --ok: #6ed9a4;
+        --ok-bg: #16382a;
+        --warn: #f0b089;
+        --warn-bg: #3a2418;
+        --bad: #f0a0b8;
+        --bad-bg: #3a1824;
+        --code-bg: #10131c;
+        --shadow: 0 2px 0 rgba(0,0,0,.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 20px;
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    main {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      margin: 0 0 18px;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin: 0 0 12px;
+    }
+
+    section {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 12px 18px;
+      margin: 0 0 16px;
+      box-shadow: var(--shadow);
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--code-bg);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 15px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: hidden;
+    }
+
+    .split {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      border-radius: 12px;
+      padding: 12px;
+      border: 3px solid var(--line);
+    }
+
+    .pill.code {
+      background: var(--rest-bg);
+      border-color: var(--rest);
+    }
+
+    .pill.msg {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+    }
+
+    .pill strong {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .pill.code strong { color: var(--rest); }
+    .pill.msg strong { color: var(--warn); }
+
+    .pill span {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .group {
+      margin: 0 0 12px;
+    }
+
+    .group:last-child { margin-bottom: 0; }
+
+    .label {
+      display: inline-block;
+      margin: 0 0 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .label.ok { background: var(--ok-bg); color: var(--ok); }
+    .label.you { background: var(--warn-bg); color: var(--warn); }
+    .label.we { background: var(--bad-bg); color: var(--bad); }
+
+    .codes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .code {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 8px;
+      align-items: center;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .code b {
+      font-size: 20px;
+    }
+
+    .code.ok b { color: var(--ok); }
+    .code.you b { color: var(--warn); }
+    .code.we b { color: var(--bad); }
+
+    .pair {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      border: 3px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg);
+    }
+
+    .card.url { border-color: var(--ok); }
+    .card.hdr { border-color: var(--rest); }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .card.url h3 { color: var(--ok); }
+    .card.hdr h3 { color: var(--rest); }
+
+    .meta {
+      margin: 8px 0 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .note {
+      margin: 12px 0 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 3px solid var(--warn);
+      color: var(--warn);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    @media (min-width: 700px) {
+      main { max-width: 720px; }
+      .pair { flex-direction: row; }
+      .pair .card { flex: 1; }
+      .split { flex-direction: row; }
+      .split .pill { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Errors + versioning</h1>
+
+    <section>
+      <h2>1 · Error envelope</h2>
+      <pre>{
+  "error": {
+    "code":
+      "SEAT_UNAVAILABLE",
+    "message":
+      "Section VIP has only 1 seat remaining"
+  }
+}</pre>
+      <div class="split">
+        <div class="pill code">
+          <strong>code</strong>
+          <span>stable · machine-readable · app branches on it</span>
+        </div>
+        <div class="pill msg">
+          <strong>message</strong>
+          <span>human · can change</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2 · Status codes</h2>
+
+      <div class="group">
+        <div class="label ok">2xx · success</div>
+        <div class="codes">
+          <div class="code ok"><b>200</b><span>OK</span></div>
+          <div class="code ok"><b>201</b><span>created</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="label you">4xx · you messed up</div>
+        <div class="codes">
+          <div class="code you"><b>400</b><span>bad request</span></div>
+          <div class="code you"><b>401</b><span>auth required</span></div>
+          <div class="code you"><b>404</b><span>not found</span></div>
+          <div class="code you"><b>429</b><span>too many requests</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="label we">5xx · we messed up</div>
+        <div class="codes">
+          <div class="code we"><b>500</b><span>server error</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3 · Versioning</h2>
+      <div class="pair">
+        <div class="card url">
+          <h3>URL · interview default</h3>
+          <pre>/v1/events
+/v2/events</pre>
+          <p class="meta">explicit · easy</p>
+        </div>
+        <div class="card hdr">
+          <h3>Header</h3>
+          <pre>Accept-Version: v2</pre>
+          <p class="meta">cleaner URL · harder to test</p>
+        </div>
+      </div>
+      <p class="note">Old mobile apps stick around for years.</p>
+    </section>
+  </main>
+</body>
+</html>

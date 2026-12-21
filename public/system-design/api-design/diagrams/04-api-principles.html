@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9 API principles</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --fg: #161616;
+      --muted: #3d3d3d;
+      --card: #fffdf8;
+      --line: #2a2a2a;
+      --rest: #0b5cab;
+      --rest-bg: #d7e8fb;
+      --ok: #0b6b45;
+      --ok-bg: #d4f0e2;
+      --warn: #8a3b12;
+      --warn-bg: #f8e0d0;
+      --code-bg: #ece7dc;
+      --shadow: 0 2px 0 rgba(0,0,0,.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12141a;
+        --fg: #f3f3f3;
+        --muted: #c8c8c8;
+        --card: #1c2030;
+        --line: #e8e8e8;
+        --rest: #7eb6f5;
+        --rest-bg: #1a3354;
+        --ok: #6ed9a4;
+        --ok-bg: #16382a;
+        --warn: #f0b089;
+        --warn-bg: #3a2418;
+        --code-bg: #10131c;
+        --shadow: 0 2px 0 rgba(0,0,0,.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 20px;
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    main {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      margin: 0 0 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .check {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--rest-bg);
+      border: 3px solid var(--rest);
+      color: var(--rest);
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+
+    .ex {
+      margin: 0;
+      padding: 8px 10px;
+      background: var(--code-bg);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 15px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: hidden;
+    }
+
+    .bad { color: var(--warn); }
+    .good { color: var(--ok); }
+
+    footer {
+      margin-top: 16px;
+      padding: 14px 12px;
+      border-radius: 16px;
+      background: var(--ok-bg);
+      border: 3px solid var(--ok);
+      color: var(--ok);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    @media (min-width: 700px) {
+      main { max-width: 720px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>9 API principles</h1>
+
+    <div class="check">
+      <article class="card">
+        <div class="num">1</div>
+        <div>
+          <h2>Resources, not actions</h2>
+          <pre class="ex"><span class="good">/users/{id}/bookings</span>
+<span class="bad">not /getUserBookings</span></pre>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="num">2</div>
+        <div>
+          <h2>Be consistent</h2>
+          <pre class="ex">same names + shapes
+everywhere: events, tickets</pre>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="num">3</div>
+        <div>
+          <h2>Least surprise</h2>
+          <pre class="ex">GET never changes data
+200 = success</pre>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="num">4</div>
+        <div>
+          <h2>Stateless</h2>
+          <pre class="ex">auth + params on each
+request; any server OK</pre>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="num">5</div>
+        <div>
+          <h2>Make retries safe</h2>
+          <pre class="ex">Idempotency-Key
+on bookings / payments</pre>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="num">6</div>
+        <div>
+          <h2>Paginate anything that can grow</h2>
+          <pre class="ex">GET /events?limit=20
+cap page size</pre>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="num">7</div>
+        <div>
+          <h2>Secure by default</h2>
+          <pre class="ex">auth opt-out
+check ownership
+rate limit</pre>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="num">8</div>
+        <div>
+          <h2>Evolve without breaking clients</h2>
+          <pre class="ex"><span class="good">add field: safe</span>
+<span class="bad">rename / remove: breaks</span></pre>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="num">9</div>
+        <div>
+          <h2>Actionable errors</h2>
+          <pre class="ex">409 + SEAT_UNAVAILABLE
++ human message</pre>
+        </div>
+      </article>
+    </div>
+
+    <footer>Apply them out loud in the interview. Don’t recite the list.</footer>
+  </main>
+</body>
+</html>

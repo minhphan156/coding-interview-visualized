@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 · Pagination &amp; Filtering</title>
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --border: #d0d0d0;
+    --text: #1a1a1a;
+    --sub: #555555;
+    --accent: #7c3aed;
+    --accent-light: #ede9fe;
+    --warn: #dc2626;
+    --warn-light: #fee2e2;
+    --ok: #16a34a;
+    --ok-light: #dcfce7;
+    --code-bg: #1e1e2e;
+    --code-fg: #cdd6f4;
+    --arrow: #6b7280;
+    --yellow: #d97706;
+    --yellow-light: #fef3c7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f13;
+      --card: #1c1c24;
+      --border: #2e2e3a;
+      --text: #e8e8f0;
+      --sub: #9090a8;
+      --accent: #a78bfa;
+      --accent-light: #2d1e5a;
+      --warn: #f87171;
+      --warn-light: #3b1515;
+      --ok: #4ade80;
+      --ok-light: #14311f;
+      --yellow: #fbbf24;
+      --yellow-light: #2d1f00;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 16px;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 1.5rem; color: var(--accent); margin-bottom: 4px; }
+  .subtitle { color: var(--sub); font-size: 1rem; margin-bottom: 20px; }
+  section { margin-bottom: 24px; }
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+    font-family: "Menlo", "Monaco", "Consolas", monospace;
+  }
+  .alert {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    margin-bottom: 10px;
+  }
+  .alert-warn  { background: var(--warn-light);   border-left: 4px solid var(--warn); }
+  .alert-ok    { background: var(--ok-light);     border-left: 4px solid var(--ok); }
+  .alert-info  { background: var(--accent-light); border-left: 4px solid var(--accent); }
+  .alert-yellow{ background: var(--yellow-light); border-left: 4px solid var(--yellow); }
+
+  /* ── Why paginate visual ── */
+  .why-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--warn-light);
+    border-left: 4px solid var(--warn);
+    font-size: 0.88rem;
+  }
+  .why-row .icon { font-size: 1.8rem; flex-shrink: 0; }
+
+  /* ── List shift visual ── */
+  .list-vis {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    margin-top: 10px;
+  }
+  .list-col {
+    flex: 1;
+    text-align: center;
+  }
+  .list-col .col-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--sub);
+    margin-bottom: 6px;
+  }
+  .list-item {
+    border-radius: 6px;
+    padding: 5px 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .list-item.highlight { background: var(--ok-light); border-color: var(--ok); color: var(--ok); }
+  .list-item.dup      { background: var(--warn-light); border-color: var(--warn); color: var(--warn); }
+  .list-item.new-item { background: var(--yellow-light); border-color: var(--yellow); color: var(--yellow); }
+  .list-arrow {
+    padding-top: 28px;
+    color: var(--arrow);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .list-legend {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    font-size: 0.75rem;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 3px;
+    vertical-align: middle;
+  }
+
+  /* ── Cursor step visual ── */
+  .cursor-steps { margin-top: 10px; }
+  .step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .step-num {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-body { flex: 1; }
+
+  /* ── Comparison table ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin-top: 8px;
+  }
+  th {
+    padding: 7px 8px;
+    text-align: left;
+    font-weight: 700;
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+  td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* ── Filter chips ── */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .chip {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-family: "Menlo", "Monaco", "Consolas", monospace;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<h1>Pagination &amp; Filtering</h1>
+<p class="subtitle">Never return all rows at once</p>
+
+<!-- ── 1. Why ── -->
+<section>
+  <div class="card">
+    <h2>Why paginate?</h2>
+    <div class="why-row">
+      <div class="icon">🗄️</div>
+      <div>
+        Ticketmaster has <strong>millions of events</strong>.<br>
+        Returning all of them in one response would crash clients and time out.
+        <br><br>
+        <strong>Rule:</strong> always paginate + cap page size (e.g. max 100).
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 2. Offset ── -->
+<section>
+  <div class="card">
+    <h2>Offset pagination</h2>
+    <pre>GET /events?offset=20&amp;limit=10
+# → rows 21–30</pre>
+    <div style="margin-top:10px;font-size:0.85rem;">
+      <span style="color:var(--ok);font-weight:700;">✓ Simple</span> — can jump to any page<br>
+      <span style="color:var(--ok);font-weight:700;">✓ Easy</span> — SQL <code>LIMIT … OFFSET …</code>
+    </div>
+
+    <!-- shift visual -->
+    <div style="margin-top:12px;font-size:0.88rem;font-weight:700;color:var(--warn);">⚠ Problem: row shifts</div>
+    <div class="list-vis">
+      <div class="list-col">
+        <div class="col-label">Page 2 loaded</div>
+        <div class="list-item highlight">Row 11</div>
+        <div class="list-item highlight">Row 12</div>
+        <div class="list-item highlight">Row 13</div>
+        <div class="list-item highlight">Row 14</div>
+        <div class="list-item highlight">Row 15</div>
+      </div>
+      <div class="list-arrow">→</div>
+      <div class="list-col">
+        <div class="col-label">New row inserted</div>
+        <div class="list-item new-item">NEW ★</div>
+        <div class="list-item dup">Row 11 ✗</div>
+        <div class="list-item dup">Row 12 ✗</div>
+        <div class="list-item dup">Row 13 ✗</div>
+        <div class="list-item dup">Row 14 ✗</div>
+      </div>
+    </div>
+    <div class="list-legend">
+      <span><span class="legend-dot" style="background:var(--yellow)"></span>new insert</span>
+      <span><span class="legend-dot" style="background:var(--warn)"></span>duplicate on next page</span>
+    </div>
+    <div class="alert alert-warn" style="margin-top:10px;">
+      Inserts shift row numbers → page 3 duplicates rows you already saw (or skips rows).
+    </div>
+  </div>
+</section>
+
+<!-- ── 3. Cursor ── -->
+<section>
+  <div class="card">
+    <h2>Cursor pagination</h2>
+    <div class="cursor-steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <pre>GET /events?limit=10</pre>
+          Server returns items <strong>+ next_cursor</strong>:
+          <pre style="margin-top:6px;">{
+  "items": [...],
+  "next_cursor": "dXNlcjox"
+}</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <pre>GET /events
+  ?cursor=dXNlcjox
+  &amp;limit=10</pre>
+          Cursor points to last seen row — stable no matter what inserts happen.
+        </div>
+      </div>
+    </div>
+    <div class="alert alert-ok" style="margin-top:4px;">
+      ✓ No duplicates, no skips — cursor is a stable pointer (usually an encoded ID or timestamp).
+    </div>
+    <div class="alert alert-warn" style="margin-top:8px;">
+      ✗ Can't jump to "page 5" — must walk forward sequentially.
+    </div>
+
+    <table style="margin-top:12px;">
+      <tr><th></th><th>Offset</th><th>Cursor</th></tr>
+      <tr><td>Random page jump</td><td style="color:var(--ok)">✓ yes</td><td style="color:var(--warn)">✗ no</td></tr>
+      <tr><td>Stable under inserts</td><td style="color:var(--warn)">✗ no</td><td style="color:var(--ok)">✓ yes</td></tr>
+      <tr><td>DB query</td><td>OFFSET n</td><td>WHERE id &gt; cursor</td></tr>
+      <tr><td>Best for</td><td>Admin panels</td><td>Feeds, mobile</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── 4. Filtering + Sorting ── -->
+<section>
+  <div class="card">
+    <h2>Filtering &amp; sorting</h2>
+    <p style="font-size:0.85rem;color:var(--sub);margin-bottom:10px;">All via query params — keep names consistent across endpoints.</p>
+
+    <div style="font-size:0.85rem;font-weight:700;margin-bottom:6px;">Filter examples</div>
+    <pre>GET /events?city=NYC&amp;status=upcoming
+GET /events?artist=Taylor+Swift
+GET /events?min_price=50&amp;max_price=200</pre>
+
+    <div style="font-size:0.85rem;font-weight:700;margin:10px 0 6px;">Sort examples</div>
+    <pre>GET /events?sort=date        # asc
+GET /events?sort=-date       # desc (- prefix)
+GET /events?sort=-popularity</pre>
+
+    <div class="alert alert-info" style="margin-top:10px;">
+      <strong>Convention:</strong> use <code>-field</code> for descending. Stick to it everywhere.
+    </div>
+
+    <div style="font-size:0.85rem;font-weight:700;margin:12px 0 6px;">Combine everything</div>
+    <pre>GET /events
+  ?city=NYC
+  &amp;status=upcoming
+  &amp;sort=-date
+  &amp;limit=20
+  &amp;cursor=abc123</pre>
+  </div>
+</section>
+
+</body>
+</html>

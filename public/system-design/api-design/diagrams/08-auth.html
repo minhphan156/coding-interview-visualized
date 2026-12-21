@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>08 · Auth</title>
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --border: #d0d0d0;
+    --text: #1a1a1a;
+    --sub: #555555;
+    --accent: #0891b2;
+    --accent-light: #cffafe;
+    --warn: #dc2626;
+    --warn-light: #fee2e2;
+    --ok: #16a34a;
+    --ok-light: #dcfce7;
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --code-bg: #1e1e2e;
+    --code-fg: #cdd6f4;
+    --arrow: #6b7280;
+    --yellow: #d97706;
+    --yellow-light: #fef3c7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f13;
+      --card: #1c1c24;
+      --border: #2e2e3a;
+      --text: #e8e8f0;
+      --sub: #9090a8;
+      --accent: #22d3ee;
+      --accent-light: #0f3a40;
+      --warn: #f87171;
+      --warn-light: #3b1515;
+      --ok: #4ade80;
+      --ok-light: #14311f;
+      --purple: #a78bfa;
+      --purple-light: #2d1e5a;
+      --yellow: #fbbf24;
+      --yellow-light: #2d1f00;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 16px;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 1.5rem; color: var(--accent); margin-bottom: 4px; }
+  .subtitle { color: var(--sub); font-size: 1rem; margin-bottom: 20px; }
+  section { margin-bottom: 24px; }
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+    font-family: "Menlo", "Monaco", "Consolas", monospace;
+  }
+  .alert {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+  .alert-ok     { background: var(--ok-light);     border-left: 4px solid var(--ok); }
+  .alert-info   { background: var(--accent-light);  border-left: 4px solid var(--accent); }
+  .alert-purple { background: var(--purple-light);  border-left: 4px solid var(--purple); }
+
+  /* ── AuthN vs AuthZ ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .auth-box {
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .auth-box .icon { font-size: 2rem; margin-bottom: 4px; }
+  .auth-box .label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+  .auth-box .question {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .auth-box .detail { font-size: 0.78rem; color: var(--sub); }
+  .authn-box { background: var(--accent-light); border: 1.5px solid var(--accent); }
+  .authz-box { background: var(--purple-light); border: 1.5px solid var(--purple); }
+  .authn-box .label { color: var(--accent); }
+  .authz-box .label { color: var(--purple); }
+  .example-row {
+    background: var(--yellow-light);
+    border-left: 4px solid var(--yellow);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+
+  /* ── API key vs JWT ── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .cmp-box {
+    border-radius: 10px;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+  }
+  .cmp-box .cmp-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+  }
+  .cmp-box .cmp-item {
+    font-size: 0.78rem;
+    margin-bottom: 5px;
+    color: var(--sub);
+    line-height: 1.4;
+  }
+  .cmp-box .cmp-item strong { color: var(--text); }
+  .apikey-box { background: var(--accent-light); border-color: var(--accent); }
+  .jwt-box    { background: var(--purple-light); border-color: var(--purple); }
+  .apikey-box .cmp-title { color: var(--accent); }
+  .jwt-box    .cmp-title { color: var(--purple); }
+
+  /* ── RBAC table ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin-top: 8px;
+  }
+  th {
+    padding: 7px 8px;
+    text-align: left;
+    font-weight: 700;
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+  td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  .perm { font-size: 0.75rem; }
+
+  /* ── Flow ── */
+  .flow { margin-top: 10px; }
+  .flow-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .flow-num {
+    min-width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: #fff;
+  }
+  .flow-num.check  { background: var(--accent); }
+  .flow-num.check2 { background: var(--purple); }
+  .flow-num.pass   { background: var(--ok); }
+  .flow-num.fail   { background: var(--warn); }
+  .flow-body {
+    flex: 1;
+    font-size: 0.88rem;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+  }
+  .flow-body code { font-size: 0.8rem; }
+  .flow-arrow {
+    text-align: center;
+    color: var(--arrow);
+    font-size: 1rem;
+    margin: -2px 0 -2px 36px;
+  }
+  .flow-pass {
+    background: var(--ok-light);
+    border-color: var(--ok);
+    color: var(--ok);
+    font-weight: 700;
+  }
+  .flow-fail {
+    background: var(--warn-light);
+    border-color: var(--warn);
+    color: var(--warn);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<h1>Authentication vs Authorization</h1>
+<p class="subtitle">Two different questions, always in order</p>
+
+<!-- ── 1. AuthN vs AuthZ ── -->
+<section>
+  <div class="card">
+    <h2>Two questions</h2>
+    <div class="two-col">
+      <div class="auth-box authn-box">
+        <div class="icon">🪪</div>
+        <div class="label">AuthN</div>
+        <div class="question">Who are you?</div>
+        <div class="detail">Prove your identity</div>
+      </div>
+      <div class="auth-box authz-box">
+        <div class="icon">🔑</div>
+        <div class="label">AuthZ</div>
+        <div class="question">Are you allowed?</div>
+        <div class="detail">Check permissions</div>
+      </div>
+    </div>
+    <div class="example-row">
+      <strong>Example:</strong> John logs in ✓ (AuthN ok)<br>
+      He tries to cancel <em>Sarah's</em> booking.<br>
+      Server checks: does John own this? No → <strong>403 Forbidden</strong> (AuthZ fails).
+    </div>
+    <div class="alert alert-info">
+      AuthN always runs first. AuthZ is pointless without knowing who's asking.
+    </div>
+  </div>
+</section>
+
+<!-- ── 2. API Key vs JWT ── -->
+<section>
+  <div class="card">
+    <h2>API Key vs JWT</h2>
+    <div class="compare-grid">
+      <div class="cmp-box apikey-box">
+        <div class="cmp-title">🗝 API Key</div>
+        <div class="cmp-item"><strong>What:</strong> long random string</div>
+        <div class="cmp-item"><strong>Verify:</strong> DB lookup every time</div>
+        <div class="cmp-item"><strong>Use:</strong> server-to-server, 3rd-party devs</div>
+        <div class="cmp-item"><strong>Never</strong> for user-facing apps</div>
+      </div>
+      <div class="cmp-box jwt-box">
+        <div class="cmp-title">🎟 JWT</div>
+        <div class="cmp-item"><strong>What:</strong> signed token with claims</div>
+        <div class="cmp-item"><strong>Verify:</strong> check signature only — no DB</div>
+        <div class="cmp-item"><strong>Use:</strong> web + mobile user sessions</div>
+        <div class="cmp-item">Any service can verify it</div>
+      </div>
+    </div>
+
+    <div style="font-size:0.85rem;font-weight:700;margin-bottom:6px;">JWT payload example</div>
+    <pre>{
+  "user_id": "u_8821",
+  "email":   "john@example.com",
+  "role":    "customer",
+  "exp":     1720000000
+}</pre>
+    <div style="margin-top:8px;font-size:0.82rem;color:var(--sub);">
+      Payload is base64-encoded, <strong>not encrypted</strong> — don't put secrets in it. The signature prevents tampering.
+    </div>
+  </div>
+</section>
+
+<!-- ── 3. RBAC ── -->
+<section>
+  <div class="card">
+    <h2>Role-based access (RBAC)</h2>
+    <table>
+      <tr>
+        <th>Role</th>
+        <th>Permissions</th>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">customer</td>
+        <td class="perm">Book tickets · View own bookings · Cancel own bookings</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">venue_manager</td>
+        <td class="perm">Create events · Edit own events · View sales for own venues</td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;">admin</td>
+        <td class="perm">Everything — all users, events, bookings</td>
+      </tr>
+    </table>
+    <div class="alert alert-purple" style="margin-top:10px;">
+      Role is stored in the JWT. Each service reads it without hitting the DB.
+    </div>
+  </div>
+</section>
+
+<!-- ── 4. Request check flow ── -->
+<section>
+  <div class="card">
+    <h2>Request check flow</h2>
+    <pre style="margin-bottom:12px;">GET /bookings/{id}</pre>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num check">1</div>
+        <div class="flow-body">Valid JWT? Signature + expiry check</div>
+      </div>
+      <div class="flow-arrow">↓ yes</div>
+      <div class="flow-step">
+        <div class="flow-num check2">2</div>
+        <div class="flow-body">
+          Does <code>user_id</code> in token match booking owner?<br>
+          <span style="color:var(--sub);font-size:0.8rem;">OR role == "admin"?</span>
+        </div>
+      </div>
+      <div class="flow-arrow">↓ yes</div>
+      <div class="flow-step">
+        <div class="flow-num pass">✓</div>
+        <div class="flow-body flow-pass">200 OK — return booking</div>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:0.82rem;">
+      <span style="background:var(--warn-light);color:var(--warn);padding:4px 10px;border-radius:6px;font-weight:700;">No JWT → 401 Unauthorized</span>
+      <span style="background:var(--warn-light);color:var(--warn);padding:4px 10px;border-radius:6px;font-weight:700;">Wrong owner → 403 Forbidden</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
