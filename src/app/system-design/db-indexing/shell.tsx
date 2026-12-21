@@ -15,13 +15,22 @@ export function DbIndexingShell() {
       tocId="db-indexing-mobile-toc"
       diagramBase="/system-design/db-indexing/diagrams"
       headerExtra={
-        <SiblingLessonCard
-          href="/system-design/data-modeling/"
-          eyebrow="Previous lesson · Sibling"
-          title="← Data Modeling"
-          detail="Tables, keys, and access patterns first — this page is the deep dive on the indexes behind them."
-          icon="🗄️"
-        />
+        <>
+          <SiblingLessonCard
+            href="/system-design/db-indexing/simulator/"
+            eyebrow="Simulator · 5 scenarios"
+            title="▶ Run the queries, count the pages"
+            detail="Seq scan vs B-tree, composite prefixes, covering scans, write cost, index picker — predict, run, watch the page counter."
+            icon="⚡"
+          />
+          <SiblingLessonCard
+            href="/system-design/data-modeling/"
+            eyebrow="Previous lesson · Sibling"
+            title="← Data Modeling"
+            detail="Tables, keys, and access patterns first — this page is the deep dive on the indexes behind them."
+            icon="🗄️"
+          />
+        </>
       }
     />
   );

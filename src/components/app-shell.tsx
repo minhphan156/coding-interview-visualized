@@ -60,6 +60,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   "api-design": Braces,
   "data-modeling": Database,
   "db-indexing": ListTree,
+  "db-indexing-simulator": Zap,
   "api-simulator": Smartphone,
   infographics: Images,
 };

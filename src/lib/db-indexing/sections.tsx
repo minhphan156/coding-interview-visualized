@@ -195,6 +195,7 @@ index:       root → branch → leaf → row
         content: (<>
           <P>✅ “That lookup reads ~3 pages through the index instead of scanning the heap.”</P>
           <TipPill>Without an index this is a sequential scan over every page; the index turns it into a handful of page reads.</TipPill>
+          <P>⚡ <Link href="/system-design/db-indexing/simulator/#btree-lookup">Try it: seq scan vs B-tree seek, page counter live →</Link></P>
           <SelfCheck question="Why does the heap make unindexed search slow?"
             answer="Rows are stored unordered, so the only way to find a match is to load page after page into memory and check each row until it turns up." />
         </>),
@@ -259,6 +260,7 @@ CREATE INDEX ON orders (total_cents);
         content: (<>
           <P>✅ Index columns that real, frequent queries filter, join, or sort on — and be ready to say what each index costs.</P>
           <TipPill>Indexes speed reads but tax every write and take space, so I’ll add them per hot query, not per column.</TipPill>
+          <P>⚡ <Link href="/system-design/db-indexing/simulator/#write-cost">Try it: watch one insert fan out per index →</Link></P>
           <SelfCheck question="Name two cases where an index can hurt more than help."
             answer="Write-heavy/read-rare tables (e.g. logs) and tiny tables where a sequential scan is already cheap." />
         </>),
@@ -320,6 +322,7 @@ CREATE INDEX ON orders (total_cents);
         content: (<>
           <P>✅ “Each node is one page holding hundreds of sorted keys, so lookups touch 2–3 pages.”</P>
           <TipPill>A B-tree is wide and shallow — hundreds of keys per page-sized node — so any lookup is a few page reads.</TipPill>
+          <P>⚡ <Link href="/system-design/db-indexing/simulator/#btree-lookup">Try it: walk root → internal → leaf → heap →</Link></P>
           <SelfCheck question="Why do all leaves sit at the same depth?"
             answer="Self-balancing keeps the tree even, so every key costs the same short walk — no unlucky deep branch." />
         </>),
@@ -703,6 +706,7 @@ WHERE created_at > '2026-01-01'   -- ✗ no efficient seek
         content: (<>
           <P>✅ “Filter columns first, then the range/sort column — <code>(status, created_at)</code> for ‘paid orders, newest first’.”</P>
           <TipPill>Composite indexes follow the leftmost-prefix rule: equality columns first, range or sort column last.</TipPill>
+          <P>⚡ <Link href="/system-design/db-indexing/simulator/#composite-prefix">Try it: five filters, one composite index — which seek? →</Link></P>
           <SelfCheck question="Index (city, age): which query can’t use it efficiently — city='SJ', or age > 25 alone?"
             answer="age > 25 alone. Entries are sorted by city first, so ages are only ordered inside each city — no usable prefix for a seek." />
         </>),
@@ -767,6 +771,7 @@ CREATE INDEX ON posts (user_id, created_at)
         content: (<>
           <P>✅ Identify the hottest read, include exactly the columns it selects, verify with <code>EXPLAIN</code> that the planner does an index-only scan.</P>
           <TipPill>A covering index stores every column the query needs, so the database answers from the index alone.</TipPill>
+          <P>⚡ <Link href="/system-design/db-indexing/simulator/#covering">Try it: INCLUDE (id) and watch heap trips hit zero →</Link></P>
           <SelfCheck question="What makes an index “covering” for a query?"
             answer="It contains every column the query filters, sorts, and selects — so no heap row fetch is needed — in Postgres, once the visibility map marks those pages all-visible (vacuum keeps it current)." />
         </>),
@@ -831,6 +836,7 @@ CREATE INDEX ON posts (user_id, created_at)
         content: (<>
           <P>✅ Walk the hot queries, attach one justified index to each, name the trade-off. Back to <Link href="/system-design/data-modeling/">Data Modeling</Link> to place these indexes in the schema sketch.</P>
           <TipPill>For every important query I’ll name its index and the trade-off — B-tree by default, specialized only when the pattern demands it.</TipPill>
+          <P>⚡ <Link href="/system-design/db-indexing/simulator/#index-picker">Try it: match each query to its index type →</Link></P>
           <SelfCheck question="A query filters status='paid' and sorts by created_at. Index?"
             answer="Composite (status, created_at) — equality column first, sort/range column last (leftmost-prefix rule)." />
         </>),

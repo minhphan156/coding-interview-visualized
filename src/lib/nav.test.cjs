@@ -43,11 +43,23 @@ test("nav registry: Database Indexing is the sibling right after Data Modeling",
   assert.equal(ids[ids.indexOf("data-modeling") + 1], "db-indexing");
   assert.equal(prevNextFor("/system-design/data-modeling/").next.id, "db-indexing");
   assert.equal(prevNextFor("/system-design/db-indexing/").prev.id, "data-modeling");
-  assert.equal(prevNextFor("/system-design/db-indexing/").next.id, "api-simulator");
+  assert.equal(prevNextFor("/system-design/db-indexing/").next.id, "db-indexing-simulator");
   assert.equal(activeNavId("/system-design/db-indexing/"), "db-indexing");
   assert.equal(activeNavId("/system-design/db-indexing"), "db-indexing");
   assert.deepEqual(
     breadcrumbsFor("/system-design/db-indexing/").map((c) => c.label),
     ["Home", "System Design", "Database Indexing"],
+  );
+});
+
+test("nav registry: DB Indexing simulator sits right after Database Indexing", () => {
+  const ids = NAV_ORDER.map((i) => i.id);
+  assert.equal(ids[ids.indexOf("db-indexing") + 1], "db-indexing-simulator");
+  assert.equal(prevNextFor("/system-design/db-indexing/simulator/").prev.id, "db-indexing");
+  assert.equal(activeNavId("/system-design/db-indexing/simulator/"), "db-indexing-simulator");
+  assert.equal(activeNavId("/system-design/db-indexing/simulator"), "db-indexing-simulator");
+  assert.deepEqual(
+    breadcrumbsFor("/system-design/db-indexing/simulator/").map((c) => c.label),
+    ["Home", "System Design", "Database Indexing", "Simulator"],
   );
 });
