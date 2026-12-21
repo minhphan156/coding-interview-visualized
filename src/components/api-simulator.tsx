@@ -15,7 +15,6 @@
 // components over the shared SimRequest/SimResponse shapes, so the
 // next simulator swaps the phone screens + seed, not the chrome.
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   chargeCount,
@@ -402,7 +401,7 @@ function LessonPanel({ screen }: { screen: Screen }) {
 }
 
 // ── Simulator ───────────────────────────────────────────────────────
-export function ApiSimulator() {
+export function JourneySimulator() {
   const [db, setDb] = useState<SimDb>(() => seedDb());
   const dbRef = useRef(db);
   const [screen, setScreen] = useState<Screen>("events");
@@ -605,33 +604,15 @@ export function ApiSimulator() {
   const selectedTicket = tickets.find((row) => row.id === selectedTicketId) ?? null;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      <p className="font-mono text-[12px] tracking-[0.18em] text-violet-300 uppercase">
-        System Design · API simulator
-      </p>
-      <h1 className="mt-1 text-[28px] font-extrabold tracking-tight text-zinc-50">
-        Tap the phone. Watch the wire. See the DB change.
-      </h1>
-      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-zinc-300">
-        A fake ticket app wired to a fake backend in your browser. Each tap
-        fires one API call — request, latency, status, JSON — and the
-        database panel shows exactly which rows changed. Start by tapping
-        an event.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2">
+    <div>
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={reset}
           className="min-h-11 rounded-xl border border-white/15 bg-white/[0.04] px-4 text-[15px] font-semibold text-zinc-100 transition-colors hover:border-violet-400/50 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-violet-300"
         >
-          ↺ Reset simulator
+          ↺ Reset scenario
         </button>
-        <Link
-          href="/system-design/api-design"
-          className="flex min-h-11 items-center rounded-xl border border-white/15 bg-white/[0.04] px-4 text-[15px] font-semibold text-zinc-100 transition-colors hover:border-violet-400/50 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-violet-300"
-        >
-          ← API Design study notes
-        </Link>
       </div>
 
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_minmax(0,1fr)]">

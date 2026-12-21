@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ApiSimulator } from "@/components/api-simulator";
+import { SimulatorHub } from "@/components/simulator-hub";
 
 export const metadata: Metadata = {
   title: "API Simulator — System Design study",
 };
 
 export default function ApiSimulatorPage() {
-  return <ApiSimulator />;
+  return <SimulatorHub />;
 }
