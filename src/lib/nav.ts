@@ -59,6 +59,12 @@ export const NAV_GROUPS: NavGroup[] = [
         blurb: "17 topics, diagrams, self-checks",
       },
       {
+        id: "data-modeling",
+        label: "Data Modeling study notes",
+        href: "/system-design/data-modeling",
+        blurb: "12 topics, visuals, self-checks",
+      },
+      {
         id: "api-simulator",
         label: "API simulator",
         href: "/system-design/api-design/simulator",
@@ -118,6 +124,9 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
   if (path === "/system-design/api-design") {
     return [home, { label: "System Design", href: "/system-design" }, { label: "API Design" }];
   }
+  if (path === "/system-design/data-modeling") {
+    return [home, { label: "System Design", href: "/system-design" }, { label: "Data Modeling" }];
+  }
   if (path === "/system-design/api-design/simulator") {
     return [
       home,
@@ -135,7 +144,7 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
 }
 
 /**
- * Previous/next sibling in curriculum order. Only the five curriculum
+ * Previous/next sibling in curriculum order. Only the curriculum
  * pages get a footer; problem detail pages (and anything unknown) get
  * neither, so the footer never points somewhere misleading.
  */

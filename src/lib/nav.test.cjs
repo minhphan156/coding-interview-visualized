@@ -1,0 +1,39 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Node loads the TypeScript module without a separate runner. */
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const ts = require("typescript");
+require.extensions[".ts"] = (module, filename) => {
+  module._compile(
+    ts.transpileModule(fs.readFileSync(filename, "utf8"), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+    }).outputText,
+    filename,
+  );
+};
+const { NAV_GROUPS, NAV_ORDER, activeNavId, breadcrumbsFor, prevNextFor } = require("./nav.ts");
+
+test("nav registry: unique ids and hrefs, every href is a real route", () => {
+  assert.equal(new Set(NAV_ORDER.map((i) => i.id)).size, NAV_ORDER.length);
+  assert.equal(new Set(NAV_ORDER.map((i) => i.href)).size, NAV_ORDER.length);
+  for (const item of NAV_ORDER) {
+    const route = item.href === "/" ? "src/app/page.tsx" : `src/app${item.href}/page.tsx`;
+    assert.ok(fs.existsSync(path.join(__dirname, "../..", route)), `${item.id} -> ${route}`);
+    assert.ok(item.label.trim() && item.blurb.trim(), item.id);
+  }
+  for (const group of NAV_GROUPS) assert.ok(group.items.length > 0, group.id);
+});
+
+test("nav registry: Data Modeling is the sibling right after API Design", () => {
+  const ids = NAV_ORDER.map((i) => i.id);
+  assert.equal(ids[ids.indexOf("api-design") + 1], "data-modeling");
+  assert.equal(prevNextFor("/system-design/api-design/").next.id, "data-modeling");
+  assert.equal(prevNextFor("/system-design/data-modeling/").prev.id, "api-design");
+  assert.equal(activeNavId("/system-design/data-modeling/"), "data-modeling");
+  assert.equal(activeNavId("/system-design/api-design/"), "api-design");
+  assert.deepEqual(
+    breadcrumbsFor("/system-design/data-modeling/").map((c) => c.label),
+    ["Home", "System Design", "Data Modeling"],
+  );
+});

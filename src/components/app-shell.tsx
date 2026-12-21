@@ -18,6 +18,7 @@ import {
   CalendarCheck,
   ChevronDown,
   ChevronRight,
+  Database,
   Flame,
   GraduationCap,
   Images,
@@ -56,6 +57,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   planning: CalendarCheck,
   quiz: GraduationCap,
   "api-design": Braces,
+  "data-modeling": Database,
   "api-simulator": Smartphone,
   infographics: Images,
 };
@@ -306,7 +308,7 @@ function SidebarNav({
                                       onNavigate?.();
                                     }}
                                     className={cn(
-                                      "flex min-h-11 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13.5px] leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-violet-400 lg:min-h-9",
+                                      "flex min-h-11 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13.5px] leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-violet-400",
                                       entryActive
                                         ? "bg-violet-500/15 font-semibold text-violet-100"
                                         : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100",
@@ -400,7 +402,7 @@ function PrevNextFooter({ pathname }: { pathname: string }) {
   // quiz/planning max-w-5xl, home/infographics max-w-6xl.
   const path = normalizePath(pathname);
   const columnClass =
-    path === "/system-design/api-design"
+    path === "/system-design/api-design" || path === "/system-design/data-modeling"
       ? "max-w-[760px] px-4"
       : path === "/system-design" || path === "/planning"
         ? "max-w-5xl px-4 sm:px-6"
@@ -585,7 +587,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [drawerOpen, closeDrawer]);
 
   const crumbs = breadcrumbsFor(pathname);
-  const showToc = normalizePath(pathname) === "/system-design/api-design" ? toc : null;
+  const showToc =
+    normalizePath(pathname) === "/system-design/api-design" ||
+    normalizePath(pathname) === "/system-design/data-modeling"
+      ? toc
+      : null;
 
   return (
     <TocContext.Provider value={{ setToc, setImmersive }}>
