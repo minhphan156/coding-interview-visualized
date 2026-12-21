@@ -217,14 +217,14 @@ export function DailyPlanningCard() {
           {/* Baseline Loader - for loading historical study data */}
           <div className="border rounded-lg p-4 bg-muted/30">
             <h3 className="font-medium mb-3">Historical Baseline</h3>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <label className="text-sm font-medium">Load from date:</label>
               <input
                 type="text"
                 placeholder="YYYY-MM-DD"
                 value={targetDate}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedTargetDate(e.target.value)}
-                className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               />
               <Button
                 size="sm"
