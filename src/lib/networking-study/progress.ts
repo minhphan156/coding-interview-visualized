@@ -54,8 +54,14 @@ export function nowMs(): number {
   return Date.now();
 }
 
+// Local calendar day (device timezone), NOT UTC: quest/streak/due dates must
+// roll over at the user's midnight, not ~4 PM PT. Saves written before this
+// fix hold UTC day strings; they stay valid keys (comparisons are plain
+// string ordering) and at worst sit one day off until new entries replace
+// them — progress is never wiped.
 export function dayKey(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 export function addDays(iso: string, days: number): string {
@@ -68,6 +74,18 @@ export function emptyMemory(): Record<string, MemoryEntry> {
   return {};
 }
 
+// A corrupt save must never yield a box outside the interval table:
+// LEITNER_INTERVALS[box] would be undefined and addDays would produce an
+// invalid date. Non-finite boxes reset to 0; fractional boxes floor.
+export function clampBox(box: number): number {
+  if (!Number.isFinite(box)) return 0;
+  return Math.min(Math.max(Math.floor(box), 0), LEITNER_INTERVALS.length - 1);
+}
+
+function safeCount(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+}
+
 export function parseMemory(raw: unknown): Record<string, MemoryEntry> {
   if (!raw || typeof raw !== "object") return emptyMemory();
   const out: Record<string, MemoryEntry> = {};
@@ -76,10 +94,10 @@ export function parseMemory(raw: unknown): Record<string, MemoryEntry> {
     const m = value as Partial<MemoryEntry>;
     if (typeof m.box !== "number" || typeof m.lastSeen !== "string" || typeof m.nextDue !== "string") continue;
     out[id] = {
-      box: m.box,
+      box: clampBox(m.box),
       lastSeen: m.lastSeen,
       nextDue: m.nextDue,
-      correctStreak: typeof m.correctStreak === "number" ? m.correctStreak : 0,
+      correctStreak: safeCount(m.correctStreak),
     };
   }
   return out;
@@ -94,18 +112,20 @@ export function recordAnswer(memory: Record<string, MemoryEntry>, id: string, co
   }
   if (correct) {
     // Graduation only across days: if lastSeen is today this is a same-session
-    // repeat, so the box stays put.
+    // repeat, so the box stays put. Clamp first: a corrupt box in memory
+    // (bypassing parseMemory) must not index outside the interval table.
+    const prevBox = clampBox(prev.box);
     if (prev.lastSeen === today) {
-      return { ...memory, [id]: { ...prev, correctStreak: prev.correctStreak + 1 } };
+      return { ...memory, [id]: { ...prev, box: prevBox, correctStreak: safeCount(prev.correctStreak) + 1 } };
     }
-    const box = Math.min(prev.box + 1, LEITNER_INTERVALS.length - 1);
+    const box = Math.min(prevBox + 1, LEITNER_INTERVALS.length - 1);
     return {
       ...memory,
       [id]: {
         box,
         lastSeen: today,
         nextDue: addDays(today, LEITNER_INTERVALS[box]),
-        correctStreak: prev.correctStreak + 1,
+        correctStreak: safeCount(prev.correctStreak) + 1,
       },
     };
   }
@@ -136,6 +156,21 @@ export function weekDots(studyDays: string[], today: string): boolean[] {
   return keys.map((k) => studyDays.includes(k));
 }
 
+// Consecutive-day streak ending today — or yesterday, so the streak stays
+// alive through today until the user studies (Duolingo-style). A gap of a
+// full day or more resets it to 0. (Total study days ever is simply
+// studyDays.length; the app shell labels that honestly as "study days".)
+export function currentStreak(studyDays: string[], today: string): number {
+  const days = new Set(studyDays);
+  let cursor = days.has(today) ? today : addDays(today, -1);
+  let streak = 0;
+  while (days.has(cursor)) {
+    streak += 1;
+    cursor = addDays(cursor, -1);
+  }
+  return streak;
+}
+
 export const emptyProgress: Progress = { completed: {}, xp: 0, bestStreak: 0 };
 
 export function parseProgress(raw: string | null): Progress {
@@ -146,11 +181,16 @@ export function parseProgress(raw: string | null): Progress {
     const p = value as Partial<Progress>;
     return {
       completed: p.completed && typeof p.completed === "object" ? p.completed : {},
-      xp: typeof p.xp === "number" ? p.xp : 0,
-      bestStreak: typeof p.bestStreak === "number" ? p.bestStreak : 0,
+      xp: safeCount(p.xp),
+      bestStreak: safeCount(p.bestStreak),
       memory: p.memory ? parseMemory(p.memory) : undefined,
       studyDays: Array.isArray(p.studyDays) ? p.studyDays.filter((d): d is string => typeof d === "string") : [],
-      quest: p.quest && typeof p.quest === "object" && typeof p.quest.date === "string" ? p.quest : undefined,
+      // Rebuild quest field by field: a corrupt save could carry non-number
+      // reviews/lessons that would poison quest math downstream.
+      quest:
+        p.quest && typeof p.quest === "object" && typeof p.quest.date === "string"
+          ? { date: p.quest.date, reviews: safeCount(p.quest.reviews), lessons: safeCount(p.quest.lessons) }
+          : undefined,
       teachBack: p.teachBack && typeof p.teachBack === "object" ? (p.teachBack as Record<string, string>) : undefined,
     };
   } catch {
@@ -295,10 +335,16 @@ const defaultReviewPools: ReviewPools = {
   scenarioQuestions,
 };
 
+// One review session never exceeds this many items; anything beyond stays
+// due for the next session (most-overdue items are picked first).
+export const REVIEW_SESSION_CAP = 20;
+
 // Build a review session from due memory entries: every due question id maps
 // back to its question step; due matching-round ids map to their match step.
-// Questions always qualify; matching rounds join when feasible. Steps are
-// interleaved across lessons by shuffling the collected steps.
+// Questions always qualify; matching rounds join when feasible. When more
+// than REVIEW_SESSION_CAP items are due, the most overdue ones are selected
+// and the rest remain due; the selected steps are shuffled so lessons stay
+// interleaved.
 export function buildReviewSession(
   memory: Record<string, MemoryEntry>,
   today: string,
@@ -329,7 +375,13 @@ export function buildReviewSession(
     });
   }
   if (steps.length === 0) return null;
-  const shuffled = shuffle(steps, rng);
+  // Most overdue first (nextDue ascending; ties keep pool order), then cap.
+  // Unselected items keep their past nextDue, so they are still due — and
+  // now the most overdue — for the next session.
+  const selected = [...steps]
+    .sort((a, b) => (memory[a.id].nextDue < memory[b.id].nextDue ? -1 : memory[a.id].nextDue > memory[b.id].nextDue ? 1 : 0))
+    .slice(0, REVIEW_SESSION_CAP);
+  const shuffled = shuffle(selected, rng);
   const first = shuffled[0];
   return {
     steps: shuffled,

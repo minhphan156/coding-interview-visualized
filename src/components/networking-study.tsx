@@ -23,12 +23,14 @@ import {
   allLessons as lessons,
   buildMixedSession,
   buildReviewSession,
+  currentStreak,
   dayKey,
   emptyProgress,
   isDue,
   nowMs,
   parseProgress,
   recordAnswer,
+  REVIEW_SESSION_CAP,
   startMatchRound,
   startSession,
   weekDots,
@@ -100,11 +102,11 @@ export function NetworkingStudy() {
   const quest = progress.quest && progress.quest.date === today ? progress.quest : { date: today, reviews: 0, lessons: 0 };
   const questGoalDue = dueCount > 0;
   const questGoal = questGoalDue
-    ? `Clear today's review queue (${dueCount} item${dueCount === 1 ? "" : "s"} due)`
+    ? `Clear today's review queue (${dueCount} item${dueCount === 1 ? "" : "s"} due${dueCount > REVIEW_SESSION_CAP ? `, ${REVIEW_SESSION_CAP} at a time` : ""})`
     : "Complete 2 lessons";
   const questProgress = questGoalDue ? Math.min(quest.reviews, dueCount) : Math.min(quest.lessons, 2);
   const weekDone = weekDots(studyDays, today);
-  const streakDays = studyDays.length;
+  const streakDays = currentStreak(studyDays, today);
 
   function finishLesson(done: Session, nowMs: number) {
     const accuracy = done.answered === 0 ? 100 : Math.round((done.firstTryCorrect / done.answered) * 100);
@@ -428,7 +430,7 @@ export function NetworkingStudy() {
               <span className="net-quest-fraction">{questProgress}/{questGoalDue ? dueCount : 2}</span>
             </div>
             <div className="net-quest-streak">
-              <span>🔥 {streakDays} study {streakDays === 1 ? "day" : "days"}</span>
+              <span>🔥 {streakDays} day streak</span>
               <span className="net-week-dots" aria-label="This week's study days">
                 {weekDone.map((done, i) => (
                   <span key={i} className={`net-week-dot ${done ? "done" : ""}`} aria-label={`${WEEKDAY_LABELS[i]}${done ? ": studied" : ""}`} />
@@ -798,7 +800,7 @@ export function NetworkingStudy() {
               <span className="net-quest-fraction">{questProgress}/{questGoalDue ? dueCount : 2}</span>
             </div>
             <div className="net-quest-streak">
-              <span>🔥 {streakDays} study {streakDays === 1 ? "day" : "days"}</span>
+              <span>🔥 {streakDays} day streak</span>
               <span className="net-week-dots" aria-label="This week's study days">
                 {weekDone.map((done, i) => (
                   <span key={i} className={`net-week-dot ${done ? "done" : ""}`} aria-label={`${WEEKDAY_LABELS[i]}${done ? ": studied" : ""}`} />
@@ -973,7 +975,7 @@ export function NetworkingStudy() {
 
       {dueCount > 0 && (
         <div className="net-review-card">
-          <p>📚 {dueCount} review{dueCount === 1 ? "" : "s"} due</p>
+          <p>📚 {dueCount} review{dueCount === 1 ? "" : "s"} due{dueCount > REVIEW_SESSION_CAP ? ` — ${REVIEW_SESSION_CAP} at a time, most overdue first` : ""}</p>
           <button
             type="button"
             className="net-btn blue"
@@ -1006,7 +1008,7 @@ export function NetworkingStudy() {
           <span className="net-quest-fraction">{questProgress}/{questGoalDue ? dueCount : 2}</span>
         </div>
         <div className="net-quest-streak">
-          <span>🔥 {streakDays} study {streakDays === 1 ? "day" : "days"}</span>
+          <span>🔥 {streakDays} day streak</span>
           <span className="net-week-dots" aria-label="This week's study days">
             {weekDone.map((done, i) => (
               <span key={i} className={`net-week-dot ${done ? "done" : ""}`} aria-label={`${WEEKDAY_LABELS[i]}${done ? ": studied" : ""}`} />
