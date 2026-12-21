@@ -23,6 +23,8 @@ import {
   GraduationCap,
   Images,
   ListTree,
+  Network,
+  Scale,
   Menu,
   Smartphone,
   Terminal,
@@ -61,6 +63,8 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   "data-modeling": Database,
   "db-indexing": ListTree,
   "db-indexing-simulator": Zap,
+  sharding: Scale,
+  "sharding-simulator": Network,
   "api-simulator": Smartphone,
   infographics: Images,
 };
@@ -595,7 +599,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const showToc =
     normalizePath(pathname) === "/system-design/api-design" ||
     normalizePath(pathname) === "/system-design/data-modeling" ||
-    normalizePath(pathname) === "/system-design/db-indexing"
+    normalizePath(pathname) === "/system-design/db-indexing" ||
+    normalizePath(pathname) === "/system-design/sharding"
       ? toc
       : null;
 

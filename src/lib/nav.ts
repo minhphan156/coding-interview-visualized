@@ -77,6 +77,18 @@ export const NAV_GROUPS: NavGroup[] = [
         blurb: "Run queries, count page reads",
       },
       {
+        id: "sharding",
+        label: "Sharding study notes",
+        href: "/system-design/sharding",
+        blurb: "12 topics, visuals, self-checks",
+      },
+      {
+        id: "sharding-simulator",
+        label: "Sharding simulator",
+        href: "/system-design/sharding/simulator",
+        blurb: "Tap a request, watch router + shards",
+      },
+      {
         id: "api-simulator",
         label: "API simulator",
         href: "/system-design/api-design/simulator",
@@ -147,6 +159,17 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
       home,
       { label: "System Design", href: "/system-design" },
       { label: "Database Indexing", href: "/system-design/db-indexing" },
+      { label: "Simulator" },
+    ];
+  }
+  if (path === "/system-design/sharding") {
+    return [home, { label: "System Design", href: "/system-design" }, { label: "Sharding" }];
+  }
+  if (path === "/system-design/sharding/simulator") {
+    return [
+      home,
+      { label: "System Design", href: "/system-design" },
+      { label: "Sharding", href: "/system-design/sharding" },
       { label: "Simulator" },
     ];
   }

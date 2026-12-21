@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start -p 4317",
     "lint": "eslint",
-    "test": "node --test src/lib/flash-cards/quiz.test.cjs src/lib/api-design/simulator.test.cjs src/lib/api-design/scenarios-d.test.cjs src/lib/api-design/scenarios-c.test.cjs src/lib/api-design/scenarios-b.test.cjs src/lib/api-design/scenarios-a.test.cjs src/lib/infographics.test.cjs src/lib/db-indexing/simulator.test.cjs src/lib/nav.test.cjs src/lib/networking-study/lessons.test.cjs src/lib/networking-study/progress.test.cjs src/lib/planning.test.cjs src/problems/*.test.cjs"
+    "test": "node --test src/lib/flash-cards/quiz.test.cjs src/lib/api-design/simulator.test.cjs src/lib/api-design/scenarios-d.test.cjs src/lib/api-design/scenarios-c.test.cjs src/lib/api-design/scenarios-b.test.cjs src/lib/api-design/scenarios-a.test.cjs src/lib/infographics.test.cjs src/lib/db-indexing/simulator.test.cjs src/lib/nav.test.cjs src/lib/sharding/sections.test.cjs src/lib/sharding/simulator.test.cjs src/lib/networking-study/lessons.test.cjs src/lib/networking-study/progress.test.cjs src/lib/planning.test.cjs src/problems/*.test.cjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

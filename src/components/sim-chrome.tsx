@@ -127,11 +127,11 @@ export function useWire() {
 
 export type Wire = ReturnType<typeof useWire>;
 
-export function WirePanel({ wire }: { wire: Wire }) {
+export function WirePanel({ wire, title = "🌐 Wire — fake network calls" }: { wire: Wire; title?: string }) {
   const { log, expandedId, toggle } = wire;
   return (
-    <section className={panelClass} aria-label="Network wire log">
-      <h2 className={panelTitleClass}>🌐 Wire — fake network calls</h2>
+    <section className={panelClass} aria-label={title}>
+      <h2 className={panelTitleClass}>{title}</h2>
       <p className="mt-1 text-[13px] text-zinc-400">
         Every tap is one call here. Latest is expanded; tap older ones to
         reopen.
@@ -220,7 +220,7 @@ export function WirePanel({ wire }: { wire: Wire }) {
         })}
         {log.length === 0 && (
           <li className="rounded-xl border border-dashed border-white/15 px-3 py-4 text-center text-[13px] text-zinc-400">
-            No calls yet — tap something on the phone.
+            No calls yet — tap a control to fire the first one.
           </li>
         )}
       </ol>
@@ -439,6 +439,8 @@ export function ScenarioShell({
   state,
   lesson,
   onReset,
+  phoneLabel = "📱 Phone",
+  wireTitle,
 }: {
   phoneTitle: string;
   phone: ReactNode;
@@ -446,27 +448,38 @@ export function ScenarioShell({
   state: ReactNode;
   lesson: Lesson;
   onReset: () => void;
+  phoneLabel?: string;
+  wireTitle?: string;
 }) {
+  // Bumping the epoch remounts phone + lesson so Predict answers and the
+  // Bad/Good toggle reset with the scenario. Reset is disabled while a
+  // call is in flight so a pending fire() can't undo the reset.
+  const [epoch, setEpoch] = useState(0);
+  const handleReset = () => {
+    setEpoch((e) => e + 1);
+    onReset();
+  };
   return (
     <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div className="min-w-0 space-y-4">
-        <section className={panelClass} aria-label="Phone">
+        <section className={panelClass} aria-label={phoneLabel}>
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className={panelTitleClass}>📱 Phone — {phoneTitle}</h2>
+            <h2 className={panelTitleClass}>{phoneLabel} — {phoneTitle}</h2>
             <button
               type="button"
-              onClick={onReset}
+              onClick={handleReset}
+              disabled={wire.busy}
               className="min-h-11 shrink-0 rounded-lg px-2 text-[13px] font-semibold text-zinc-300 underline decoration-zinc-600 underline-offset-4 hover:text-zinc-50 focus-visible:outline-2 focus-visible:outline-violet-300"
             >
               Reset scenario
             </button>
           </div>
-          <div className="mt-3 space-y-3">{phone}</div>
+          <div key={epoch} className="mt-3 space-y-3">{phone}</div>
         </section>
-        <LessonPanel lesson={lesson} />
+        <LessonPanel key={`lesson-${epoch}`} lesson={lesson} />
       </div>
       <div className="min-w-0 space-y-4">
-        <WirePanel wire={wire} />
+        <WirePanel wire={wire} title={wireTitle} />
         {state}
       </div>
     </div>

@@ -63,3 +63,29 @@ test("nav registry: DB Indexing simulator sits right after Database Indexing", (
     ["Home", "System Design", "Database Indexing", "Simulator"],
   );
 });
+
+test("nav registry: Sharding follows the DB Indexing simulator", () => {
+  const ids = NAV_ORDER.map((i) => i.id);
+  assert.equal(ids[ids.indexOf("db-indexing-simulator") + 1], "sharding");
+  assert.equal(prevNextFor("/system-design/db-indexing/simulator/").next.id, "sharding");
+  assert.equal(prevNextFor("/system-design/sharding/").prev.id, "db-indexing-simulator");
+  assert.equal(prevNextFor("/system-design/sharding/").next.id, "sharding-simulator");
+  assert.equal(activeNavId("/system-design/sharding/"), "sharding");
+  assert.equal(activeNavId("/system-design/sharding"), "sharding");
+  assert.deepEqual(
+    breadcrumbsFor("/system-design/sharding/").map((c) => c.label),
+    ["Home", "System Design", "Sharding"],
+  );
+});
+
+test("nav registry: Sharding simulator sits right after Sharding", () => {
+  const ids = NAV_ORDER.map((i) => i.id);
+  assert.equal(ids[ids.indexOf("sharding") + 1], "sharding-simulator");
+  assert.equal(prevNextFor("/system-design/sharding/simulator/").prev.id, "sharding");
+  assert.equal(prevNextFor("/system-design/sharding/simulator/").next.id, "api-simulator");
+  assert.equal(activeNavId("/system-design/sharding/simulator/"), "sharding-simulator");
+  assert.deepEqual(
+    breadcrumbsFor("/system-design/sharding/simulator/").map((c) => c.label),
+    ["Home", "System Design", "Sharding", "Simulator"],
+  );
+});

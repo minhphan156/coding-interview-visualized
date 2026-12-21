@@ -30,6 +30,13 @@ export function DbIndexingShell() {
             detail="Tables, keys, and access patterns first — this page is the deep dive on the indexes behind them."
             icon="🗄️"
           />
+          <SiblingLessonCard
+            href="/system-design/sharding/"
+            eyebrow="Next lesson · Sibling"
+            title="Sharding →"
+            detail="When one machine hits its ceiling: shard keys, hot spots, and scatter-gather."
+            icon="🧩"
+          />
         </>
       }
     />
