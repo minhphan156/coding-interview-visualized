@@ -24,7 +24,32 @@ export const twoSum: Problem = {
   description: [
     "Given an array of integers nums and an integer target, return the indices of the two numbers that add up to target.",
     "Each input has exactly one solution, and you may not use the same element twice.",
+    "You can return the answer in any order.",
   ],
+  examples: [
+    {
+      input: "nums = [2,7,11,15]\ntarget = 9",
+      output: "[0,1]",
+      explanation: "The sum of nums[0] and nums[1] is 2 + 7 = 9, which equals the target. Therefore, the indices [0, 1] are returned.",
+    },
+    {
+      input: "nums = [3,2,4]\ntarget = 6",
+      output: "[1,2]",
+      explanation: "The sum of nums[1] and nums[2] is 2 + 4 = 6, which equals the target. Therefore, the indices [1, 2] are returned.",
+    },
+    {
+      input: "nums = [3,3]\ntarget = 6",
+      output: "[0,1]",
+      explanation: "The sum of nums[0] and nums[1] is 3 + 3 = 6, which equals the target. Therefore, the indices [0, 1] are returned.",
+    },
+  ],
+  constraints: [
+    "2 <= nums.length <= 10⁴",
+    "-10⁹ <= nums[i] <= 10⁹",
+    "-10⁹ <= target <= 10⁹",
+    "Only one valid answer exists.",
+  ],
+  followUp: "Can you come up with an algorithm that is less than O(n²) time complexity?",
   keyIdeas: [
     "For each number, the partner you need is target − num.",
     "Remember every number you've passed in a hash map of value → index.",
@@ -52,6 +77,10 @@ export const twoSum: Problem = {
           text: "[3,2,4], target 6 → [1,2]",
           note: "not [0,0]: 3 can't use itself",
         },
+        {
+          text: "[3,3], target 6 → [0,1]",
+          note: "same value, different indices",
+        },
       ],
     },
     how: {
@@ -72,6 +101,7 @@ export const twoSum: Problem = {
   presets: [
     { label: "Example 1", values: { nums: "[2,7,11,15]", target: "9" } },
     { label: "Example 2", values: { nums: "[3,2,4]", target: "6" } },
+    { label: "Example 3", values: { nums: "[3,3]", target: "6" } },
     { label: "Late match", values: { nums: "[1,5,8,3,9,4,6]", target: "10" } },
   ],
   trace(input) {

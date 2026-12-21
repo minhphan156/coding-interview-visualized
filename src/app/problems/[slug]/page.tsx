@@ -8,7 +8,7 @@ import { getProblem, problemHeading, problems } from "@/problems";
 
 type Params = PageProps<"/problems/[slug]">["params"];
 
-const publicNoteSlugs = new Set(["rate-limiter"]);
+const publicNoteSlugs = new Set(["rate-limiter", "maximum-average-subarray-i"]);
 
 export function generateStaticParams() {
   return problems.map((p) => ({ slug: p.slug }));

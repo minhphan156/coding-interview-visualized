@@ -25,11 +25,20 @@ export const validParentheses: Problem = {
   title: "Valid Parentheses",
   difficulty: "Easy",
   pattern: "Stack matching",
-  tags: ["String", "Stack"],
+  tags: ["String", "Stack", "Bracket Sequences"],
   description: [
     "Given a string s containing only the characters ( ) { } [ ], decide whether it is valid.",
     "A string is valid when every open bracket is closed by the same type of bracket, in the correct order.",
+    "Every close bracket has a corresponding open bracket of the same type.",
   ],
+  examples: [
+    { input: 'const s: string = "()";', output: "true" },
+    { input: 'const s: string = "()[]{}";', output: "true" },
+    { input: 'const s: string = "(]";', output: "false" },
+    { input: 'const s: string = "([])";', output: "true" },
+    { input: 'const s: string = "([)]";', output: "false" },
+  ],
+  constraints: ["1 <= s.length <= 10⁴", "s consists of parentheses only '()[]{}'."],
   keyIdeas: [
     "The most recently opened bracket must be the first one closed, which is last in, first out, so use a stack.",
     "Push every opening bracket.",
@@ -52,6 +61,8 @@ export const validParentheses: Problem = {
         {
           text: "{[()()]} → true",
         },
+        { text: "()[]{} → true", note: "each pair closes before the next opens" },
+        { text: "(] → false", note: "] needs [, but ( is on top" },
         {
           text: "([)] → false",
           note: "] arrives while ( is still open",
@@ -75,6 +86,10 @@ export const validParentheses: Problem = {
   code,
   inputs: [{ name: "s", label: "s", type: "string", placeholder: "([]{})" }],
   presets: [
+    { label: "Example 1", values: { s: "()" } },
+    { label: "Example 2", values: { s: "()[]{}" } },
+    { label: "Example 3", values: { s: "(]" } },
+    { label: "Example 4", values: { s: "([])" } },
     { label: "Valid nesting", values: { s: "{[()()]}" } },
     { label: "Wrong order", values: { s: "([)]" } },
     { label: "Unclosed", values: { s: "(([]" } },
