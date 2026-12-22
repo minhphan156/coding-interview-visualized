@@ -3,6 +3,7 @@ import { containerWithMostWater } from "./container-with-most-water";
 import { countingBits } from "./counting-bits";
 import { findTheHighestAltitude } from "./find-the-highest-altitude";
 import { guessNumberHigherOrLower } from "./guess-number-higher-or-lower";
+import { greatestCommonDivisorOfStrings } from "./greatest-common-divisor-of-strings";
 import { maximumAverageSubarrayI } from "./maximum-average-subarray-i";
 import { maximumDepthOfBinaryTree } from "./maximum-depth-of-binary-tree";
 import { mergeStringsAlternately } from "./merge-strings-alternately";
@@ -35,6 +36,7 @@ export const problems: Problem[] = [
   guessNumberHigherOrLower,
   countingBits,
   nThTribonacciNumber,
+  greatestCommonDivisorOfStrings,
 ].sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity));
 
 export function getProblem(slug: string): Problem | undefined {

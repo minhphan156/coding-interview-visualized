@@ -21,7 +21,7 @@ require.extensions[".ts"] = (module, filename) => {
 const { problems, getProblem, problemHeading } = require("./index.ts");
 
 test("registry: slugs and numbers are unique, slugs are URL-safe", () => {
-  assert.equal(problems.length, 17);
+  assert.equal(problems.length, 18);
   assert.equal(new Set(problems.map((p) => p.slug)).size, problems.length);
   const numbered = problems.filter((p) => p.number !== undefined);
   assert.equal(new Set(numbered.map((p) => p.number)).size, numbered.length);
