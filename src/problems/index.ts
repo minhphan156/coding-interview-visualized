@@ -7,6 +7,7 @@ import { maximumAverageSubarrayI } from "./maximum-average-subarray-i";
 import { maximumDepthOfBinaryTree } from "./maximum-depth-of-binary-tree";
 import { mergeStringsAlternately } from "./merge-strings-alternately";
 import { moveZeroes } from "./move-zeroes";
+import { nThTribonacciNumber } from "./n-th-tribonacci-number";
 import { numberOfIslands } from "./number-of-islands";
 import { numberOfRecentCalls } from "./number-of-recent-calls";
 import { rateLimiter } from "./rate-limiter";
@@ -33,6 +34,7 @@ export const problems: Problem[] = [
   removingStarsFromAString,
   guessNumberHigherOrLower,
   countingBits,
+  nThTribonacciNumber,
 ].sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity));
 
 export function getProblem(slug: string): Problem | undefined {
