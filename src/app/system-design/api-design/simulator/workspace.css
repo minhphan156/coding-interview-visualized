@@ -1,0 +1,275 @@
+@media (min-width: 1024px) and (min-height: 720px) {
+  [data-api-simulator="true"] {
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] .api-curriculum-footer {
+    display: none;
+  }
+
+  [data-api-simulator="true"] [data-api-workspace-column] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-self: stretch;
+    height: auto;
+    max-height: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] [data-api-workspace-column] > header {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  [data-api-simulator="true"] [data-api-workspace-content] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] .api-simulator-page {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 0;
+    margin-inline: auto;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] .api-simulator-header,
+  [data-api-simulator="true"] .api-simulator-footer {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin: 0;
+    padding-block: 0.25rem;
+    overflow: visible;
+  }
+
+  [data-api-simulator="true"] .api-simulator-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] .api-simulator-content > .api-simulation-grid,
+  [data-api-simulator="true"] .api-simulation-types,
+  [data-api-simulator="true"] .api-journey {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+  }
+
+  [data-api-simulator="true"] .api-simulation-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] .api-simulation-grid > .api-simulation-stack {
+    display: grid;
+    align-content: stretch;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] .api-simulation-grid > .api-simulation-stack:first-child {
+    grid-template-rows: fit-content(55%) minmax(0, 1fr);
+  }
+
+  [data-api-simulator="true"] .api-simulation-grid > .api-simulation-stack:last-child {
+    grid-template-rows: minmax(0, 1fr) fit-content(45%);
+  }
+
+  [data-api-simulator="true"] .api-simulation-stack > * {
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-api-simulator="true"] .api-simulation-wire {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] .api-wire-log {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline: 2px;
+  }
+
+  [data-api-simulator="true"] .api-simulation-types {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] .api-simulation-types > :not(.api-simulation-grid) {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  [data-api-simulator="true"] .api-simulation-types > .api-simulation-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  [data-api-simulator="true"] .api-simulation-types .api-simulation-stack:last-child {
+    grid-template-rows: minmax(0, 1fr) fit-content(calc(100% - 106px));
+  }
+
+  [data-api-simulator="true"] .api-simulation-controls {
+    padding: 0.625rem 0.75rem;
+  }
+
+  [data-api-simulator="true"] .api-simulation-controls > :not(:first-child) {
+    margin-top: 0.375rem;
+  }
+
+  [data-api-simulator="true"] .api-simulation-intro button {
+    min-height: 2rem;
+  }
+
+  [data-api-simulator="true"] .api-simulation-route,
+  [data-api-simulator="true"] .api-simulation-types .api-simulation-state {
+    padding: 0.5rem 0.625rem;
+  }
+
+  [data-api-simulator="true"] .api-simulation-types .api-state-rows {
+    margin-top: 0.375rem;
+  }
+
+  [data-api-simulator="true"] .api-simulation-types .api-state-rows > p {
+    margin-block: 0.125rem;
+    padding: 0.25rem 0.375rem;
+  }
+
+  [data-api-simulator="true"] .api-journey {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] .api-journey > :not(.api-journey-grid) {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  [data-api-simulator="true"] .api-journey-grid {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  [data-api-simulator="true"] .api-journey-grid > * {
+    position: static;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-api-simulator="true"] .api-journey-grid > :last-child {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) and (min-height: 720px),
+  (min-width: 1024px) and (min-height: 720px) and (max-height: 860px) {
+  [data-api-simulator="true"] .api-simulator-page {
+    gap: 0.375rem;
+    padding-block: 0.625rem;
+  }
+
+  [data-api-simulator="true"] .api-simulator-header h1 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  [data-api-simulator="true"] .api-simulation-controls > h2 {
+    display: none;
+  }
+
+  [data-api-simulator="true"] .api-simulation-controls > p {
+    padding-block: 0.375rem;
+  }
+
+  [data-api-simulator="true"] .api-simulation-route > :not(:first-child) {
+    margin-top: 0.375rem;
+  }
+
+  [data-api-simulator="true"] .api-simulation-controls > :last-child button {
+    min-height: 2.5rem;
+    padding: 0.375rem 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+
+  [data-api-simulator="true"] .api-simulation-types .api-simulation-stack:last-child {
+    grid-template-rows: minmax(0, 1fr) fit-content(calc(100% - 148px));
+  }
+
+  [data-api-simulator="true"] .api-simulation-wire {
+    padding: 0.5rem 0.625rem;
+  }
+
+  [data-api-simulator="true"] .api-wire-log {
+    margin-top: 0.375rem;
+  }
+
+  [data-api-simulator="true"] .api-simulation-types .api-state-rows {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  [data-api-simulator="true"] .api-simulation-types .api-state-rows > p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  [data-api-simulator="true"] .api-simulation-types .api-state-rows > :first-child {
+    grid-column: 1 / -1;
+  }
+}

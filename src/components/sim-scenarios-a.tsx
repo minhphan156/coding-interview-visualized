@@ -5,6 +5,7 @@
 // this file only renders the phone and fires calls through useWire.
 
 import { useState } from "react";
+import { ApiTypesScenario } from "@/components/api-types-scenario";
 import {
   Predict,
   ScenarioShell,
@@ -19,7 +20,6 @@ import {
 import {
   GRAPHQL_FIELDS,
   INITIAL_SEATS,
-  NEEDED_FIELDS,
   SCREEN,
   applySaleToClient,
   checkProtoCompat,
@@ -27,14 +27,12 @@ import {
   graphqlFieldResponse,
   graphqlQuery,
   isStale,
-  planApiTypes,
   planEventVenues,
   planStreams,
   pollSeats,
   protoSnippet,
   sellSeat,
   SERVER_PROTO_FIELDS,
-  type ApiStyle,
   type RealtimeMode,
   type SeatState,
   type StreamPlan,
@@ -47,141 +45,6 @@ function Label({ children }: { children: string }) {
     <p className="font-mono text-[12px] font-semibold tracking-[0.14em] text-zinc-400 uppercase">
       {children}
     </p>
-  );
-}
-
-// ------------------------------------------------------------------ A1
-const STYLE_LABEL: Record<ApiStyle, string> = {
-  rest: "REST",
-  rpc: "RPC",
-  graphql: "GraphQL",
-};
-
-function ApiTypesScenario() {
-  const wire = useWire();
-  const [running, setRunning] = useState<ApiStyle | null>(null);
-  const [shown, setShown] = useState(false);
-  const [results, setResults] = useState<
-    Partial<Record<ApiStyle, { calls: number; bytes: number; over: number }>>
-  >({});
-
-  async function run(style: ApiStyle) {
-    if (running) return;
-    setRunning(style);
-    const plan = planApiTypes(style);
-    for (const call of plan.calls) {
-      await wire.fire(
-        { method: call.method, path: call.path, ...(call.requestBody !== undefined ? { body: call.requestBody } : {}) },
-        { status: call.status, body: call.responseBody, note: call.note },
-      );
-    }
-    setResults((prev) => ({
-      ...prev,
-      [style]: {
-        calls: plan.calls.length,
-        bytes: plan.totalBytes,
-        over: plan.overFetchFields.length,
-      },
-    }));
-    setShown(true);
-    setRunning(null);
-  }
-
-  const row = (style: ApiStyle) => {
-    const r = results[style];
-    return {
-      label: STYLE_LABEL[style],
-      value: r
-        ? `${r.calls} call${r.calls > 1 ? "s" : ""} · ${r.bytes} bytes · ${r.over} over-fetched fields`
-        : "not run yet",
-      tone: r ? (r.over > 0 ? ("warn" as const) : ("good" as const)) : undefined,
-    };
-  };
-
-  return (
-    <ScenarioShell
-      phoneTitle="Event screen"
-      wire={wire}
-      onReset={() => {
-        setResults({});
-        setShown(false);
-        setRunning(null);
-        wire.resetLog();
-      }}
-      lesson={{
-        title: "Same screen, three API styles",
-        why: "A screen rarely maps 1:1 to one resource. The style decides who does the joining — client, server procedure, or query engine — and how much unused data crosses the wire.",
-        what: "REST: resources + verbs, client stitches calls together. RPC: call a named procedure shaped for the use case. GraphQL: client declares exact fields in one query.",
-        how: "Run all three above and compare calls, bytes, over-fetched fields. REST wins on caching/standard HTTP; RPC on tight internal contracts; GraphQL when many clients need different shapes of the same graph.",
-        tip: "Don't say 'GraphQL is better than REST.' Say what varies: number of clients, shape variety, caching needs, team ownership — then pick.",
-        bad: "GET /events/123 → /venues/9 → /me/bookings (waterfall)",
-        good: "POST /graphql { event { name venue { name } } }",
-        badWhy: "Three sequential round trips, each waiting on the last, plus fields nobody renders. On mobile latency, the waterfall is the cost.",
-      }}
-      state={
-        <StatePanel
-          caption="Measured from the actual fake payloads — run each style to fill its row."
-          badge={{
-            label: `${Object.keys(results).length}/3 styles run`,
-            tone: Object.keys(results).length === 3 ? "good" : "warn",
-          }}
-          rows={[
-            { label: "screen needs", value: NEEDED_FIELDS.join(", ") },
-            row("rest"),
-            row("rpc"),
-            row("graphql"),
-          ]}
-        />
-      }
-      phone={
-        <>
-          <p className="text-[14px] leading-relaxed text-zinc-300">
-            One action: <strong className="text-zinc-50">show event + venue + my
-            booking status</strong>. Try it three ways and watch the wire.
-          </p>
-          <Predict
-            question="Which style makes the fewest calls for this screen?"
-            options={[
-              "REST — one resource per call",
-              "RPC — one procedure call",
-              "GraphQL — one query",
-              "RPC and GraphQL tie at 1 call",
-            ]}
-            answerIndex={3}
-            explain="Both collapse the screen into a single round trip. They differ in who defines the shape: RPC's server-side procedure vs GraphQL's client-side field selection."
-          />
-          {(Object.keys(STYLE_LABEL) as ApiStyle[]).map((style) => (
-            <button
-              key={style}
-              type="button"
-              disabled={running !== null}
-              onClick={() => run(style)}
-              className={style === "rest" ? primaryBtn : ghostBtn}
-            >
-              {running === style
-                ? `Running ${STYLE_LABEL[style]}…`
-                : style === "rpc"
-                  ? "Run as RPC — getEventScreen()"
-                  : `Run as ${STYLE_LABEL[style]}`}
-            </button>
-          ))}
-          {shown && (
-            <div className="rounded-xl border border-white/10 bg-black/40 p-3">
-              <p className="text-[16px] font-bold text-zinc-50">{SCREEN.eventName}</p>
-              <p className="mt-1 text-[14px] text-zinc-300">
-                {SCREEN.eventDate} · {SCREEN.venueName}
-              </p>
-              <p className="mt-1 text-[14px] text-emerald-300">
-                ✓ Booking {SCREEN.bookingStatus}
-              </p>
-              <p className="mt-2 text-[13px] text-zinc-400">
-                Same screen every time — only the calls and bytes behind it change.
-              </p>
-            </div>
-          )}
-        </>
-      }
-    />
   );
 }
 

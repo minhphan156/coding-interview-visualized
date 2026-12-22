@@ -5,13 +5,14 @@
 // endpoints journey (the original simulator) is the first scenario.
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { JourneySimulator } from "@/components/api-simulator";
 import { scenariosA } from "@/components/sim-scenarios-a";
 import { scenariosB } from "@/components/sim-scenarios-b";
 import { scenariosC } from "@/components/sim-scenarios-c";
 import { scenariosD } from "@/components/sim-scenarios-d";
-import { chipStyle, type ScenarioDef } from "@/components/sim-chrome";
+import { type ScenarioDef } from "@/components/sim-chrome";
+import { useRegisterPageToc } from "@/components/app-shell";
 
 const journey: ScenarioDef = {
   id: "journey",
@@ -59,19 +60,36 @@ export function SimulatorHub() {
   useEffect(() => {
     const fromHash = () => {
       const id = window.location.hash.replace("#", "");
-      if (byId.has(id)) setActiveId(id);
+      setActiveId(byId.has(id) ? id : journey.id);
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
+    window.addEventListener("popstate", fromHash);
+    return () => {
+      window.removeEventListener("hashchange", fromHash);
+      window.removeEventListener("popstate", fromHash);
+    };
   }, []);
 
   const pick = useCallback((id: string) => {
     setActiveId(id);
-    window.history.replaceState(null, "", `#${id}`);
+    if (window.location.hash !== `#${id}`) {
+      window.history.pushState(null, "", `#${id}`);
+    }
   }, []);
 
   const active = byId.get(activeId) ?? journey;
+  const toc = useMemo(() => ({
+    kind: "api-scenarios" as const,
+    items: SCENARIOS.map(({ id, title }, index) => ({
+      id,
+      number: String(index + 1),
+      title,
+    })),
+    activeId: active.id,
+    onJump: pick,
+  }), [active.id, pick]);
+  useRegisterPageToc(toc);
   const ActiveComponent = active.Component;
   const activeIndex = SCENARIOS.findIndex((s) => s.id === active.id);
   const prev = activeIndex > 0 ? SCENARIOS[activeIndex - 1] : null;
@@ -79,78 +97,36 @@ export function SimulatorHub() {
     activeIndex < SCENARIOS.length - 1 ? SCENARIOS[activeIndex + 1] : null;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      <p className="font-mono text-[12px] tracking-[0.18em] text-violet-300 uppercase">
-        System Design · API simulator
-      </p>
-      <h1 className="mt-1 text-[28px] font-extrabold tracking-tight text-zinc-50">
-        Every API concept, tappable.
-      </h1>
-      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-zinc-300">
-        {SCENARIOS.length} scenarios covering the whole API Design study
-        page. Each one: tap the phone, watch the fake network call on the
-        wire, and see exactly what changed in server state.
-      </p>
-      <div className="mt-3">
+    <div className="api-simulator-page w-full px-4 py-4 sm:px-6">
+      <header className="api-simulator-header mb-3 flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-mono text-[12px] tracking-[0.18em] text-violet-300 uppercase">
+            {active.section}
+          </p>
+          <h1 className="mt-1 text-[24px] font-extrabold tracking-tight text-zinc-50">
+            {active.title}
+          </h1>
+          <p className="mt-1 max-w-2xl text-[14px] text-zinc-300">{active.blurb}</p>
+        </div>
         <Link
           href="/system-design/api-design"
-          className="inline-flex min-h-11 items-center rounded-xl border border-white/15 bg-white/[0.04] px-4 text-[15px] font-semibold text-zinc-100 transition-colors hover:border-violet-400/50 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-violet-300"
+          className="inline-flex min-h-10 items-center rounded-lg px-2 text-[13px] text-zinc-300 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-violet-300"
         >
-          ← API Design study notes
+          API Design study notes
         </Link>
+      </header>
+
+      <div className="api-simulator-content min-w-0">
+        {/* A different scenario starts with fresh simulation state. */}
+        <ActiveComponent key={active.id} />
       </div>
 
-      <nav aria-label="Simulator scenarios" className="mt-5">
-        <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {SCENARIOS.map((scenario, index) => {
-            const isActive = scenario.id === active.id;
-            return (
-              <li key={scenario.id}>
-                <button
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => pick(scenario.id)}
-                  className="min-h-11 w-full rounded-xl border px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-violet-300"
-                  style={chipStyle(isActive)}
-                >
-                  <span className="block font-mono text-[12px] tracking-wide text-violet-300 uppercase">
-                    {String(index + 1).padStart(2, "0")} · {scenario.section}
-                  </span>
-                  <span className="mt-0.5 block text-[15px] font-semibold">
-                    {scenario.title}
-                  </span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-zinc-400">
-                    {scenario.blurb}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      <div className="mt-6 border-t border-white/10 pt-6">
-        <p className="font-mono text-[12px] tracking-[0.18em] text-violet-300 uppercase">
-          {active.section}
-        </p>
-        <h2 className="mt-1 text-[24px] font-extrabold tracking-tight text-zinc-50">
-          {active.title}
-        </h2>
-        <p className="mt-1 max-w-2xl text-[15px] text-zinc-300">
-          {active.blurb}
-        </p>
-        <div className="mt-5">
-          {/* Key remounts the scenario so state never leaks across picks. */}
-          <ActiveComponent key={active.id} />
-        </div>
-      </div>
-
-      <div className="mt-8 flex flex-wrap gap-2 border-t border-white/10 pt-5">
+      <nav aria-label="Previous and next API scenarios" className="api-simulator-footer mt-3 flex flex-wrap gap-2 border-t border-white/10 pt-2">
         {prev && (
           <button
             type="button"
             onClick={() => pick(prev.id)}
-            className="min-h-11 flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-left text-[14px] font-semibold text-zinc-100 hover:border-violet-400/50 focus-visible:outline-2 focus-visible:outline-violet-300"
+            className="min-h-10 flex-1 rounded-lg px-2 text-left text-[13px] font-semibold text-zinc-200 hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-violet-300"
           >
             ← {prev.title}
           </button>
@@ -159,12 +135,12 @@ export function SimulatorHub() {
           <button
             type="button"
             onClick={() => pick(next.id)}
-            className="min-h-11 flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-right text-[14px] font-semibold text-zinc-100 hover:border-violet-400/50 focus-visible:outline-2 focus-visible:outline-violet-300"
+            className="min-h-10 flex-1 rounded-lg px-2 text-right text-[13px] font-semibold text-zinc-200 hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-violet-300"
           >
             {next.title} →
           </button>
         )}
-      </div>
+      </nav>
     </div>
   );
 }

@@ -45,6 +45,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useDoneProblems } from "@/lib/progress";
+import { ApiScenarioNav, ApiSidebarToggle } from "@/components/api-scenario-nav";
 import {
   NAV_GROUPS,
   activeNavId,
@@ -146,6 +147,7 @@ export type PageToc = {
   items: PageTocItem[];
   activeId: string | null;
   onJump: (id: string) => void;
+  kind?: "api-scenarios";
 };
 
 const TocContext = createContext<{
@@ -190,6 +192,8 @@ function SidebarNav({
   idPrefix,
   collapsed,
   onToggleGroup,
+  scenarioListExpanded,
+  onToggleScenarioList,
 }: {
   pathname: string;
   toc: PageToc | null;
@@ -199,6 +203,8 @@ function SidebarNav({
   /** Lifted to AppShell so both instances always agree. */
   collapsed: Record<string, boolean>;
   onToggleGroup: (groupId: string) => void;
+  scenarioListExpanded: boolean;
+  onToggleScenarioList: () => void;
 }) {
   const activeId = activeNavId(pathname);
   const done = useDoneProblems();
@@ -299,7 +305,20 @@ function SidebarNav({
                       </Link>
 
                       {/* "On this page" sub-list for the active page */}
-                      {active && toc && toc.items.length > 0 && (
+                      {active && toc?.kind === "api-scenarios" && (
+                        <ApiScenarioNav
+                          items={toc.items}
+                          activeId={toc.activeId}
+                          controlsId={`${idPrefix}-api-scenarios`}
+                          expanded={scenarioListExpanded}
+                          onToggle={onToggleScenarioList}
+                          onSelect={(id) => {
+                            toc.onJump(id);
+                            onNavigate?.();
+                          }}
+                        />
+                      )}
+                      {active && toc && !toc.kind && toc.items.length > 0 && (
                         <div className="mt-1 ml-[30px] border-l border-white/10 pl-2">
                           <p className="px-2 pt-1 pb-1.5 font-mono text-xs font-semibold tracking-[0.18em] text-zinc-400 uppercase">
                             On this page
@@ -472,6 +491,8 @@ function PrevNextFooter({ pathname }: { pathname: string }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [apiSidebarMinimized, setApiSidebarMinimized] = useState(false);
+  const [scenarioListExpanded, setScenarioListExpanded] = useState(true);
   const [toc, setTocState] = useState<PageToc | null>(null);
   const [immersive, setImmersiveState] = useState(false);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -506,6 +527,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // hand during this visit. Stored state is untouched, so the group
   // returns to its persisted state on other pages.
   const activeId = activeNavId(pathname);
+  const isApiSimulator = activeId === "api-simulator";
+  const sidebarMinimized = isApiSimulator && apiSidebarMinimized;
+  const toggleScenarioList = () => setScenarioListExpanded((expanded) => !expanded);
   const activeGroupId =
     NAV_GROUPS.find((g) => g.items.some((i) => i.id === activeId))?.id ?? null;
   const displayCollapsed = useMemo(
@@ -600,25 +624,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [drawerOpen, closeDrawer]);
 
   const crumbs = breadcrumbsFor(pathname);
-  const showToc =
-    normalizePath(pathname) === "/system-design/api-design" ||
-    normalizePath(pathname) === "/system-design/data-modeling" ||
-    normalizePath(pathname) === "/system-design/db-indexing" ||
-    normalizePath(pathname) === "/system-design/sharding" ||
-    normalizePath(pathname) === "/system-design/caching"
-      ? toc
-      : null;
+  const studyPath = normalizePath(pathname);
+  const showToc = isApiSimulator
+    ? toc?.kind === "api-scenarios" ? toc : null
+    : toc && !toc.kind && (
+      studyPath === "/system-design/api-design" ||
+      studyPath === "/system-design/data-modeling" ||
+      studyPath === "/system-design/db-indexing" ||
+      studyPath === "/system-design/sharding" ||
+      studyPath === "/system-design/caching"
+    ) ? toc : null;
 
   return (
     <TocContext.Provider value={{ setToc, setImmersive }}>
-      <div className="flex min-h-dvh w-full">
+      <div className="flex min-h-dvh w-full" data-api-simulator={isApiSimulator || undefined}>
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-dvh w-[272px] shrink-0 flex-col border-r border-white/10 bg-zinc-950/70 lg:flex">
-          <div className="px-3 pt-4 pb-2">
-            <SidebarBrand />
+        <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-white/10 bg-zinc-950/70 lg:flex", sidebarMinimized ? "w-14" : "w-[272px]")}>
+          <div className={cn("flex items-start gap-1 pt-4 pb-2", sidebarMinimized ? "justify-center" : "px-3")}>
+            {!sidebarMinimized && <div className="min-w-0 flex-1"><SidebarBrand /></div>}
+            {isApiSimulator && (
+              <ApiSidebarToggle
+                minimized={sidebarMinimized}
+                controlsId="desktop-curriculum"
+                onToggle={() => setApiSidebarMinimized((minimized) => !minimized)}
+              />
+            )}
           </div>
-          <SidebarNav pathname={pathname} toc={showToc} idPrefix="desktop" collapsed={displayCollapsed} onToggleGroup={toggleGroup} />
-          <SidebarProgress />
+          <div id="desktop-curriculum" className={cn("min-h-0 flex-1 flex-col", sidebarMinimized ? "hidden" : "flex")}>
+            <SidebarNav pathname={pathname} toc={showToc} idPrefix="desktop" collapsed={displayCollapsed} onToggleGroup={toggleGroup} scenarioListExpanded={scenarioListExpanded} onToggleScenarioList={toggleScenarioList} />
+            <SidebarProgress />
+          </div>
         </aside>
 
         {/* Mobile drawer */}
@@ -648,16 +683,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <X aria-hidden className="size-5" />
                 </button>
               </div>
-              {/* Drawer gets no page TOC: mobile already has the in-page
-                  collapsible; duplicating 17 items here buries the nav. */}
-              <SidebarNav pathname={pathname} toc={null} onNavigate={closeDrawer} idPrefix="drawer" collapsed={displayCollapsed} onToggleGroup={toggleGroup} />
+              <SidebarNav pathname={pathname} toc={isApiSimulator ? showToc : null} onNavigate={closeDrawer} idPrefix="drawer" collapsed={displayCollapsed} onToggleGroup={toggleGroup} scenarioListExpanded={scenarioListExpanded} onToggleScenarioList={toggleScenarioList} />
               <SidebarProgress />
             </div>
           </div>
         )}
 
         {/* Content column */}
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col" data-api-workspace-column>
           <header className="sticky top-0 z-40 border-b border-white/10 bg-background/85 backdrop-blur">
             {/* 55px + 1px border = 3.5rem, matching the calc(100dvh-3.5rem)
                 full-height pages below (no permanent 1px scroll). */}
@@ -752,11 +785,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <div data-immersive={immersive || undefined} className="min-w-0 flex-1">
+          <div data-immersive={immersive || undefined} data-api-workspace-content className="min-w-0 flex-1">
             {children}
           </div>
 
-          {!immersive && <PrevNextFooter pathname={pathname} />}
+          {!immersive && (isApiSimulator ? (
+            <div className="api-curriculum-footer"><PrevNextFooter pathname={pathname} /></div>
+          ) : <PrevNextFooter pathname={pathname} />)}
         </div>
       </div>
     </TocContext.Provider>

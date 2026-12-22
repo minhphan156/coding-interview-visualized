@@ -604,7 +604,7 @@ export function JourneySimulator() {
   const selectedTicket = tickets.find((row) => row.id === selectedTicketId) ?? null;
 
   return (
-    <div>
+    <div className="api-journey">
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -615,7 +615,7 @@ export function JourneySimulator() {
         </button>
       </div>
 
-      <div className="mt-6 grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="api-journey-grid mt-6 grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_minmax(0,1fr)]">
         {/* ── Phone ── */}
         <section
           aria-label="Phone app"

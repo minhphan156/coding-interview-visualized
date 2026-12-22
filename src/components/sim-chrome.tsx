@@ -6,7 +6,7 @@
 // log, in-flight state, and lesson framing stay identical everywhere so
 // the learner's eye always knows where to look.
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 export type WireRequest = {
   method: string; // GET | POST | PUT | DELETE | QUERY | RPC | WS | SSE …
@@ -127,16 +127,37 @@ export function useWire() {
 
 export type Wire = ReturnType<typeof useWire>;
 
-export function WirePanel({ wire, title = "🌐 Wire — fake network calls" }: { wire: Wire; title?: string }) {
+export function WirePanel({
+  wire,
+  title = "🌐 Wire — fake network calls",
+  activeId,
+  direction,
+  caption,
+  pendingText,
+}: {
+  wire: Pick<Wire, "log" | "expandedId" | "toggle">;
+  title?: string;
+  activeId?: number;
+  direction?: "outbound" | "inbound";
+  caption?: string;
+  pendingText?: string;
+}) {
   const { log, expandedId, toggle } = wire;
+  const historyRef = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    if (activeId !== undefined && direction === "outbound" && historyRef.current) {
+      historyRef.current.scrollTop = 0;
+    }
+  }, [activeId, direction]);
+
   return (
-    <section className={panelClass} aria-label={title}>
+    <section className={`${panelClass} api-simulation-wire`} aria-label={title}>
       <h2 className={panelTitleClass}>{title}</h2>
       <p className="mt-1 text-[13px] text-zinc-400">
-        Every tap is one call here. Latest is expanded; tap older ones to
-        reopen.
+        {caption ?? "Every tap is one call here. Latest is expanded; tap older ones to reopen."}
       </p>
-      <ol className="mt-3 space-y-2">
+      <ol ref={historyRef} className="api-wire-log mt-3 space-y-2" aria-label="Network call history">
         {log.map((entry) => {
           const expanded = entry.id === expandedId;
           const { request, response } = entry;
@@ -144,6 +165,7 @@ export function WirePanel({ wire, title = "🌐 Wire — fake network calls" }: 
             <li
               key={entry.id}
               className="overflow-hidden rounded-xl border border-white/10 bg-black/40"
+              style={entry.id === activeId ? { borderColor: direction === "inbound" ? "#6ee7c5" : "#67e8f9", boxShadow: `0 0 18px ${direction === "inbound" ? "#34d39966" : "#22d3ee66"}` } : undefined}
             >
               <button
                 type="button"
@@ -168,7 +190,7 @@ export function WirePanel({ wire, title = "🌐 Wire — fake network calls" }: 
                   <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-amber-300">
                     <span
                       aria-hidden
-                      className="inline-block size-3.5 animate-spin rounded-full border-2 border-amber-300/30 border-t-amber-300"
+                      className="inline-block size-3.5 rounded-full border-2 border-amber-300/30 border-t-amber-300 motion-safe:animate-spin"
                     />
                     in flight…
                   </span>
@@ -200,8 +222,7 @@ export function WirePanel({ wire, title = "🌐 Wire — fake network calls" }: 
                   </p>
                   {entry.state === "pending" ? (
                     <p className="mt-2 text-[13px] text-amber-300">
-                      Waiting ~{LATENCY_MS}ms for the fake server… controls
-                      are disabled so a double-tap cannot fire twice.
+                      {pendingText ?? `Waiting ~${LATENCY_MS}ms for the fake server… controls are disabled so a double-tap cannot fire twice.`}
                     </p>
                   ) : (
                     <>
@@ -249,7 +270,7 @@ export function StatePanel({
   const toneColor = (tone?: string) =>
     tone === "bad" ? "#e57373" : tone === "warn" ? "#ffb74d" : "#66bb6a";
   return (
-    <section className={panelClass} aria-label="Server state">
+    <section className={`${panelClass} api-simulation-state`} aria-label="Server state">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className={panelTitleClass}>{title}</h2>
         {badge && (
@@ -265,7 +286,7 @@ export function StatePanel({
         )}
       </div>
       {caption && <p className="mt-1 text-[13px] text-zinc-400">{caption}</p>}
-      <div className="mt-3 space-y-1.5">
+      <div className="api-state-rows mt-3 space-y-1.5">
         {rows.map((row, i) => (
           <p
             key={`${row.label}-${i}`}
@@ -289,7 +310,7 @@ export function StatePanel({
   );
 }
 
-export function LessonPanel({ lesson }: { lesson: Lesson }) {
+export function LessonPanel({ lesson, before }: { lesson: Lesson; before?: ReactNode }) {
   const [showBad, setShowBad] = useState(false);
   return (
     <section className={panelClass} aria-label="Lesson for this scenario">
@@ -297,6 +318,7 @@ export function LessonPanel({ lesson }: { lesson: Lesson }) {
       <h3 className="mt-1.5 text-[17px] font-bold text-zinc-50">
         {lesson.title}
       </h3>
+      {before}
       <dl className="mt-2 space-y-1.5 text-[14px] leading-relaxed">
         <div>
           <dt className="inline font-bold text-sky-300">Why </dt>
@@ -418,12 +440,9 @@ export function Predict({
           );
         })}
       </div>
-      {picked !== null && (
-        <p className="mt-2 text-[13px] leading-relaxed text-zinc-200">
-          {picked === answerIndex ? "Right. " : "Not quite. "}
-          {explain}
-        </p>
-      )}
+      <p aria-live="polite" className="mt-2 text-[13px] leading-relaxed text-zinc-200 empty:mt-0">
+        {picked !== null && <>{picked === answerIndex ? "Right. " : "Not quite. "}{explain}</>}
+      </p>
     </div>
   );
 }
@@ -460,8 +479,8 @@ export function ScenarioShell({
     onReset();
   };
   return (
-    <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div className="min-w-0 space-y-4">
+    <div className="api-simulation-grid grid min-w-0 gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="api-simulation-stack min-w-0 space-y-4">
         <section className={panelClass} aria-label={phoneLabel}>
           <div className="flex items-baseline justify-between gap-2">
             <h2 className={panelTitleClass}>{phoneLabel} — {phoneTitle}</h2>
@@ -478,7 +497,7 @@ export function ScenarioShell({
         </section>
         <LessonPanel key={`lesson-${epoch}`} lesson={lesson} />
       </div>
-      <div className="min-w-0 space-y-4">
+      <div className="api-simulation-stack min-w-0 space-y-4">
         <WirePanel wire={wire} title={wireTitle} />
         {state}
       </div>
