@@ -10,6 +10,11 @@ import {
   CodeBlock, WhyRow, TipPill, SelfCheck, FlowBox, FlowArrow, FlowFork,
   type ApiDesignSection,
 } from "@/lib/api-design/sections";
+import {
+  AddShardAnimation, CeilingAnimation, DirectoryAnimation, HashAnimation,
+  HotSpotAnimation, PartitionAnimation, RangeAnimation, SagaAnimation,
+  ScatterAnimation, ShardKeyAnimation,
+} from "@/components/sharding-animations";
 
 export type ShardingSection = ApiDesignSection;
 
@@ -97,6 +102,7 @@ export const shardingSections: ShardingSection[] = [
             <FlowBox label="Ceiling: storage, writes, or reads saturate" sublabel="even big cloud DBs top out — Aurora ≈ 256 TiB" color="red" />
           </div>
           <Muted>Sharding = splitting the data across several machines. It is the answer to a <em>proven</em> ceiling, not a starting move.</Muted>
+          <CeilingAnimation />
         </>),
       },
       {
@@ -160,14 +166,15 @@ shard(users, 64)`}</CodeBlock>
       {
         heading: "What — where do the pieces live?",
         tone: "neutral",
-        content: (
+        content: (<>
           <FlowFork
             leftLabel="Partitioning — one machine"
             leftContent={<FlowBox label="1 DB instance" sublabel="orders_2024 · orders_2025 · orders_2026 inside it" color="blue" />}
             rightLabel="Sharding — many machines"
             rightContent={<FlowBox label="N DB instances" sublabel="each machine holds a slice of the rows" color="green" />}
           />
-        ),
+          <PartitionAnimation />
+        </>),
       },
       {
         heading: "How — why partition a table at all?",
@@ -238,6 +245,7 @@ shard(users, 64)`}</CodeBlock>
             <ShardBox label="Shard C" sub="orders 2M–3M" load={42} />
           </ShardRow>
           <Muted>Together the shards hold the full dataset; no single machine holds all of it or takes all the traffic.</Muted>
+          <AddShardAnimation />
         </>),
       },
       {
@@ -304,6 +312,7 @@ more shards
             <FlowBox label="2 · Distribution: how groups map to shards" sublabel="range / hash / directory — topics 04–06" color="green" />
           </div>
           <Muted>“I’ll shard by ___” is the sentence interviewers listen for. The blank needs a reason.</Muted>
+          <ShardKeyAnimation />
         </>),
       },
       {
@@ -374,6 +383,7 @@ shard_by(is_premium)
             <ShardBox label="Shard 3" sub="users 2M–3M" load={88} />
           </ShardRow>
           <Muted>New signups land in the last range — watch that load bar.</Muted>
+          <RangeAnimation />
         </>),
       },
       {
@@ -449,6 +459,7 @@ shard_by(created_at range)
             <ShardBox label="Shard 3" sub="hash % 4 = 3" load={50} />
           </ShardRow>
           <Muted>The hash scrambles ids, so neighbors in id space land on different shards — load evens out.</Muted>
+          <HashAnimation />
         </>),
       },
       {
@@ -510,7 +521,7 @@ shard = hash(user_id) % 5
       {
         heading: "Architecture — ask the directory first",
         tone: "neutral",
-        content: (
+        content: (<>
           <div className="flex flex-col gap-0">
             <FlowBox label="Request for user 64" color="blue" />
             <FlowArrow label="1 · look up" />
@@ -518,7 +529,8 @@ shard = hash(user_id) % 5
             <FlowArrow label="2 · then query" />
             <FlowBox label="Shard 0" sublabel="the actual data" color="green" />
           </div>
-        ),
+          <DirectoryAnimation />
+        </>),
       },
       {
         heading: "How — assignments are data, not a formula",
@@ -579,6 +591,7 @@ shard = hash(user_id) % 5
             <ShardBox label="Shard C" sub="ordinary users" load={30} />
           </ShardRow>
           <Muted>Profile views, likes, messages for one famous account all route to the same shard.</Muted>
+          <HotSpotAnimation />
         </>),
       },
       {
@@ -651,6 +664,7 @@ one shard ≫ the rest
             <FlowArrow label="gather: wait for all, merge, re-rank" />
             <FlowBox label="Global top 10" sublabel="64× the calls, slowest shard sets latency" color="red" />
           </div>
+          <ScatterAnimation />
         </>),
       },
       {
@@ -710,14 +724,15 @@ topPostsGlobally()
       {
         heading: "What — one DB transacts, many coordinate",
         tone: "neutral",
-        content: (
+        content: (<>
           <FlowFork
             leftLabel="✓ Single shard"
             leftContent={<FlowBox label="BEGIN … COMMIT" sublabel="deduct + record, both or neither" color="green" />}
             rightLabel="✗ Across shards"
             rightContent={<FlowBox label="Two DBs, no shared transaction" sublabel="account on shard 1, record on shard 2" color="red" />}
           />
-        ),
+          <SagaAnimation />
+        </>),
       },
       {
         heading: "How — 2PC, sagas, and designing away",
