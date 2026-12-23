@@ -369,7 +369,7 @@ export function ApiTypesScenario() {
         <div className="api-simulation-stack min-w-0 space-y-4">
           <WirePanel
             wire={wire}
-            caption="Follow each request and response. Select any call to inspect it."
+            caption="Follow each request and response. Numbers show order — #1 was first. Select any call to inspect it."
             activeId={
               stage.kind === "outbound" || stage.kind === "inbound"
                 ? stage.id

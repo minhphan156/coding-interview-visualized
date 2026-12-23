@@ -134,7 +134,7 @@ function WirePanel({
     <section className={panelClass} aria-label="Network wire log">
       <h2 className={panelTitleClass}>🌐 Wire — fake network calls</h2>
       <p className="mt-1 text-[13px] text-zinc-400">
-        Every tap on the phone is one call here. Latest is expanded.
+        Every tap on the phone is one call here. Numbers show order — #1 was first; newest is on top and expanded.
       </p>
       <ol className="mt-3 space-y-2">
         {log.map((entry) => {
@@ -143,6 +143,7 @@ function WirePanel({
           return (
             <li
               key={entry.id}
+              aria-label={`Call #${entry.id}: ${request.method} ${request.path}`}
               className="overflow-hidden rounded-xl border border-white/10 bg-black/40"
             >
               <button
@@ -151,6 +152,12 @@ function WirePanel({
                 aria-expanded={expanded}
                 className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-violet-300"
               >
+                <span
+                  className="min-w-7 shrink-0 rounded-md border border-violet-300/30 bg-violet-500/15 px-1.5 py-0.5 text-center font-mono text-[12px] font-bold text-violet-200"
+                  title={`Call #${entry.id}${entry.id === 1 ? " — the first call" : ""}`}
+                >
+                  #{entry.id}
+                </span>
                 <span
                   className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[12px] font-bold"
                   style={{
@@ -183,7 +190,7 @@ function WirePanel({
               {expanded && (
                 <div className="border-t border-white/10 px-3 py-2.5">
                   <p className="font-mono text-[12px] break-all text-zinc-400">
-                    → {request.method} {request.path}
+                    → #{entry.id} {request.method} {request.path}
                     {request.headers?.["Idempotency-Key"]
                       ? `\n  Idempotency-Key: ${request.headers["Idempotency-Key"]}`
                       : ""}
@@ -494,6 +501,8 @@ export function JourneySimulator() {
     setHighlightBookingId(null);
     setHighlightTicketId(null);
     setNextKeyNumber(1);
+    // Restart the sequence so #1 is the first call after a reset.
+    logIdRef.current = 0;
     lastPurchaseRef.current = null;
     loadEvents(fresh);
   }

@@ -116,6 +116,8 @@ export function useWire() {
     setLog([]);
     setExpandedId(null);
     setBusy(false);
+    // Restart the sequence so #1 is the first call after a reset.
+    nextId.current = 1;
   }, []);
 
   const toggle = useCallback((id: number) => {
@@ -155,7 +157,7 @@ export function WirePanel({
     <section className={`${panelClass} api-simulation-wire`} aria-label={title}>
       <h2 className={panelTitleClass}>{title}</h2>
       <p className="mt-1 text-[13px] text-zinc-400">
-        {caption ?? "Every tap is one call here. Latest is expanded; tap older ones to reopen."}
+        {caption ?? "Every tap is one call here. Numbers show order — #1 was first; newest is on top and expanded, tap older ones to reopen."}
       </p>
       <ol ref={historyRef} className="api-wire-log mt-3 space-y-2" aria-label="Network call history">
         {log.map((entry) => {
@@ -164,6 +166,7 @@ export function WirePanel({
           return (
             <li
               key={entry.id}
+              aria-label={`Call #${entry.id}: ${request.method} ${request.path}`}
               className="overflow-hidden rounded-xl border border-white/10 bg-black/40"
               style={entry.id === activeId ? { borderColor: direction === "inbound" ? "#6ee7c5" : "#67e8f9", boxShadow: `0 0 18px ${direction === "inbound" ? "#34d39966" : "#22d3ee66"}` } : undefined}
             >
@@ -173,6 +176,12 @@ export function WirePanel({
                 aria-expanded={expanded}
                 className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-violet-300"
               >
+                <span
+                  className="min-w-7 shrink-0 rounded-md border border-violet-300/30 bg-violet-500/15 px-1.5 py-0.5 text-center font-mono text-[12px] font-bold text-violet-200"
+                  title={`Call #${entry.id}${entry.id === 1 ? " — the first call" : ""}`}
+                >
+                  #{entry.id}
+                </span>
                 <span
                   className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[12px] font-bold"
                   style={{
@@ -206,7 +215,7 @@ export function WirePanel({
               {expanded && (
                 <div className="border-t border-white/10 px-3 py-2.5">
                   <p className="font-mono text-[12px] break-all whitespace-pre-wrap text-zinc-400">
-                    → {request.method} {request.path}
+                    → #{entry.id} {request.method} {request.path}
                     {request.headers
                       ? Object.entries(request.headers)
                           .map(([k, v]) => `\n  ${k}: ${v}`)
