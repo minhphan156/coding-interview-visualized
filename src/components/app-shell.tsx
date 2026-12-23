@@ -192,8 +192,6 @@ function SidebarNav({
   idPrefix,
   collapsed,
   onToggleGroup,
-  scenarioListExpanded,
-  onToggleScenarioList,
 }: {
   pathname: string;
   toc: PageToc | null;
@@ -203,8 +201,6 @@ function SidebarNav({
   /** Lifted to AppShell so both instances always agree. */
   collapsed: Record<string, boolean>;
   onToggleGroup: (groupId: string) => void;
-  scenarioListExpanded: boolean;
-  onToggleScenarioList: () => void;
 }) {
   const activeId = activeNavId(pathname);
   const done = useDoneProblems();
@@ -309,9 +305,6 @@ function SidebarNav({
                         <ApiScenarioNav
                           items={toc.items}
                           activeId={toc.activeId}
-                          controlsId={`${idPrefix}-api-scenarios`}
-                          expanded={scenarioListExpanded}
-                          onToggle={onToggleScenarioList}
                           onSelect={(id) => {
                             toc.onJump(id);
                             onNavigate?.();
@@ -492,7 +485,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [apiSidebarMinimized, setApiSidebarMinimized] = useState(false);
-  const [scenarioListExpanded, setScenarioListExpanded] = useState(true);
   const [toc, setTocState] = useState<PageToc | null>(null);
   const [immersive, setImmersiveState] = useState(false);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -529,7 +521,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const activeId = activeNavId(pathname);
   const isApiSimulator = activeId === "api-simulator";
   const sidebarMinimized = isApiSimulator && apiSidebarMinimized;
-  const toggleScenarioList = () => setScenarioListExpanded((expanded) => !expanded);
   const activeGroupId =
     NAV_GROUPS.find((g) => g.items.some((i) => i.id === activeId))?.id ?? null;
   const displayCollapsed = useMemo(
@@ -651,7 +642,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
           <div id="desktop-curriculum" className={cn("min-h-0 flex-1 flex-col", sidebarMinimized ? "hidden" : "flex")}>
-            <SidebarNav pathname={pathname} toc={showToc} idPrefix="desktop" collapsed={displayCollapsed} onToggleGroup={toggleGroup} scenarioListExpanded={scenarioListExpanded} onToggleScenarioList={toggleScenarioList} />
+            <SidebarNav pathname={pathname} toc={showToc} idPrefix="desktop" collapsed={displayCollapsed} onToggleGroup={toggleGroup} />
             <SidebarProgress />
           </div>
         </aside>
@@ -683,7 +674,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <X aria-hidden className="size-5" />
                 </button>
               </div>
-              <SidebarNav pathname={pathname} toc={isApiSimulator ? showToc : null} onNavigate={closeDrawer} idPrefix="drawer" collapsed={displayCollapsed} onToggleGroup={toggleGroup} scenarioListExpanded={scenarioListExpanded} onToggleScenarioList={toggleScenarioList} />
+              <SidebarNav pathname={pathname} toc={isApiSimulator ? showToc : null} onNavigate={closeDrawer} idPrefix="drawer" collapsed={displayCollapsed} onToggleGroup={toggleGroup} />
               <SidebarProgress />
             </div>
           </div>
