@@ -34,12 +34,6 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/",
         blurb: "Animated solution walkthroughs",
       },
-      {
-        id: "planning",
-        label: "Daily planning",
-        href: "/planning",
-        blurb: "Today's study plan and review",
-      },
     ],
   },
   {
@@ -151,7 +145,6 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
   const home: Crumb = { label: "Home", href: "/" };
 
   if (path === "/") return [{ label: "Home" }];
-  if (path === "/planning") return [home, { label: "Daily planning" }];
   if (path.startsWith("/problems/")) {
     const slug = path.slice("/problems/".length).split("/")[0];
     return [home, { label: "Problem library", href: "/" }, { label: prettifySlug(slug) || "Problem" }];

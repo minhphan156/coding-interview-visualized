@@ -15,7 +15,6 @@ import {
   ArrowRight,
   BookOpen,
   Braces,
-  CalendarCheck,
   ChevronDown,
   ChevronRight,
   Database,
@@ -58,7 +57,6 @@ import { cn } from "@/lib/utils";
 
 const ITEM_ICONS: Record<string, LucideIcon> = {
   problems: BookOpen,
-  planning: CalendarCheck,
   quiz: GraduationCap,
   "api-design": Braces,
   "data-modeling": Database,
@@ -420,7 +418,7 @@ function SidebarProgress() {
 function PrevNextFooter({ pathname }: { pathname: string }) {
   const { prev, next } = prevNextFor(pathname);
   // Match the page column above it: API notes are a 760px column,
-  // quiz/planning max-w-5xl, home/infographics max-w-6xl.
+  // quiz max-w-5xl, home/infographics max-w-6xl.
   const path = normalizePath(pathname);
   const columnClass =
     path === "/system-design/api-design" ||
@@ -429,7 +427,7 @@ function PrevNextFooter({ pathname }: { pathname: string }) {
     path === "/system-design/sharding" ||
     path === "/system-design/caching"
       ? "max-w-[760px] px-4"
-      : path === "/system-design" || path === "/planning"
+      : path === "/system-design"
         ? "max-w-5xl px-4 sm:px-6"
         : "max-w-6xl px-4 sm:px-6";
   if (!prev && !next) return null;

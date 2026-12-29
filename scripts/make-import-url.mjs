@@ -7,7 +7,6 @@
  *
  *   <data-dir>/
  *     progress.json        { "<slug>": "<ISO date>" | <ms since epoch>, ... }
- *     planning.json        [ <planning entry>, ... ]
  *     notes/<slug>.md      one Markdown file per problem
  *
  * and prints a URL like:
@@ -24,7 +23,7 @@
  *   node scripts/make-import-url.mjs --site https://you.github.io/your-repo/ [--data .]
  *
  * --site   Base URL of your deployed site (required).
- * --data   Directory holding progress.json / planning.json / notes/.
+ * --data   Directory holding progress.json / notes/.
  *          Defaults to the current directory. Missing files are skipped.
  */
 import { readdir, readFile } from "node:fs/promises";
@@ -65,8 +64,6 @@ if (progress && typeof progress === "object" && !Array.isArray(progress)) {
   if (Object.keys(done).length > 0) payload.done = done;
 }
 
-const planning = await readJson("planning.json");
-if (Array.isArray(planning) && planning.length > 0) payload.planning = planning;
 
 // notes/*.md -> { slug: content }
 try {
@@ -82,7 +79,7 @@ try {
 }
 
 if (Object.keys(payload).length === 0) {
-  console.error(`No importable data found in ${dataDir} (looked for progress.json, planning.json, notes/*.md).`);
+  console.error(`No importable data found in ${dataDir} (looked for progress.json, notes/*.md).`);
   process.exit(1);
 }
 
@@ -91,7 +88,6 @@ const base = site.endsWith("/") ? site : `${site}/`;
 console.log(`${base}#import=${encoded}`);
 console.error(
   `Included: ${payload.done ? `${Object.keys(payload.done).length} done` : "0 done"}, ` +
-    `${payload.planning ? `${payload.planning.length} planning` : "0 planning"}, ` +
     `${payload.notes ? `${Object.keys(payload.notes).length} notes` : "0 notes"}. ` +
     "Treat this URL as private — it contains your data.",
 );

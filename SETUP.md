@@ -3,7 +3,7 @@
 This app runs with a split setup:
 
 - **The UI is a static site on GitHub Pages.** No server, no database, nothing to host or pay for. Every push to `main` rebuilds and redeploys it.
-- **Your data never leaves your browser.** Notes, done checks, planning entries, and flash-card progress are stored in your browser's `localStorage`. The public site serves the same app and reviewed starter notes to everyone; what you enter stays local.
+- **Your data never leaves your browser.** Notes, done checks, and flash-card progress are stored in your browser's `localStorage`. The public site serves the same app and reviewed starter notes to everyone; what you enter stays local.
 
 Anyone can fork this repo and have the same setup. This doc is the whole recipe.
 
@@ -26,24 +26,23 @@ No configuration is needed for the URL path: `next.config.ts` derives the Pages 
 
 ## 2. Where your data lives
 
-Everything personal is in `localStorage` for the site's origin, under these keys:
+Except for Stride, personal data is in `localStorage` for the site's origin, under these keys:
 
 | Key | What it holds |
 | --- | --- |
 | `coding-interview-visualized:done` | Done checks: `{ "<slug>": <ms since epoch>, ... }` |
-| `coding-interview-visualized:planning` | Planning entries: a JSON array |
 | `coding-interview-visualized:notes:<slug>` | Your note for one problem, as Markdown text |
 | `coding-interview-visualized:flash-cards:v1` | Flash-card round attempts and completion |
 
 Consequences worth knowing:
 
-- Data is **per browser, per device**. Chrome on your laptop, Safari, and your phone each have their own copy. The import link below supports done checks, planning and notes, but not flash-card progress.
-- Clearing the browser's site data for the site **deletes your notes, progress, and planning**. Back them up first (below) if you care about them.
+- Data is **per browser, per device**. Chrome on your laptop, Safari, and your phone each have their own copy. The import link below supports done checks and notes, but not flash-card progress.
+- Clearing the browser's site data for the site **deletes your notes and progress**. Back them up first (below) if you care about them.
 - One exception to "everything is local": explicitly reviewed starter notes can be baked into the site at build time. The approved starter-note list is in the problem page; other files in `notes/` are not exported as seeds. Browser edits stay in `localStorage` and override a starter note.
 
 ## 3. Load your data into a browser (import)
 
-The app supports a one-time import through a specially built link for done checks, planning entries and notes. Flash-card progress is not included in that import.
+The app supports a one-time import through a specially built link for done checks and notes. Flash-card progress is not included in that import.
 
 ### If your data is in files
 
@@ -52,7 +51,6 @@ The file layout (also a good backup format) is:
 ```
 <data-dir>/
   progress.json        { "<slug>": "<ISO date>", ... }
-  planning.json        [ <planning entry>, ... ]
   notes/<slug>.md      one Markdown file per problem
 ```
 
@@ -71,7 +69,6 @@ The part after `#import=` is base64url-encoded JSON with any of these fields:
 ```json
 {
   "done":     { "<slug>": 1796187164382 },
-  "planning": [ { "date": "2026-12-05" } ],
   "notes":    { "<slug>": "# My note\n\nMarkdown…" }
 }
 ```
@@ -96,7 +93,7 @@ Your data only exists in your browser, so back it up if losing it would hurt:
 
 2. Paste the result into a private file and keep it somewhere safe.
 
-The backup contains raw storage keys and values, not an `#import=` payload. To restore it, write each saved value back under its original key using `localStorage.setItem(key, value)`, then reload. This direct restore includes flash-card progress. The import link accepts only the `done`, `planning`, and `notes` payload fields described above; it does not restore the quiz key.
+The backup contains raw storage keys and values, not an `#import=` payload. To restore it, write each saved value back under its original key using `localStorage.setItem(key, value)`, then reload. This direct restore includes flash-card progress. The import link accepts only the `done` and `notes` payload fields described above; it does not restore the quiz key.
 
 ## 5. Run it locally instead
 
@@ -111,6 +108,6 @@ Same rule applies locally: your data is in that browser's `localStorage` for the
 
 ### Stride study tracker
 
-Open **Stride** on the home or Daily planning page. The tracker has a separate IndexedDB database named `coding-interview-visualized:stride` in this browser profile. It does not replace the planner or mark LeetCode problems solved. External lesson links open separately. No server or laptop process is required.
+Open **Stride** on the home page. The tracker has a separate IndexedDB database named `coding-interview-visualized:stride` in this browser profile. It does not mark LeetCode problems solved. External lesson links open separately. No server or laptop process is required.
 
 Use **Storage → Export backup** before clearing browser data. To switch devices or move from the standalone tracker, export there and select that JSON file in Storage on the destination. Confirm only if you want to replace the destination’s Stride history. Timers stop on restore. The localStorage instructions above cover the other tools, not Stride.

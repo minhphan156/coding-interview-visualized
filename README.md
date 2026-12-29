@@ -19,11 +19,11 @@ Each problem page shows:
 
 Every push to `main` rebuilds and redeploys it via the GitHub Actions workflow in `.github/workflows/deploy-pages.yml` (static export, `GITHUB_PAGES=true` in `next.config.ts`).
 
-**Want your own copy?** Fork this repo and follow **[SETUP.md](SETUP.md)** — it covers deploying your fork to GitHub Pages, where your data lives (your browser's local storage, never a server), how to load your existing notes/progress/planning into the live site with a one-time import link (`scripts/make-import-url.mjs`), and how to back that data up.
+**Want your own copy?** Fork this repo and follow **[SETUP.md](SETUP.md)** — it covers deploying your fork to GitHub Pages, where your data lives (your browser's local storage, never a server), how to load your existing notes/progress into the live site with a one-time import link (`scripts/make-import-url.mjs`), and how to back that data up.
 
 ## Where your data lives
 
-The site is a static export — there is no server, and nothing you do in the app is sent anywhere or written into this repo. Your notes, done checks, planning entries, and flash-card progress are stored **only in your own browser's local storage**, on your own machine. Clearing the browser's site data clears them. Only reviewed starter notes are baked in at build time; see [SETUP.md](SETUP.md) for the allowlist policy. Your edits override a starter note locally and never leave your browser.
+The site is a static export — there is no server, and nothing you do in the app is sent anywhere or written into this repo. Your notes, done checks, and flash-card progress are stored **only in your own browser's local storage**, on your own machine. Clearing the browser's site data clears them. Only reviewed starter notes are baked in at build time; see [SETUP.md](SETUP.md) for the allowlist policy. Your edits override a starter note locally and never leave your browser.
 
 ## Running locally
 

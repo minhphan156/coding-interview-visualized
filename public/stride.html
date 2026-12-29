@@ -36,6 +36,23 @@
     nav {
       height: 74px;
     }
+    .home {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: inherit;
+      text-decoration: none;
+      margin-right: 3%;
+    }
+    .home span {
+      border-left: 1px solid #dce4dd;
+      padding: 6px 0 6px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #216344;
+      letter-spacing: normal;
+    }
+    .home:hover span { text-decoration: underline; }
     .brand {
       font-size: 25px;
       font-weight: 750;
@@ -43,7 +60,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-right: 6%;
+
     }
     button,
     input,
@@ -373,6 +390,10 @@
         padding: 13px 0;
         flex-wrap: wrap;
       }
+      .home {
+        flex-basis: 100%;
+        margin: 0 0 5px;
+      }
       .brand {
         font-size: 21px;
         flex: 1;
@@ -450,12 +471,15 @@
   </style>
   <header>
     <nav>
-      <div class="brand">
+      <a class="home" href="./" aria-label="Home — Coding Interview Visualized">
+        <div class="brand">
         <svg width="32" height="32" viewBox="0 0 32 32">
           <rect width="32" height="32" rx="10" fill="#195844" />
           <path d="M5 23 15 6h5L10 23zm9 0 7-12 6 12z" fill="#d6f49e" /></svg
         >Stride
-      </div>
+        </div>
+        <span>← Home</span>
+      </a>
       <button onclick="tab(0)">Today</button
       ><button onclick="tab(1)">Reviews</button
       ><button onclick="tab(2)">Progress</button
@@ -672,7 +696,7 @@
             ? progress()
             : `<div class=line><h1>Today’s plan</h1><span class="muted date">${fmt(today)}</span></div>${hero}<div class=grid><div><div class=card><div class=line><h2>Study schedule</h2><button class="tiny soft" onclick="edit()">${tasks.length ? "Edit plan" : "View week"}</button></div>${tasks.map((v, j) => `<div class="task ${records(today)[j] ? "done" : ""}"><button class=check aria-label="Toggle block ${j + 1}" onclick="complete(${j})">${records(today)[j] ? "✓" : ""}</button><div class=wrap><b>${esc(v)}</b><small>${times[j]} · ${mins[j]} min</small>${resource(j)}</div><span class="end tag ${j > 2 ? "purple" : ""}">${j > 2 ? "Design" : "DSA"}</span>${records(today)[j] ? "" : `<button class=play aria-label="Start block ${j + 1}" onclick="start(${j})">${play}</button>`}</div>`).join("") || "<p class=gap>No scheduled blocks. Optional reviews are available.</p>"}</div></div><aside><div class=card><div class=line><h2>Daily progress</h2><b>${Math.round(sum(today) / 3.6)}%</b></div><div class=gap><span class=count>${dur(sum(today))}</span> <small>of ${tasks.length ? 6 : 0}h planned · ${n}/${tasks.length} blocks</small></div>${bar(today)}<div class=line><small>DSA · ${dur(sum(today, 0, 3))} / 3h 30m</small><small>Design · ${dur(sum(today, 3))} / 2h 30m</small></div></div>${week()}<div class=card><div class=line><h2>Review queue</h2><button class=soft onclick="tab(1)">${due().length} due →</button></div><p class=sub>Recall from memory before checking your notes.</p></div></aside></div>`;
       app.innerHTML +=
-        '<footer><button onclick="science()">Learning methods & sources</button><br><small><a href="./">Problem library</a> · <a href="./planning/">Daily planning</a> · <a href="./system-design/">System design</a></small></footer>';
+        '<footer><button onclick="science()">Learning methods & sources</button><br><small><a href="./">Problem library</a> · <a href="./system-design/">System design</a></small></footer>';
       tick();
     }
     function bar(d) {
