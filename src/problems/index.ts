@@ -14,6 +14,7 @@ import { numberOfRecentCalls } from "./number-of-recent-calls";
 import { rateLimiter } from "./rate-limiter";
 import { removingStarsFromAString } from "./removing-stars-from-a-string";
 import { reverseLinkedList } from "./reverse-linked-list";
+import { reverseWordsInAString } from "./reverse-words-in-a-string";
 import { searchInABinarySearchTree } from "./search-in-a-binary-search-tree";
 import { twoSum } from "./two-sum";
 import { validParentheses } from "./valid-parentheses";
@@ -31,6 +32,7 @@ export const problems: Problem[] = [
   findTheHighestAltitude,
   rateLimiter,
   reverseLinkedList,
+  reverseWordsInAString,
   searchInABinarySearchTree,
   removingStarsFromAString,
   guessNumberHigherOrLower,
