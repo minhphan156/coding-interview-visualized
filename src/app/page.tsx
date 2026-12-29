@@ -17,6 +17,16 @@ export default function Home() {
           {problems.length} problem{problems.length === 1 ? "" : "s"} visualized
         </p>
       </div>
+      <a
+        href={`${process.env.NEXT_PUBLIC_GALLERY_BASE_PATH}/stride.html`}
+        className="my-6 flex items-center justify-between gap-4 rounded-xl border border-violet-400/30 bg-violet-400/10 px-5 py-4 transition hover:bg-violet-400/20"
+      >
+        <span>
+          <strong className="block text-violet-200">Stride · Daily study tracker</strong>
+          <span className="text-sm text-muted-foreground">Focus timer, recall reviews and weekly progress</span>
+        </span>
+        <span aria-hidden="true">→</span>
+      </a>
       <div className="mt-10">
         <ProblemLibrary />
       </div>

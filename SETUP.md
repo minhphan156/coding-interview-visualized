@@ -108,3 +108,9 @@ npm run dev   # http://localhost:4317
 ```
 
 Same rule applies locally: your data is in that browser's `localStorage` for the `localhost:4317` origin, separate from the live site's copy. Use the import link to bring data from one to the other.
+
+### Stride study tracker
+
+Open **Stride** on the home or Daily planning page. The tracker has a separate IndexedDB database named `coding-interview-visualized:stride` in this browser profile. It does not replace the planner or mark LeetCode problems solved. External lesson links open separately. No server or laptop process is required.
+
+Use **Storage → Export backup** before clearing browser data. To switch devices or move from the standalone tracker, export there and select that JSON file in Storage on the destination. Confirm only if you want to replace the destination’s Stride history. Timers stop on restore. The localStorage instructions above cover the other tools, not Stride.
