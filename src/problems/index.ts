@@ -4,6 +4,7 @@ import { countingBits } from "./counting-bits";
 import { findTheHighestAltitude } from "./find-the-highest-altitude";
 import { guessNumberHigherOrLower } from "./guess-number-higher-or-lower";
 import { greatestCommonDivisorOfStrings } from "./greatest-common-divisor-of-strings";
+import { keysAndRooms } from "./keys-and-rooms";
 import { maximumAverageSubarrayI } from "./maximum-average-subarray-i";
 import { maximumDepthOfBinaryTree } from "./maximum-depth-of-binary-tree";
 import { mergeStringsAlternately } from "./merge-strings-alternately";
@@ -36,6 +37,7 @@ export const problems: Problem[] = [
   searchInABinarySearchTree,
   removingStarsFromAString,
   guessNumberHigherOrLower,
+  keysAndRooms,
   countingBits,
   nThTribonacciNumber,
   greatestCommonDivisorOfStrings,
