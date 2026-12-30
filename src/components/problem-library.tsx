@@ -2,17 +2,31 @@
 
 import { ArrowRight, Check, Search } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { DifficultyBadge } from "@/components/difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  getProblemSort,
+  getServerProblemSort,
+  setProblemSort,
+  sortProblems,
+  subscribeProblemSort,
+  type ProblemSortMode,
+} from "@/lib/problem-sort";
 import { toggleDone, useDoneProblems } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 import type { Difficulty, Problem } from "@/lib/viz/types";
 import { problems } from "@/problems";
 
 const FILTERS: ("All" | Difficulty)[] = ["All", "Easy", "Medium", "Hard"];
+
+const SORTS: { id: ProblemSortMode; label: string }[] = [
+  { id: "number", label: "Number" },
+  { id: "learned-newest", label: "Last learned: newest" },
+  { id: "learned-oldest", label: "Last learned: oldest" },
+];
 
 function formatDoneAt(at: number): string {
   const date = new Date(at);
@@ -29,6 +43,8 @@ export function ProblemLibrary() {
   const [query, setQuery] = useState("");
   const [difficulty, setDifficulty] = useState<"All" | Difficulty>("All");
   const done = useDoneProblems();
+  const sortMode = useSyncExternalStore(subscribeProblemSort, getProblemSort, getServerProblemSort);
+  const learnedLabel = sortMode !== "number";
   const doneCount = problems.filter((p) => p.slug in done).length;
   const countFor = (f: "All" | Difficulty) =>
     f === "All" ? problems.length : problems.filter((p) => p.difficulty === f).length;
@@ -41,6 +57,8 @@ export function ProblemLibrary() {
       return [p.title, String(p.number ?? ""), p.pattern, ...p.tags].some((s) => s.toLowerCase().includes(q));
     });
   }, [query, difficulty]);
+
+  const visible = useMemo(() => sortProblems(filtered, sortMode, done), [filtered, sortMode, done]);
 
   return (
     <div>
@@ -78,6 +96,33 @@ export function ProblemLibrary() {
           </div>
         </div>
       </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span id="problem-sort-label" className="text-sm text-muted-foreground">
+          Sort
+        </span>
+        <div
+          className="flex flex-wrap items-center gap-1 rounded-lg bg-muted/50 p-0.5"
+          role="group"
+          aria-labelledby="problem-sort-label"
+        >
+          {SORTS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={sortMode === option.id}
+              onClick={() => setProblemSort(option.id)}
+              className={cn(
+                "min-h-11 rounded-md px-3 py-1 text-left text-sm transition-colors sm:min-h-0",
+                sortMode === option.id
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {filtered.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-border p-10 text-center">
@@ -97,8 +142,8 @@ export function ProblemLibrary() {
         </div>
       ) : (
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((p) => (
-            <ProblemCard key={p.slug} problem={p} doneAt={done[p.slug]} />
+          {visible.map((p) => (
+            <ProblemCard key={p.slug} problem={p} doneAt={done[p.slug]} learnedLabel={learnedLabel} />
           ))}
         </ul>
       )}
@@ -106,7 +151,15 @@ export function ProblemLibrary() {
   );
 }
 
-function ProblemCard({ problem: p, doneAt }: { problem: Problem; doneAt: number | undefined }) {
+function ProblemCard({
+  problem: p,
+  doneAt,
+  learnedLabel,
+}: {
+  problem: Problem;
+  doneAt: number | undefined;
+  learnedLabel: boolean;
+}) {
   const isDone = doneAt !== undefined;
   return (
     <li
@@ -138,7 +191,7 @@ function ProblemCard({ problem: p, doneAt }: { problem: Problem; doneAt: number 
           <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
         </div>
       </Link>
-      <div className="flex items-center gap-2 border-t border-border/60 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/60 px-4 py-2">
         <button
           type="button"
           onClick={() => toggleDone(p.slug)}
@@ -161,8 +214,11 @@ function ProblemCard({ problem: p, doneAt }: { problem: Problem; doneAt: number 
         </button>
         {isDone && (
           <time dateTime={new Date(doneAt).toISOString()} className="text-sm text-muted-foreground sm:text-xs">
-            {formatDoneAt(doneAt)}
+            {learnedLabel ? `Last learned ${formatDoneAt(doneAt)}` : formatDoneAt(doneAt)}
           </time>
+        )}
+        {learnedLabel && !isDone && (
+          <span className="text-sm text-muted-foreground sm:text-xs">Not learned yet</span>
         )}
       </div>
     </li>
