@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { saveProgressValue } from "@/lib/progress-store"
 import { flashRounds } from "@/lib/flash-cards/deck";
 import { advance, answer, cardKey, choices, current, emptyState, hint, parseSaved, startRound, storageKey, type QuizState } from "@/lib/flash-cards/quiz";
 
@@ -99,7 +100,7 @@ export function FlashCardQuiz() {
         // A fresh revision makes even repeated resets distinguishable to stale tabs.
         const revision = window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}-${Math.random()}`;
         const raw = JSON.stringify({ revision, state: next });
-        window.localStorage.setItem(storageKey, raw);
+        saveProgressValue(storageKey, JSON.parse(raw) as unknown);
         stored.current = raw;
         setChangedElsewhere(false);
         apply(next, raw);

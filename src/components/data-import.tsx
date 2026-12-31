@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
+import { saveProgressValue } from "@/lib/progress-store"
+import { mergeDoneMaps } from "@/lib/progress-merge";
 
 /**
  * One-time data import through the URL fragment.
  *
  * Open the site with `#import=<base64url JSON>` and this writes the data
  * into this browser's localStorage, strips the fragment, and reloads.
- * The fragment is never sent to a server, so imported notes and progress
- * stay between the link and this browser.
+ * The fragment is not part of an HTTP request, but imported notes and progress
+ * may be synchronized to the optional local backend through the progress adapter.
  *
  * Payload shape (all fields optional):
  * {
@@ -34,13 +36,19 @@ export function DataImport() {
       const { done, notes } = data as { done?: unknown; notes?: unknown };
 
       if (done && typeof done === "object" && !Array.isArray(done)) {
-        const clean = Object.fromEntries(Object.entries(done).filter(([, at]) => typeof at === "number"));
-        window.localStorage.setItem("coding-interview-visualized:done", JSON.stringify(clean));
+        let current: unknown = {};
+        try {
+          current = JSON.parse(window.localStorage.getItem("coding-interview-visualized:done") ?? "{}");
+        } catch {
+          // A malformed current value does not block an otherwise valid import.
+        }
+        const imported = Object.fromEntries(Object.entries(done).filter(([, at]) => typeof at === "number"));
+        saveProgressValue("coding-interview-visualized:done", mergeDoneMaps(current, imported));
       }
       if (notes && typeof notes === "object" && !Array.isArray(notes)) {
         for (const [slug, content] of Object.entries(notes)) {
           if (typeof content === "string") {
-            window.localStorage.setItem(`coding-interview-visualized:notes:${slug}`, content);
+            saveProgressValue(`coding-interview-visualized:notes:${slug}`, content);
           }
         }
       }

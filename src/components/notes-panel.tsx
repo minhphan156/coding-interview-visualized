@@ -2,6 +2,7 @@
 
 import { Check, Eye, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { removeProgressValue, saveProgressValue } from "@/lib/progress-store"
 import { MarkdownView } from "@/components/markdown-view";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -25,8 +26,8 @@ export function NotesPanel({ slug, title, seed = "" }: { slug: string; title: st
   };
 
   useEffect(() => {
-    // User notes live only in this browser's localStorage — the site is a
-    // static export, so nothing is sent to a server or saved into the repo.
+    // localStorage is the instant browser cache; the progress adapter syncs
+    // note changes to the local backend when it is reachable.
     // Explicitly reviewed starter notes are shown until the user writes their own.
     // Deferred like the old fetch load, so the first render is the loading state.
     const timer = setTimeout(() => {
@@ -42,8 +43,8 @@ export function NotesPanel({ slug, title, seed = "" }: { slug: string; title: st
   const update = (next: string) => {
     setNote(next);
     // Store even an empty note, so clearing a seeded note doesn't bring it back on reload.
-    window.localStorage.setItem(storageKey(slug), next);
-    window.localStorage.removeItem(legacyStorageKey(slug));
+    saveProgressValue(storageKey(slug), next);
+    removeProgressValue(legacyStorageKey(slug));
   };
 
   const words = note.trim() ? note.trim().split(/\s+/).length : 0;
@@ -52,7 +53,7 @@ export function NotesPanel({ slug, title, seed = "" }: { slug: string; title: st
     <div className="flex h-full flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <p className="min-w-0 text-xs text-muted-foreground">
-          Saved in this browser only (local storage) — never sent to a server or into the repo.
+          Browser cache; syncs to your local backend when available. Never sent to a hosted service.
         </p>
         <Button
           size="xs"

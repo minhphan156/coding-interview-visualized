@@ -1,3 +1,5 @@
+import { saveProgressValue } from "./progress-store";
+
 /** How the home problem list is ordered. A view preference, not a filter. */
 export type ProblemSortMode = "number" | "learned-newest" | "learned-oldest";
 
@@ -90,7 +92,7 @@ export function getServerProblemSort(): ProblemSortMode {
 
 export function setProblemSort(next: ProblemSortMode) {
   mode = next;
-  window.localStorage.setItem(PROBLEM_SORT_STORAGE_KEY, next);
+  saveProgressValue(PROBLEM_SORT_STORAGE_KEY, next);
   emit();
 }
 

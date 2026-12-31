@@ -3,13 +3,15 @@
 // Duolingo-inspired study path for the networking conversation saved in
 // system-design/networking-sse-websocket/conversation-2026-12-14.md.
 // Original design only — no Duolingo assets or branding. Progress is kept in
-// browser localStorage (static export, no API routes).
+// browser localStorage cache, with changes synced to the optional local backend.
 //
 // Design tokens + shell per REQUIREMENTS.md Tasks 1–2: white game canvas
 // inside the dark site, chunky 3D buttons, top bar with progress/hearts,
 // teach screens with an original robot character and dual-coding diagrams.
 
 import { useEffect, useMemo, useState } from "react";
+import { saveProgressValue } from "@/lib/progress-store"
+import { setObjectEntry } from "@/lib/progress-merge";
 import {
   storageKey,
   confusableScenarios,
@@ -70,7 +72,7 @@ export function NetworkingStudy() {
   function save(next: Progress) {
     setProgress(next);
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      saveProgressValue(storageKey, next);
     } catch {
       // Storage unavailable: progress lasts for this page view only.
     } finally {
@@ -249,7 +251,14 @@ export function NetworkingStudy() {
     if (!mixed) return;
     setMixed({ ...mixed, whyText: text });
     try {
-      window.localStorage.setItem(`${storageKey}:why`, JSON.stringify({ [mixed.steps[mixed.index].id]: text }));
+      const key = `${storageKey}:why`;
+      let current: unknown = {};
+      try {
+        current = JSON.parse(window.localStorage.getItem(key) ?? "{}");
+      } catch {
+        // Replace malformed data with a valid one-answer map.
+      }
+      saveProgressValue(key, setObjectEntry(current, mixed.steps[mixed.index].id, text));
     } catch {
       // Storage unavailable: skip silently.
     }

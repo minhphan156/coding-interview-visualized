@@ -1,14 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { recordProblemDone, saveProgressValue } from "@/lib/progress-store";
 
 /** Problem slug → when it was marked done, in ms since the epoch. */
 export type DoneMap = Record<string, number>;
 
-// User data lives only in this browser's localStorage. The site is a
-// static export (GitHub Pages), so there is no server or repo file to
-// save to — progress stays on the user's own machine.
+// localStorage is the instant browser cache and offline fallback. The shared
+// adapter syncs this done map to the optional loopback backend when available.
 const STORAGE_KEY = "coding-interview-visualized:done";
+const TOMBSTONES_KEY = "coding-interview-visualized:done-tombstones:v1";
 const EMPTY: DoneMap = {};
 
 let state: DoneMap = EMPTY;
@@ -27,7 +28,7 @@ function parse(raw: string | null): DoneMap {
 
 function setState(next: DoneMap) {
   state = next;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  saveProgressValue(STORAGE_KEY, next);
   listeners.forEach((l) => l());
 }
 
@@ -61,7 +62,17 @@ export function useDoneProblems(): DoneMap {
 
 export function toggleDone(slug: string) {
   const next = { ...state };
-  if (slug in next) delete next[slug];
-  else next[slug] = Date.now();
+  const tombstones = parse(window.localStorage.getItem(TOMBSTONES_KEY));
+  let markedAt: number | null = null;
+  if (slug in next) {
+    const deletedAt = Math.max(Date.now(), next[slug] + 1);
+    delete next[slug];
+    tombstones[slug] = deletedAt;
+    saveProgressValue(TOMBSTONES_KEY, tombstones, deletedAt);
+  } else {
+    markedAt = Math.max(Date.now(), (tombstones[slug] ?? 0) + 1);
+    next[slug] = markedAt;
+  }
   setState(next);
+  if (markedAt !== null) void recordProblemDone(slug, markedAt);
 }

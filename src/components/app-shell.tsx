@@ -46,6 +46,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useDoneProblems } from "@/lib/progress";
+import { getProgressSyncServerSnapshot, getProgressSyncStatus, saveProgressValue, startProgressSync, subscribeProgressSync } from "@/lib/progress-store";
 import { ApiScenarioNav } from "@/components/api-scenario-nav";
 import {
   NAV_GROUPS,
@@ -466,6 +467,11 @@ function SidebarRail({
 function SidebarProgress() {
   const quiz = useQuizProgress();
   const done = useDoneProblems();
+  const syncStatus = useSyncExternalStore(
+    subscribeProgressSync,
+    getProgressSyncStatus,
+    getProgressSyncServerSnapshot,
+  );
   const doneCount = Object.keys(done).length;
   // XP / study days live in the top bar only (one place on desktop);
   // the sidebar footer keeps the lesson/problem counts. The fixed
@@ -486,6 +492,10 @@ function SidebarProgress() {
           0 quiz lessons · 0 problems done
         </p>
       )}
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-zinc-400" role="status">
+        <span className={cn("size-1.5 rounded-full", syncStatus === "connected" ? "bg-emerald-400" : syncStatus === "checking" ? "bg-amber-300" : "bg-zinc-500")} />
+        {syncStatus === "connected" ? "Local backend connected" : syncStatus === "checking" ? "Checking local backend…" : "Browser only"}
+      </p>
     </div>
   );
 }
@@ -555,7 +565,13 @@ function PrevNextFooter({ pathname }: { pathname: string }) {
 }
 
 // ── Shell ─────────────────────────────────────────────────────────────────
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  concepts,
+}: {
+  children: React.ReactNode;
+  concepts: { slug: string; title: string; kind: "problem" }[];
+}) {
   const pathname = usePathname() ?? "/";
   const [drawerOpen, setDrawerOpen] = useState(false);
   // Desktop rail. First render stays expanded so SSR and hydration match;
@@ -572,6 +588,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const quiz = useQuizProgress();
 
+  useEffect(() => {
+    void startProgressSync(concepts);
+  }, [concepts]);
+
   const setToc = useCallback((next: PageToc | null) => setTocState(next), []);
   const setImmersive = useCallback((next: boolean) => setImmersiveState(next), []);
 
@@ -584,7 +604,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const persistCollapsed = useCallback((next: Record<string, boolean>) => {
     try {
-      window.localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(next));
+      saveProgressValue(GROUPS_STORAGE_KEY, next);
     } catch {
       // Non-fatal: collapse state lasts for this page view only.
     }
@@ -622,7 +642,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setSidebarCollapsed((prev) => {
       const next = !prev;
       try {
-        window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, serializeSidebarCollapsed(next));
+        saveProgressValue(SIDEBAR_COLLAPSED_STORAGE_KEY, serializeSidebarCollapsed(next));
       } catch {
         // Non-fatal: the choice lasts for this page view only.
       }
@@ -635,10 +655,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     (groupId: string) => {
       setSidebarCollapsed(false);
       try {
-        window.localStorage.setItem(
-          SIDEBAR_COLLAPSED_STORAGE_KEY,
-          serializeSidebarCollapsed(false),
-        );
+        saveProgressValue(SIDEBAR_COLLAPSED_STORAGE_KEY, serializeSidebarCollapsed(false));
       } catch {
         // Non-fatal: the choice lasts for this page view only.
       }

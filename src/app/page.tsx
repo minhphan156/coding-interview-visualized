@@ -1,3 +1,5 @@
+import { DailyNotepad } from "@/components/daily-notepad";
+import { LearningDashboard } from "@/components/learning-dashboard";
 import { ProblemLibrary } from "@/components/problem-library";
 import { problems } from "@/problems";
 
@@ -27,6 +29,8 @@ export default function Home() {
         </span>
         <span aria-hidden="true">→</span>
       </a>
+      <LearningDashboard />
+      <DailyNotepad />
       <div className="mt-10">
         <ProblemLibrary />
       </div>

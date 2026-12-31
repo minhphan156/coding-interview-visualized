@@ -40,5 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local study progress data — never commit
+# Local study progress data — never commit
 progress.json
+/data/
+*.db
+/server/.next/
+/server/next-env.d.ts
