@@ -46,7 +46,7 @@ after(() => {
 test("health opens an isolated SQLite database and returns the schema version", async () => {
   const response = healthRoute.GET(request("/api/health"));
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { ok: true, schemaVersion: 3 });
+  assert.deepEqual(await response.json(), { ok: true, schemaVersion: 5});
 });
 
 test("PUT then GET round-trips a progress entry", async () => {
@@ -155,7 +155,7 @@ test("export includes timestamp, entries, and learning-ledger shape", async () =
   const response = exportRoute.GET(request("/api/export"));
   const payload = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(payload.schemaVersion, 3);
+  assert.equal(payload.schemaVersion, 5);
   assert.equal(typeof payload.exportedAt, "number");
   assert.deepEqual(payload.entries[key], { value: "number", updatedAt: 9 });
   assert.deepEqual(payload.learning.counts, { not_learned: 0, seen: 0, shaky: 0, solid: 0 });
@@ -164,6 +164,7 @@ test("export includes timestamp, entries, and learning-ledger shape", async () =
   assert.equal(typeof payload.lastVisitAt, "string");
   assert.equal(payload.learning.events.length, 1);
   assert.equal(payload.learning.events[0].conceptId, null);
+  assert.equal(Object.hasOwn(payload, "exam"), false);
 });
 
 test("notes create, list, edit, and delete round-trip with automatic timestamps", async () => {

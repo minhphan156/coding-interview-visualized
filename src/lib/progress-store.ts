@@ -3,7 +3,7 @@
 import { mergeDailyNotes, DAILY_NOTES_CHANGED_EVENT, LAST_VISIT_STORAGE_KEY, readDailyNotes, validateDailyNote, writeDailyNotes, type DailyNote } from "./daily-notes";
 import { mergeProgressSnapshots, type ProgressSnapshot } from "./progress-merge";
 
-export const LOCAL_BACKEND_URL = "http://127.0.0.1:4780";
+export const LOCAL_BACKEND_URL = process.env.NEXT_PUBLIC_CIV_API_BASE ?? "http://127.0.0.1:4780";
 export const PROGRESS_SYNC_META_KEY = "coding-interview-visualized:sync-meta:v1";
 export const STRIDE_DATABASE_NAME = "coding-interview-visualized:stride";
 

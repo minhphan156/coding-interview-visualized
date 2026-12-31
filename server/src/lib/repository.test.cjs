@@ -57,7 +57,7 @@ test("schema version 1 migrates event keys once and preserves existing events", 
   const db = getDatabase();
   const version = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value;
   const original = db.prepare("SELECT event_key FROM learning_events WHERE id = 1").get().event_key;
-  assert.equal(version, "3");
+  assert.equal(version, "5");
   assert.equal(db.prepare("PRAGMA table_info(learning_events)").all().find((column) => column.name === "concept_id").notnull, 0);
   assert.match(original, /:1$/);
   closeDatabase();

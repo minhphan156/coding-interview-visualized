@@ -1,0 +1,6 @@
+{
+  "reviewer-agent": {
+    "token": "replace-with-a-random-local-secret",
+    "permissions": ["read_grading", "grade_exam", "propose_questions", "review_questions", "propose_concepts", "revise_judgment", "read_context", "export_full"]
+  }
+}

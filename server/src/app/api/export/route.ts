@@ -1,6 +1,8 @@
 import { getDatabase } from "../../../lib/db";
 import { checkRequest, json, optionsResponse } from "../../../lib/http";
 import { exportDatabase } from "../../../lib/repository";
+// Student snapshot only. Rubrics, reference answers, judgments, evidence,
+// idempotency keys, and the audit log are on GET /api/export/full.
 
 export function GET(request: Request) {
   const denied = checkRequest(request);

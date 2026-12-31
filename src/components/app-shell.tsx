@@ -5,10 +5,11 @@
 // Information architecture inspired by course sites like Hello Interview;
 // implementation and styling are original to this site's dark theme.
 //
-// Progress shown here is read-only and real: XP / study days /
-// completed lessons come from the system-design quiz's existing
-// localStorage record, and the "done" badge from the problem library's
-// existing done-map. Nothing is faked or written from the shell.
+// Progress shown here is read-only and real: completed quiz lessons
+// come from the system-design quiz's existing localStorage record, and
+// the "done" badge from the problem library's existing done-map.
+// Nothing is faked or written from the shell. XP and study-day counters
+// are not part of this shell.
 
 import {
   ArrowLeft,
@@ -18,7 +19,6 @@ import {
   ChevronDown,
   ChevronRight,
   Database,
-  Flame,
   GraduationCap,
   Images,
   ListTree,
@@ -74,6 +74,7 @@ const GROUP_ICONS: Record<string, LucideIcon> = {
 };
 
 const ITEM_ICONS: Record<string, LucideIcon> = {
+  exam: GraduationCap,
   problems: BookOpen,
   quiz: GraduationCap,
   "api-design": Braces,
@@ -89,15 +90,17 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
 };
 
 // ── Quiz progress (read-only) ─────────────────────────────────────────────
+// Lesson-completion counts only. The quiz still stores XP and study days
+// in its own record; this shell does not read or show them.
 // Same record the quiz writes: storageKey in src/lib/networking-study/
 // lessons.ts. The key string is duplicated here on purpose — importing it
 // would pull the whole lesson dataset into every page's bundle. Keep the
 // two in sync if the quiz ever versions its storage.
 const QUIZ_STORAGE_KEY = "coding-interview-visualized:networking-study:v1";
-/** Fired by the quiz after it saves, so the top bar updates in-tab. */
+/** Fired by the quiz after it saves, so sidebar lesson counts update in-tab. */
 export const QUIZ_PROGRESS_EVENT = "civ:quiz-progress";
 
-type QuizProgress = { xp: number; studyDays: number; lessonsDone: number };
+type QuizProgress = { lessonsDone: number };
 
 let quizState: QuizProgress | null = null;
 const quizListeners = new Set<() => void>();
@@ -106,31 +109,20 @@ function readQuizProgress(): QuizProgress {
   try {
     const raw = window.localStorage.getItem(QUIZ_STORAGE_KEY);
     const value: unknown = raw ? JSON.parse(raw) : null;
-    if (!value || typeof value !== "object") return { xp: 0, studyDays: 0, lessonsDone: 0 };
-    const p = value as { xp?: unknown; studyDays?: unknown; completed?: unknown };
+    if (!value || typeof value !== "object") return { lessonsDone: 0 };
+    const p = value as { completed?: unknown };
     return {
-      xp: typeof p.xp === "number" ? p.xp : 0,
-      // Total distinct days studied (studyDays.length) — labelled honestly
-      // as "study days", not a consecutive-day streak.
-      studyDays: Array.isArray(p.studyDays) ? p.studyDays.length : 0,
       lessonsDone:
         p.completed && typeof p.completed === "object" ? Object.keys(p.completed).length : 0,
     };
   } catch {
-    return { xp: 0, studyDays: 0, lessonsDone: 0 };
+    return { lessonsDone: 0 };
   }
 }
 
 function refreshQuizProgress() {
   const next = readQuizProgress();
-  if (
-    quizState &&
-    quizState.xp === next.xp &&
-    quizState.studyDays === next.studyDays &&
-    quizState.lessonsDone === next.lessonsDone
-  ) {
-    return;
-  }
+  if (quizState && quizState.lessonsDone === next.lessonsDone) return;
   quizState = next;
   quizListeners.forEach((l) => l());
 }
@@ -483,10 +475,9 @@ function SidebarProgress() {
     getIsLivePublicOriginServerSnapshot,
   );
   const doneCount = Object.keys(done).length;
-  // XP / study days live in the top bar only (one place on desktop);
-  // the sidebar footer keeps the lesson/problem counts. The fixed
-  // min-height reserves the space before the client read lands, so
-  // the sidebar doesn't jump when progress appears.
+  // Lesson and problem counts live in this footer. The fixed min-height
+  // reserves the space before the client read lands, so the sidebar
+  // doesn't jump when progress appears.
   return (
     <div className="min-h-[70px] border-t border-white/10 px-4 py-3.5">
       <p className="font-mono text-xs font-semibold tracking-[0.18em] text-zinc-400 uppercase">
@@ -601,7 +592,6 @@ export function AppShell({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const quiz = useQuizProgress();
 
   useEffect(() => {
     void startProgressSync(concepts);
@@ -876,8 +866,8 @@ export function AppShell({
                     return (
                       <li
                         key={`${crumb.label}-${i}`}
-                        // Middle crumbs hide on phones so Home + current
-                        // page + XP chips fit without truncation.
+                        // Middle crumbs hide on phones so Home + the current
+                        // page fit without truncation.
                         className={cn(
                           "min-w-0 items-center gap-0.5 sm:gap-1",
                           i > 0 && !isLast ? "hidden sm:flex" : "flex",
@@ -906,45 +896,6 @@ export function AppShell({
                   })}
                 </ol>
               </nav>
-
-              {quiz ? (
-                <div role="status" className="shrink-0 text-[13px] font-semibold sm:text-sm">
-                  <span className="sr-only">
-                    {quiz.xp} XP, {quiz.studyDays} study {quiz.studyDays === 1 ? "day" : "days"}
-                  </span>
-                  <span aria-hidden className="flex items-center gap-2 sm:gap-3">
-                    <span className="inline-flex items-center gap-1 text-amber-300">
-                      <Zap className="size-4" />
-                      {quiz.xp}
-                      <span className="hidden sm:inline">XP</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-orange-300">
-                      <Flame className="size-4" />
-                      {quiz.studyDays}
-                      <span className="hidden sm:inline">
-                        study {quiz.studyDays === 1 ? "day" : "days"}
-                      </span>
-                    </span>
-                  </span>
-                </div>
-              ) : (
-                // Reserve the chips' space before the client read lands
-                // so the breadcrumb doesn't jump when progress appears.
-                <div
-                  aria-hidden
-                  className="invisible shrink-0 text-[13px] font-semibold select-none sm:text-sm"
-                >
-                  <span className="flex items-center gap-2 sm:gap-3">
-                    <span className="inline-flex items-center gap-1">
-                      <Zap className="size-4" />0<span className="hidden sm:inline">XP</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Flame className="size-4" />0
-                      <span className="hidden sm:inline">study days</span>
-                    </span>
-                  </span>
-                </div>
-              )}
             </div>
           </header>
 

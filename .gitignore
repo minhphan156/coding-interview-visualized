@@ -46,3 +46,5 @@ progress.json
 *.db
 /server/.next/
 /server/next-env.d.ts
+/server/agent-permissions.json
+/server/mcp-permissions.json

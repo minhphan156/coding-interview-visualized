@@ -77,14 +77,15 @@ SessionStorage and other browser persistence: no additional key was found in the
 
 - `server/src/app/layout.tsx`: minimal HTML shell for the server app.
 - `server/src/app/page.tsx`: tiny local-server status page; it is not the frontend.
-- `server/src/lib/db.ts`: opens SQLite, enables WAL and foreign keys, and runs idempotent migrations. Schema version 3 allows standalone note events and adds the UUID-keyed notes table; version 2 added stable unique event keys for safe backup restore. `meta` keeps the database ID and last-visit timestamp.
+- `server/src/lib/db.ts`: opens SQLite, enables WAL and foreign keys, and runs idempotent migrations. Schema version 5 adds append-only exam timing events and leadership/scope behavioral question formats. Version 4 added Exam V1 artifacts, questions, sessions, attempts, judgments/evidence, profiles, scheduling, idempotency, candidates, reteach, agent-run, and audit tables. Version 3 allows standalone note events and adds UUID-keyed notes; version 2 added stable unique event keys for safe backup restore. `meta` keeps the database ID and last-visit timestamp.
 - `server/src/lib/schemas.ts`: Zod request validation and progress-key allowlists.
 - `server/src/lib/http.ts`: CORS, custom write-header gate, 1 MB payload limit, and consistent JSON errors.
 - `server/src/lib/repository.ts`: prepared SQL for progress entries, concept seeding, ledger events, queries, and export.
 - `server/src/app/api/health/route.ts`: opens/checks the DB and returns only `ok` and `schemaVersion` (never the database path).
 - `server/src/app/api/progress/route.ts`: reads every saved progress entry.
 - `server/src/app/api/progress/[key]/route.ts`: validates and writes one progress entry.
-- `server/src/app/api/export/route.ts`: returns a timestamped backend snapshot, including the ledger.
+- `server/src/app/api/export/route.ts`: returns the student snapshot (progress, ledger, notes, last visit). It omits rubrics, reference answers, judgments, evidence, idempotency keys, and the audit log.
+- `server/src/app/api/export/full/route.ts`: returns that snapshot plus the exam tables. Requires the `export_full` agent permission; denials are audited.
 - `server/src/app/api/learning/route.ts`: returns concepts, state counts, due items, and recent items.
 - `server/src/app/api/learning/seed/route.ts`: idempotently adds registry concepts and imports done timestamps.
 - `server/src/app/api/learning/events/route.ts`: validates and records study/recall events.
@@ -92,6 +93,10 @@ SessionStorage and other browser persistence: no additional key was found in the
 - `server/src/app/api/notes/route.ts`, `notes/[id]/route.ts`, `notes/visit/route.ts`, and `notes/restore/route.ts`: create/read/update/soft-delete Markdown notes, record visits, and merge backup notes.
 - `server/src/lib/routes.test.cjs`: exercises HTTP handlers, validation, CORS, export shape, notes, and DB persistence.
 - `server/src/lib/repository.test.cjs`: exercises seeding, state transitions, intervals, due ordering, and counts.
+- `server/src/lib/exam-service.ts`: owns Exam V1 planning, question QC, candidate review, student-safe views, attempts, evidence checks, grading, appeal history, deterministic scheduling, reports, and SQLite backups.
+- `server/src/lib/exam-schemas.ts` and `server/src/lib/agent-auth.ts`: validate exam requests and enforce configured per-agent HTTP permissions.
+- `server/src/lib/exams.test.cjs`: uses temporary SQLite files to test migration, student-view privacy, idempotency, grading transitions, appeals, backup restore, and MCP authorization.
+- `server/src/mcp-server.mjs`: 13-tool stdio adapter to the same repository/service operations; no SQL or unrestricted delete/mastery tool.
 
 ### Static frontend
 
@@ -205,7 +210,8 @@ Suggested intervals are 1, 3, 7, and 16 days after passes, reset when a failure 
 - `GET /api/health`
 - `GET /api/progress`
 - `PUT /api/progress/:key`
-- `GET /api/export`
+- `GET /api/export` — student snapshot; no rubric, reference answer, judgment, evidence, idempotency key, or audit log
+- `GET /api/export/full` — full snapshot for an agent with `export_full`
 - `GET /api/learning`
 - `POST /api/learning/seed`
 - `POST /api/learning/events`
@@ -217,11 +223,11 @@ Suggested intervals are 1, 3, 7, and 16 days after passes, reset when a failure 
 - `POST /api/notes/visit` — records the current visit and returns `previous_at` and `current_at`.
 - `POST /api/notes/restore` — merge notes and last-visit metadata from a backup.
 
-Note bodies are limited to 200,000 characters (the shared request limit is 1 MB). `body_md` is raw Markdown; timestamps are ISO 8601 strings. New notes get automatic `created_at`/`updated_at` values unless an offline client supplies its original timestamps. The raw `GET /api/export` response includes `exportedAt`, `schemaVersion`, `entries`, learning concepts/counts/due/recent/events, `notes`, and `lastVisitAt`. The home-page JSON backup combines browser/backend key/value entries, the learning ledger, Stride, notes, and last-visit metadata. `POST /api/learning/restore` merges concept snapshots by `updatedAt` and imports events by unique `eventKey`, so restoring the same file twice does not duplicate its events. `POST /api/notes/restore` unions notes by UUID, keeps the record with the newer `updated_at`, lets a tombstone win equal-time conflicts, and keeps the later visit timestamp. Restore is a merge, never a whole-table replacement. Offline restore applies progress entries, Stride, notes, and last-visit metadata to browser storage first; if the backup includes learning-ledger data, it then reports that the local backend is required for that ledger portion. The raw backend endpoint does not include Stride because Stride stays in browser IndexedDB. Each API request is capped at 1 MB, so a very large ledger backup may need chunked restore in a future version.
+Note bodies are limited to 200,000 characters (the shared request limit is 1 MB). `body_md` is raw Markdown; timestamps are ISO 8601 strings. New notes get automatic `created_at`/`updated_at` values unless an offline client supplies its original timestamps. The raw `GET /api/export` response includes `exportedAt`, `schemaVersion`, `entries`, learning concepts/counts/due/recent/events, `notes`, and `lastVisitAt`. It does not include the exam-table dump. `GET /api/export/full` adds that dump for an authorized agent. The home-page JSON backup combines browser/backend key/value entries, the learning ledger, Stride, notes, and last-visit metadata. `POST /api/learning/restore` merges concept snapshots by `updatedAt` and imports events by unique `eventKey`, so restoring the same file twice does not duplicate its events. `POST /api/notes/restore` unions notes by UUID, keeps the record with the newer `updated_at`, lets a tombstone win equal-time conflicts, and keeps the later visit timestamp. Restore is a merge, never a whole-table replacement. Offline restore applies progress entries, Stride, notes, and last-visit metadata to browser storage first; if the backup includes learning-ledger data, it then reports that the local backend is required for that ledger portion. The raw backend endpoint does not include Stride because Stride stays in browser IndexedDB. Each API request is capped at 1 MB, so a very large ledger backup may need chunked restore in a future version.
 
 ### UI
 
-The home page puts the Daily notes notepad directly below the learning dashboard. It has a large paste-friendly Markdown editor, 44px-target save/edit/delete controls, newest-updated-first previews, automatic timestamps shown in America/Los_Angeles, a last-visit line, and a notes-this-week count. At 390px the card and controls wrap instead of requiring desktop width. The preview uses the shared `react-markdown` renderer with no raw-HTML plugin, so pasted HTML cannot execute. The note list is hidden until the browser cache loads and then merges with SQLite when connected. Browser-only mode keeps edits and deletes locally and retries the merge on reconnection.
+The home page puts the Daily notes notepad directly below the learning dashboard in a wide laptop column. It has a generously sized paste-friendly Markdown editor, 44px-target save/edit/delete controls, `⌘/Ctrl+Enter` save, focus returned to the editor after save, newest-updated-first previews, automatic timestamps shown in America/Los_Angeles, a last-visit line, and a notes-this-week count. At 390px the card and controls wrap instead of requiring desktop width. The preview uses the shared `react-markdown` renderer with no raw-HTML plugin, so pasted HTML cannot execute. The note list is hidden until the browser cache loads and then merges with SQLite when connected. Browser-only mode keeps edits and deletes locally and retries the merge on reconnection.
 
 The learning dashboard shows `solid`, `shaky`, `seen`, `not learned`, due-now count, due items, recently learned items, recall pass/fail buttons, export, and restore. When the server is off, it says “Ledger tracking needs the local backend.”
 
@@ -390,3 +396,57 @@ GitHub Pages serves generated files. It has no Next.js server runtime to execute
 
 Progress continues in localStorage and shows “Browser only.” It uploads on the next successful health/sync check after the client re-reads local progress; done maps and objects merge, newer timestamps win for scalars and arrays, and the server refuses an older-timestamp PUT.
 </details>
+
+## Exam V1
+
+Exam V1 extends the existing SQLite ledger; it does not replace the learning, progress, or notes APIs. The agreed workflow and product constraints are in [`EXAM-DESIGN.md`](./EXAM-DESIGN.md). The core service is `server/src/lib/exam-service.ts`; HTTP routes and the MCP adapter use its validation and transaction rules. Schema v5 stores the v4 Exam V1 ledger plus append-only `exam_timing_events`, with question type/difficulty snapshots and verdicts.
+
+### Exam endpoints
+
+All paths are relative to `http://127.0.0.1:4780/api`.
+
+| Method and path | Use |
+|---|---|
+| `GET /exams/context` | Read planning and generation context. Requires `read_context`; unauthorized calls are audited. |
+| `GET /exams`, `POST /exams` | List sessions; create a 15/30/60-minute plan with a request ID. |
+| `GET /exams/:id` | Return a student-safe exam; rubrics and reference answers are omitted. |
+| `POST /exams/:id/start` | Start/resume a session and establish its deadline. |
+| `POST /exams/:id/items` | Import proposed source-grounded question versions. |
+| `POST /exams/:id/attempts` | Store the answer and confidence before grading feedback. Includes stable `requestId`; exact retry replays, changed body under the same key conflicts. |
+| `GET /exams/:id/grading-context` | Read grading-only material for an authorized grader. Do not call this from the student UI. |
+| `POST /exams/:id/grade` | Validate answer evidence and transactionally record judgments, events, and schedules. |
+| `GET /exams/:id/report` | Read judgment history, current bucket counts, reteach, next actions, and session timing data. |
+| `GET /exams/timing` | Read raw timing events and medians grouped by question type and difficulty. |
+| `GET /exams/:id/timing`, `POST /exams/:id/timing` | Read a session's timing data or append a validated timing event. `requestId` replays the same body and conflicts if the body changes. `eventId` still dedupes the stored row. |
+| `GET /concepts/candidates`, `POST /concepts/candidates` | List or propose concepts with exact supporting artifact quotes. |
+| `POST /concepts/candidates/:id` | Approve, rename, merge, or reject a proposal. |
+| `POST /questions/:id/qc` | Review a proposed question version. |
+| `POST /judgments/:id/revise` | Append an appeal correction that supersedes the prior judgment. Requires `revise_judgment`; a client header alone is not enough, and denials are audited. |
+| `GET /reviews/today` | Read currently due concepts and open reteach items. |
+| `GET /agents/contract`, `GET /capabilities` | Read agent contract/capabilities. |
+| `POST /backup` | Create a SQLite snapshot with `VACUUM INTO`. |
+
+The server rejects fake evidence: non-null evidence quotes must exactly occur in the submitted answer; a missed rubric criterion uses a null quote and must identify the expected detail. A `forgot` judgment needs prior independent success. Hints or a cue force `independent` false even when the grader sends true, so that attempt cannot count as an independent pass. Three independent passes on separate days are required for `solid`, and at least one of those passes must use a different question id or version from the others. The grader's `variantPass` flag does not grant that. The ladder is 1 → 3 → 7 → 14 → 30 → 60 → 90 days. A `doesnt_understand` judgment routes to reteaching instead of a normal interval. Appeal history is retained rather than overwritten.
+
+HTTP agent operations that grade, propose questions/concepts, review QC, read generation context, revise a judgment, or export the full database use the private `server/agent-permissions.json` config (copy `server/agent-permissions.example.json` and replace the example token locally). Set request headers `X-CIV-Agent` and `X-CIV-Agent-Token`; grant only the needed permission names (`read_context`, `revise_judgment`, and `export_full` among them). Unauthorized attempts fail closed and are audited. The loopback-only API and browser custom header are not internet-grade authentication. Never check in tokens or connect the unauthenticated server to a public interface.
+
+### MCP stdio adapter
+
+Run `npm run mcp` in an MCP client configuration. It serves 13 tools: `get_learning_state`, `read_daily_notes`, `get_concepts`, `get_due_concepts`, `create_daily_exam`, `propose_questions`, `start_exam`, `submit_answer`, `submit_judgment`, `review_judgment`, `finalize_exam`, `get_schedule`, and `append_daily_note`. It is a thin adapter over the same SQLite/repository and exam service, not a second implementation. `submit_answer` forwards the caller's `hintsUsed` and `cueLevel`. `submit_judgment` forwards the full grade contract, one judgment per concept including `variantPass`; independence and the unfamiliar-variant check stay in the exam service. Configure `CIV_MCP_AGENT` and one of `CIV_MCP_PERMISSIONS` or `CIV_MCP_PERMISSIONS_FILE`; the default file path is `server/mcp-permissions.json` (copy from `server/mcp-permissions.example.json`). Denied calls are logged. No SQL, `set_mastery`, or delete tool is exposed.
+
+### Offline behavior and backup
+
+`/exam` can display a cached student-safe session without the local server. Local drafts use `civ-exam-v1:draft`; answer submissions and raw timing events that cannot sync are stored in separate IndexedDB stores in `civ-exam-outbox-v1`, then replayed on reconnect with stable request and event IDs. Laptop is the primary exam surface: the wide answer workspace has documented navigation, confidence, hint, approach, and submit shortcuts. Those shortcuts work while an exam is in progress no matter which element is focused, including when focus is on the document body. Moving to a question focuses the answer editor. Coding-milestone and system-design phase buttons are 44px tall. Progress loads `/api/exams/:id/report` and shows bucket counts, evidence, and three next actions. The question bar targets senior Medium/Hard fluency, decisive system design, and leadership/scope behavioral examples; teaching explanations stay junior-friendly. Timing records item and section timestamps, hints, confidence, coding milestones, system-design phases, and verdicts. The Progress timing panel and `/api/exams/timing` report descriptive medians by type/difficulty only—no readiness score. The home notepad remains the place to write Markdown; concept extraction is a proposal that needs review. Phone offline answers stay on that device; because the API binds to Mac loopback, the phone cannot reach it through `127.0.0.1`.
+
+For a one-off backup, run `npm run backup` only after verifying which DB `CIV_DB_PATH` resolves to. The script defaults to `data/progress.db`, writes under `data/backups` (or `CIV_BACKUP_DIR`), and copies the result to an isolated temporary restore location to check `integrity_check` and `foreign_key_check`. A test proof uses a temporary DB; never point acceptance tests at personal browser or production progress data.
+
+Optional launchd auto-restart is not installed by default. After confirming the label and paths are unused, run `scripts/install-local-server-launchd.sh`; it refuses to overwrite an existing plist or a loaded service. Remove it with `scripts/uninstall-local-server-launchd.sh`. Logs are kept at `~/Library/Logs/civ-local-server/`; the uninstall script unloads the job and removes its plist, but leaves logs. Manual start remains `npm run server:start` and stop is `Ctrl+C`.
+
+### Build and checks
+
+- `npm run check` runs the repository test suite, both TypeScript no-emit checks, and ESLint.
+- `GITHUB_PAGES=true npm run build` builds the static site including `/exam`; API handlers are not part of that static artifact.
+- `npm run server:build` builds the local Route Handler server.
+- `server/src/lib/exams.test.cjs` uses isolated temporary SQLite databases and covers migration, student payload privacy, retries/conflicts, bucket transitions, pass threshold, reteaching, appeals, backup restore, and denied MCP audit logging.
+
+The V1 UI does not generate questions or grade answers with an AI on its own. A configured agent must propose/review questions and submit structured evidence-backed judgments. Offline browser storage is local and can be cleared by the browser; export/backup remains necessary. Do not infer real-world grading accuracy or interview learning gains from deterministic tests.

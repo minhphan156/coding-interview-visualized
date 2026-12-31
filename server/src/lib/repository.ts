@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { SCHEMA_VERSION, type CivDatabase } from "./db";
 import type { LearningBackup, LearningEventInput, NoteRestore, NoteWrite, ProgressWrite, SeedInput } from "./schemas";
+import { exportExams } from "./exam-service";
 
 export type ProgressRow = { key: string; value: unknown; updatedAt: number };
 export type ConceptState = "not_learned" | "seen" | "shaky" | "solid";
@@ -322,4 +323,8 @@ export function exportDatabase(db: CivDatabase) {
     notes: listNotes(db),
     lastVisitAt: getLastVisitAt(db),
   };
+}
+
+export function exportFullDatabase(db: CivDatabase) {
+  return { ...exportDatabase(db), exam: exportExams(db) };
 }

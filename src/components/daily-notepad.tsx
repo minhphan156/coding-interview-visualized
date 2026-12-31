@@ -169,6 +169,7 @@ export function DailyNotepad() {
     setBody("");
     setEditingId(null);
     setMessage("Saved in this browser.");
+    window.requestAnimationFrame(() => document.getElementById("daily-note-editor")?.focus());
     if (connection === "connected") {
       setBusy(true);
       try {
@@ -233,15 +234,21 @@ export function DailyNotepad() {
           id="daily-note-editor"
           value={body}
           onChange={(event) => setBody(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+              event.preventDefault();
+              void save();
+            }
+          }}
           placeholder={"Paste or write your note in Markdown…\n\n## What I learned\n- ..."}
           maxLength={MAX_DAILY_NOTE_CHARS}
-          className="min-h-48 w-full resize-y rounded-xl border border-white/15 bg-black/25 p-3 text-base leading-relaxed text-zinc-100 placeholder:text-zinc-500 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-400/30 sm:min-h-56"
+          className="min-h-56 w-full resize-y rounded-xl border border-white/15 bg-black/25 p-4 text-base leading-7 text-zinc-100 placeholder:text-zinc-500 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-400/30 sm:min-h-64 xl:min-h-80"
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs text-zinc-500">{body.length.toLocaleString()} / 200,000 characters</span>
+          <span className="text-xs text-zinc-500">{body.length.toLocaleString()} / 200,000 characters · <kbd className="rounded border border-white/15 px-1 py-0.5">⌘/Ctrl ↵</kbd> saves</span>
           <div className="flex flex-wrap gap-2">
             {editingId && <button type="button" onClick={() => { setEditingId(null); setBody(""); }} className="min-h-11 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/5">Cancel edit</button>}
-            <button type="button" disabled={busy || !body.trim()} onClick={() => void save()} className="min-h-11 rounded-lg bg-violet-500 px-5 text-sm font-semibold text-white hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" disabled={busy || !body.trim()} onClick={() => void save()} aria-keyshortcuts="Control+Enter Meta+Enter" className="min-h-11 rounded-lg bg-violet-500 px-5 text-sm font-semibold text-white hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50">
               {busy ? "Saving…" : editingId ? "Save changes" : "Save note"}
             </button>
           </div>

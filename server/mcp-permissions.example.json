@@ -1,0 +1,24 @@
+{
+  "muse": [
+    "get_learning_state",
+    "read_daily_notes",
+    "get_concepts",
+    "get_due_concepts",
+    "create_daily_exam",
+    "propose_questions",
+    "start_exam",
+    "submit_answer",
+    "submit_judgment",
+    "review_judgment",
+    "finalize_exam",
+    "get_schedule",
+    "append_daily_note"
+  ],
+  "readonly-agent": [
+    "get_learning_state",
+    "read_daily_notes",
+    "get_concepts",
+    "get_due_concepts",
+    "get_schedule"
+  ]
+}

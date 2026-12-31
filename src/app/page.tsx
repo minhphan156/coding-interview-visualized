@@ -5,7 +5,7 @@ import { problems } from "@/problems";
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="max-w-2xl">
         <p className="font-mono text-xs tracking-widest text-violet-300 uppercase">Coding Interview Visualized</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
