@@ -63,6 +63,11 @@ import {
 } from "@/lib/sidebar-pref";
 import { cn } from "@/lib/utils";
 
+const subscribeToStaticLocation = () => () => {};
+const getIsLivePublicOrigin = () =>
+  typeof window !== "undefined" && window.location.origin === "https://minhphan156.github.io";
+const getIsLivePublicOriginServerSnapshot = () => false;
+
 const GROUP_ICONS: Record<string, LucideIcon> = {
   coding: Braces,
   "system-design": Network,
@@ -472,6 +477,11 @@ function SidebarProgress() {
     getProgressSyncStatus,
     getProgressSyncServerSnapshot,
   );
+  const isLivePublicOrigin = useSyncExternalStore(
+    subscribeToStaticLocation,
+    getIsLivePublicOrigin,
+    getIsLivePublicOriginServerSnapshot,
+  );
   const doneCount = Object.keys(done).length;
   // XP / study days live in the top bar only (one place on desktop);
   // the sidebar footer keeps the lesson/problem counts. The fixed
@@ -496,6 +506,11 @@ function SidebarProgress() {
         <span className={cn("size-1.5 rounded-full", syncStatus === "connected" ? "bg-emerald-400" : syncStatus === "checking" ? "bg-amber-300" : "bg-zinc-500")} />
         {syncStatus === "connected" ? "Local backend connected" : syncStatus === "checking" ? "Checking local backend…" : "Browser only"}
       </p>
+      {syncStatus === "browser-only" && isLivePublicOrigin && (
+        <p className="mt-1 pl-3.5 text-[11px] leading-4 text-zinc-500">
+          If the backend is running on this computer, allow Apps on device for this site in Chrome site settings.
+        </p>
+      )}
     </div>
   );
 }

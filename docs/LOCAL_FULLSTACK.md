@@ -235,6 +235,8 @@ npm run dev
 
 `server:dev` binds `127.0.0.1:4780`. The static frontend remains on `4317`. Stop either process with `Ctrl+C`.
 
+When using the live HTTPS site (`https://minhphan156.github.io`) in Chrome, if the backend is running on this computer, allow **Apps on device** for this site in Chrome site settings so it can reach `127.0.0.1:4780`. If the backend is running but the site still shows “Browser only,” check this permission and reload.
+
 For a production-style local server:
 
 ```bash
@@ -281,7 +283,7 @@ A browser on a phone cannot reach the Mac’s `127.0.0.1:4780` server because th
 ## Security choices
 
 - The server binds loopback only, so another machine should not reach it.
-- CORS allows GitHub Pages and local `localhost`/`127.0.0.1` origins on any local port; allowed Private Network Access preflights receive `Access-Control-Allow-Private-Network: true`.
+- CORS allows GitHub Pages and local `localhost`/`127.0.0.1` origins on any local port; allowed Private Network Access preflights receive `Access-Control-Allow-Private-Network: true`. Chrome also requires the user to allow **Apps on device** for `https://minhphan156.github.io` in site settings before the live site can reach the loopback server.
 - Cross-origin writes (including `DELETE`) require `X-CIV-Client: 1`, preventing ordinary simple cross-site writes.
 - Unknown progress keys are rejected. Daily notes require UUID ids and non-empty Markdown.
 - Note Markdown is capped at 200,000 characters; JSON bodies larger than 1 MB are rejected before database work.
