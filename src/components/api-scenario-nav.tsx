@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, type MouseEvent } from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 type ApiScenarioNavProps = {
   items: { id: string; title: string }[];
@@ -60,33 +59,5 @@ export function ApiScenarioNav({ items, activeId, onSelect }: ApiScenarioNavProp
           );
         })}
     </ul>
-  );
-}
-
-type ApiSidebarToggleProps = {
-  minimized: boolean;
-  onToggle: () => void;
-  controlsId: string;
-};
-
-export function ApiSidebarToggle({
-  minimized,
-  onToggle,
-  controlsId,
-}: ApiSidebarToggleProps) {
-  const label = minimized ? "Restore sidebar" : "Minimize sidebar";
-  const Icon = minimized ? PanelLeftOpen : PanelLeftClose;
-
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-expanded={!minimized}
-      aria-controls={controlsId}
-      onClick={onToggle}
-      className="flex size-11 shrink-0 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-violet-400"
-    >
-      <Icon aria-hidden="true" size={18} className="shrink-0" />
-    </button>
   );
 }
