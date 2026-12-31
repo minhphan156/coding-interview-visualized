@@ -27,6 +27,9 @@ export function json(data: unknown, status = 200, request?: Request, extraHeader
     headers.set("Access-Control-Allow-Methods", "GET, PUT, POST, DELETE, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Content-Type, X-CIV-Client");
     headers.set("Access-Control-Max-Age", "600");
+    if (request?.headers.get("access-control-request-private-network") === "true") {
+      headers.set("Access-Control-Allow-Private-Network", "true");
+    }
   }
   return Response.json(data, { status, headers });
 }

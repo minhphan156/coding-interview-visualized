@@ -1,6 +1,10 @@
 import { getDatabase } from "../../../lib/db";
-import { checkRequest, json } from "../../../lib/http";
+import { checkRequest, json, optionsResponse } from "../../../lib/http";
 import { listProgress } from "../../../lib/repository";
+
+export function OPTIONS(request: Request) {
+  return optionsResponse(request);
+}
 
 export function GET(request: Request) {
   const denied = checkRequest(request);
