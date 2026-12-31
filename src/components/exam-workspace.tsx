@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getExamShortcutAction } from "@/lib/exam-keyboard";
+import { ReadinessPanel, type ReadinessReport } from "@/components/readiness-panel";
 
 const API = `${process.env.NEXT_PUBLIC_CIV_API_BASE ?? "http://127.0.0.1:4780"}/api`;
 const CACHE_KEY = "civ-exam-v1:cache";
@@ -135,6 +136,8 @@ export function ExamWorkspace() {
   const [activeDesignPhase, setActiveDesignPhase] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [examReport, setExamReport] = useState<ExamReport | null>(null);
+  const [readiness, setReadiness] = useState<ReadinessReport | null>(null);
+  const [readinessStatus, setReadinessStatus] = useState<"loading" | "unavailable" | "ready">("loading");
   const answerRef = useRef<HTMLTextAreaElement>(null);
   const shortcutRef = useRef<((event: KeyboardEvent) => void) | null>(null);
   const shownItemsRef = useRef(new Set<string>());
@@ -174,6 +177,13 @@ export function ExamWorkspace() {
     setCandidates(proposed.candidates ?? []);
     setDueCount(reviews.due?.length ?? 0);
     setTimingSummary(timing.mediansByTypeDifficulty ?? []);
+    try {
+      setReadiness(await api("/readiness") as ReadinessReport);
+      setReadinessStatus("ready");
+    } catch {
+      setReadiness(null);
+      setReadinessStatus("unavailable");
+    }
   }, []);
 
   const hydrateCachedExam = useCallback(() => {
@@ -482,7 +492,8 @@ export function ExamWorkspace() {
       </> : <><p className="font-mono text-xs tracking-widest text-emerald-300 uppercase">Answers saved</p><h2 className="mt-2 text-2xl font-semibold">You reached the end</h2><p className="mt-2 text-sm text-zinc-400">Drafts remain on this device; only submitted answers are in the grading queue. No answers are graded until an authorized grader submits evidence against the hidden rubric.</p><div className="mt-5 flex flex-wrap gap-3"><button type="button" onClick={() => navigateTo(Math.max(0, exam.items.length - 1))} className="min-h-11 rounded-lg border border-white/10 px-4 text-sm">Back to last question</button><button type="button" onClick={() => selectTab("Progress")} className="min-h-11 rounded-lg bg-violet-500 px-5 font-semibold">View progress</button></div></>}
     </section>}
 
-    {tab === "Progress" && <section className="mt-5 space-y-4">
+    {tab === "Progress" && <section className="mt-5 min-w-0 space-y-4">
+      <ReadinessPanel report={readiness} status={readinessStatus} />
       <article className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5" aria-label="Exam report">
         <h2 className="text-xl font-semibold">Exam report</h2>
         {examReport ? <>
@@ -496,7 +507,7 @@ export function ExamWorkspace() {
         </> : <p className="mt-3 text-sm text-zinc-400">No exam report yet. Prepare a session, then open Progress while the local server is connected.</p>}
       </article>
       <article className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5"><div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-xl font-semibold">Concept ledger</h2><span className="text-sm text-zinc-400">{ledger?.exam?.completedExams ?? 0} completed exams</span></div><p className="mt-1 text-sm text-zinc-400">Unassessed concepts remain explicit; notes alone do not grant mastery.</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{(ledger?.exam?.concepts ?? []).map((concept) => <article key={concept.conceptSlug} className="rounded-xl border border-white/10 p-4"><div className="flex items-start justify-between gap-3"><h3 className="font-medium">{concept.title}</h3><span className="rounded-full bg-white/5 px-2 py-1 text-xs text-zinc-300">{concept.latestBucket ?? "unassessed"}</span></div><p className="mt-2 text-xs text-zinc-400">Ledger: {concept.state} · independent passes: {concept.independentPasses ?? 0} · lapses: {concept.lapseCount ?? 0}</p>{concept.latestEvidence && <p className="mt-2 text-sm text-zinc-300">{concept.latestEvidence}</p>}{concept.nextReviewAt && <p className="mt-2 text-xs text-violet-200">Next review {new Date(concept.nextReviewAt).toLocaleDateString()}</p>}</article>)}</div></article>
-      <article className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5"><h2 className="text-xl font-semibold">Timing patterns · descriptive only</h2><p className="mt-1 text-sm text-zinc-400">Raw timestamps, milestones, hints, confidence and verdicts are stored for review. These medians are grouped by question type and difficulty; they are not a readiness score.</p>{timingSummary.length ? <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{timingSummary.map((row) => <article key={`${row.format}-${row.difficulty}`} className="rounded-xl border border-white/10 p-4"><h3 className="font-medium">{row.format.replaceAll("_", " ")} · difficulty {row.difficulty}</h3><p className="mt-1 text-xs text-zinc-500">{row.sampleCount} shown</p><dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm"><dt className="text-zinc-400">Shown → first input</dt><dd>{formatMedian(row.medians.shownToFirstInputSeconds)}</dd><dt className="text-zinc-400">Shown → approach</dt><dd>{formatMedian(row.medians.shownToApproachSeconds)}</dd><dt className="text-zinc-400">First input → submit</dt><dd>{formatMedian(row.medians.firstInputToSubmitSeconds)}</dd><dt className="text-zinc-400">Hints used</dt><dd>{row.medians.hintCount === null ? "—" : row.medians.hintCount}</dd></dl></article>)}</div> : <p className="mt-4 rounded-lg bg-white/[0.03] p-4 text-sm text-zinc-400">No completed timing samples yet. Item timing begins when an exam question is shown.</p>}</article>
+      <article className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5"><h2 className="text-xl font-semibold">Timing patterns · descriptive only</h2><p className="mt-1 text-sm text-zinc-400">Raw timestamps, milestones, hints, confidence and verdicts are stored for review. These medians are grouped by question type and difficulty. The readiness panel above is the separate estimate.</p>{timingSummary.length ? <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{timingSummary.map((row) => <article key={`${row.format}-${row.difficulty}`} className="rounded-xl border border-white/10 p-4"><h3 className="font-medium">{row.format.replaceAll("_", " ")} · difficulty {row.difficulty}</h3><p className="mt-1 text-xs text-zinc-500">{row.sampleCount} shown</p><dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm"><dt className="text-zinc-400">Shown → first input</dt><dd>{formatMedian(row.medians.shownToFirstInputSeconds)}</dd><dt className="text-zinc-400">Shown → approach</dt><dd>{formatMedian(row.medians.shownToApproachSeconds)}</dd><dt className="text-zinc-400">First input → submit</dt><dd>{formatMedian(row.medians.firstInputToSubmitSeconds)}</dd><dt className="text-zinc-400">Hints used</dt><dd>{row.medians.hintCount === null ? "—" : row.medians.hintCount}</dd></dl></article>)}</div> : <p className="mt-4 rounded-lg bg-white/[0.03] p-4 text-sm text-zinc-400">No completed timing samples yet. Item timing begins when an exam question is shown.</p>}</article>
       <article className="rounded-2xl border border-amber-300/20 bg-amber-300/[0.05] p-5"><h2 className="text-lg font-semibold">Reteach queue</h2>{ledger?.exam?.reteachQueue.length ? <ul className="mt-3 space-y-3">{ledger.exam.reteachQueue.map((item) => <li key={item.id} className="rounded-lg bg-white/[0.03] p-3"><p className="font-medium">{item.title}</p><p className="mt-1 text-sm text-zinc-300">{item.action}</p></li>)}</ul> : <p className="mt-2 text-sm text-zinc-400">Nothing is waiting for reteaching.</p>}</article>
     </section>}
   </main>;
