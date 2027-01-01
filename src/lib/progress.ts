@@ -26,15 +26,19 @@ function parse(raw: string | null): DoneMap {
   }
 }
 
+function notifyAll() {
+  listeners.forEach((l) => l());
+}
+
 function setState(next: DoneMap) {
   state = next;
   saveProgressValue(STORAGE_KEY, next);
-  listeners.forEach((l) => l());
+  notifyAll();
 }
 
 function load() {
   state = parse(window.localStorage.getItem(STORAGE_KEY));
-  listeners.forEach((l) => l());
+  notifyAll();
 }
 
 function subscribe(onChange: () => void) {
@@ -46,7 +50,7 @@ function subscribe(onChange: () => void) {
   const onStorage = (e: StorageEvent) => {
     if (e.key !== STORAGE_KEY) return;
     state = parse(e.newValue);
-    onChange();
+    notifyAll();
   };
   // Same-tab localStorage writes (e.g. from a backend sync pull-down) do not
   // fire 'storage' events. Listen for the custom event dispatched by
@@ -56,7 +60,7 @@ function subscribe(onChange: () => void) {
     const next = parse(window.localStorage.getItem(STORAGE_KEY));
     if (JSON.stringify(next) !== JSON.stringify(state)) {
       state = next;
-      onChange();
+      notifyAll();
     }
   };
   window.addEventListener("storage", onStorage);
