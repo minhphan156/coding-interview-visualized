@@ -1,113 +1,134 @@
-# Setup: live on GitHub Pages, your data on your own machine
+# Setup: local-only
 
-This app runs with a split setup:
+This app runs entirely on your own machine. GitHub Pages deployment was
+removed on 2026-12-31 (backup export at
+`data/backups/export-before-pages-removal-2026-12-31.json`).
 
-- **The UI is a static site on GitHub Pages.** No server, no database, nothing to host or pay for. Every push to `main` rebuilds and redeploys it.
-- **Your data never leaves your browser.** Notes, done checks, and flash-card progress are stored in your browser's `localStorage`. The public site serves the same app and reviewed starter notes to everyone; what you enter stays local.
+## Ports
 
-Anyone can fork this repo and have the same setup. This doc is the whole recipe.
+| Process | Address |
+|---------|---------|
+| Frontend (Next.js) | `http://127.0.0.1:4320` |
+| Backend (progress ledger) | `http://127.0.0.1:4780` |
 
-## 1. Deploy your own copy
+---
 
-1. **Fork (or clone) this repo** to your own GitHub account.
-2. **Enable GitHub Pages** for the repo, with **GitHub Actions** as the source. Either:
-   - GitHub web UI: *Settings → Pages → Build and deployment → Source: GitHub Actions*, or
-   - Command line: `gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`
-3. **Push to `main`** (or re-run the *Deploy to GitHub Pages* workflow from the Actions tab). The workflow in `.github/workflows/deploy-pages.yml` builds a static export and publishes it.
-4. Your site is live at `https://<owner>.github.io/<repo>/`.
+## 1. Start the app
 
-No configuration is needed for the URL path: `next.config.ts` derives the Pages `basePath` from `GITHUB_REPOSITORY`, which GitHub Actions sets automatically, so a fork under any repo name gets the right path. (A repo named `<owner>.github.io` is served from the root and is handled too.) Locally, `npm run dev` is unaffected — the static export only turns on when the workflow sets `GITHUB_PAGES=true`.
+### Development mode (hot-reload)
 
-### How the static export works
+```bash
+npm install
+npm run server:dev   # backend — http://127.0.0.1:4780
+npm run dev          # frontend — http://127.0.0.1:4320
+```
 
-- `next.config.ts`: with `GITHUB_PAGES=true` it sets `output: "export"`, the Pages `basePath`, `trailingSlash: true`, and unoptimized images, and emits the site into `out/`.
-- There are **no API routes and no server code**. Anything that needs a server doesn't belong in this app — that's the point of the split.
-- Problem pages are prerendered from `generateStaticParams`, and the visualizer runs entirely in the browser.
+Open **http://127.0.0.1:4320** in your browser.
+
+The backend is optional — the frontend works in "Browser only" mode when it
+is not running. Start it to enable the progress ledger, due-review dashboard,
+and SQLite-backed notes.
+
+### Production mode
+
+> **Stale Pages export guard:** a previous `out/` directory from the old
+> GitHub Pages build will cause incorrect asset paths. Before your first
+> local production build (and after any `GITHUB_PAGES`-era build), run:
+>
+> ```bash
+> rm -rf out/
+> ```
+>
+> Also ensure `.next/` was not built with `GITHUB_PAGES=true`. When in doubt,
+> delete both and build fresh:
+>
+> ```bash
+> rm -rf out/ .next/
+> npm run build           # frontend
+> npm run server:build    # backend (only needed if server/ changed)
+> ```
+
+```bash
+npm start               # frontend — http://127.0.0.1:4320
+npm run server:start    # backend  — http://127.0.0.1:4780
+```
+
+Stop either process with `Ctrl+C`. Do not start the backend at `0.0.0.0`.
+
+---
 
 ## 2. Where your data lives
 
-Except for Stride, personal data is in `localStorage` for the site's origin, under these keys:
-
 | Key | What it holds |
-| --- | --- |
+|-----|---------------|
 | `coding-interview-visualized:done` | Done checks: `{ "<slug>": <ms since epoch>, ... }` |
 | `coding-interview-visualized:notes:<slug>` | Your note for one problem, as Markdown text |
 | `coding-interview-visualized:flash-cards:v1` | Flash-card round attempts and completion |
 
-Consequences worth knowing:
+All of the above are in your browser's `localStorage` for the
+`127.0.0.1:4320` origin. Clearing the browser's site data for that origin
+deletes them.
 
-- Data is **per browser, per device**. Chrome on your laptop, Safari, and your phone each have their own copy. The import link below supports done checks and notes, but not flash-card progress.
-- Clearing the browser's site data for the site **deletes your notes and progress**. Back them up first (below) if you care about them.
-- One exception to "everything is local": explicitly reviewed starter notes can be baked into the site at build time. The approved starter-note list is in the problem page; other files in `notes/` are not exported as seeds. Browser edits stay in `localStorage` and override a starter note.
+When the backend is running, progress is also stored in `data/progress.db`
+(SQLite, gitignored). On connect the client merges browser and SQLite
+snapshots automatically.
 
-## 3. Load your data into a browser (import)
+---
 
-The app supports a one-time import through a specially built link for done checks and notes. Flash-card progress is not included in that import.
+## 3. Load data from files (import link)
 
-### If your data is in files
+The app supports a one-time import for done checks and notes via a URL
+fragment. Flash-card progress is not included.
 
-The file layout (also a good backup format) is:
+### File layout (also a good backup format)
 
 ```
 <data-dir>/
-  progress.json        { "<slug>": "<ISO date>", ... }
+  progress.json        { "<slug>": "<ISO date>" | <ms since epoch>, ... }
   notes/<slug>.md      one Markdown file per problem
 ```
 
-Generate the import link with the bundled script:
+Generate the import link:
 
 ```bash
-node scripts/make-import-url.mjs --site https://<owner>.github.io/<repo>/ --data <data-dir>
+node scripts/make-import-url.mjs --site http://127.0.0.1:4320 [--data .]
 ```
 
-It prints one long URL. **Open it in the browser you want to load** — on that device, in that browser. The app reads the data, writes it to `localStorage`, strips the link back to the plain site URL, and reloads with your data in place.
+Open the printed URL in the browser at **127.0.0.1:4320**. The app reads the
+data, writes it to `localStorage`, strips the fragment, and reloads.
 
-### If you want to build the link by hand
+The `#fragment` is never sent to any server, but the link contains your notes
+in readable form. Treat it like a private file.
 
-The part after `#import=` is base64url-encoded JSON with any of these fields:
-
-```json
-{
-  "done":     { "<slug>": 1796187164382 },
-  "notes":    { "<slug>": "# My note\n\nMarkdown…" }
-}
-```
-
-(`done` values are milliseconds since the epoch. The loader is `src/components/data-import.tsx` — it's short and worth reading before you trust a link with your data.)
-
-### Privacy note
-
-The `#fragment` part of a URL is **never sent to a server**, so your data goes straight from the link into your browser and nowhere else. But the link itself *contains* your notes in readable form: treat it like a private file. Don't post it, share it, or commit it. Use it, then close the tab.
+---
 
 ## 4. Back up your data
 
-Your data only exists in your browser, so back it up if losing it would hurt:
+### Browser data
 
-1. Open the live site, open DevTools → Console, and run:
+Open DevTools → Console at `127.0.0.1:4320` and run:
 
-   ```js
-   copy(JSON.stringify(Object.fromEntries(
-     Object.entries(localStorage).filter(([k]) => k.startsWith("coding-interview-visualized:"))
-   )))
-   ```
-
-2. Paste the result into a private file and keep it somewhere safe.
-
-The backup contains raw storage keys and values, not an `#import=` payload. To restore it, write each saved value back under its original key using `localStorage.setItem(key, value)`, then reload. This direct restore includes flash-card progress. The import link accepts only the `done` and `notes` payload fields described above; it does not restore the quiz key.
-
-## 5. Run it locally instead
-
-You don't need Pages at all to use the app:
-
-```bash
-npm install
-npm run dev   # http://localhost:4317
+```js
+copy(JSON.stringify(Object.fromEntries(
+  Object.entries(localStorage).filter(([k]) => k.startsWith("coding-interview-visualized:"))
+)))
 ```
 
-Same rule applies locally: your data is in that browser's `localStorage` for the `localhost:4317` origin, separate from the live site's copy. Use the import link to bring data from one to the other.
+Paste the result into a file. To restore, write each key back with
+`localStorage.setItem(key, value)` and reload.
 
-### Stride study tracker
+### Full backup (browser + SQLite + ledger)
 
-Open **Stride** on the home page. The tracker has a separate IndexedDB database named `coding-interview-visualized:stride` in this browser profile. It does not mark LeetCode problems solved. External lesson links open separately. No server or laptop process is required.
+Use **Storage → Export backup** on the home page while the backend is running.
+This exports all progress, notes, Stride, and the SQLite learning ledger into
+one JSON file. Restore with **Storage → Restore backup** on any browser at
+this origin.
 
-Use **Storage → Export backup** before clearing browser data. To switch devices or move from the standalone tracker, export there and select that JSON file in Storage on the destination. Confirm only if you want to replace the destination’s Stride history. Timers stop on restore. The localStorage instructions above cover the other tools, not Stride.
+---
+
+## 5. Stride study tracker
+
+Open **Stride** on the home page. Its data lives in IndexedDB under
+`coding-interview-visualized:stride` — separate from `localStorage`. Use
+**Storage → Export backup** before clearing browser data, and
+**Storage → Restore backup** to move it to another browser or machine.

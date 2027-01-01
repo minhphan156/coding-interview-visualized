@@ -2,10 +2,11 @@
 
 This project has two processes:
 
-1. The **static frontend** is the coding interview site. GitHub Pages serves its exported HTML, JavaScript, CSS, and `public/` files.
+1. The **frontend** is the coding interview Next.js app. It runs locally at `127.0.0.1:4320`.
 2. The **local backend** is a separate Next.js app under `server/`. It listens only on `127.0.0.1:4780` and stores data in SQLite.
 
-The static frontend cannot talk to Next.js Route Handlers at runtime. GitHub Pages is only a file server. It cannot run `server/src/app/api/**`. A separate local server is therefore the cleanest design for this one-person build.
+GitHub Pages deployment was removed on 2026-12-31. The app is local-only.
+The frontend does not call its own Next.js Route Handlers at runtime — the backend is a separate process. That two-process split is the point of the design.
 
 ## Architecture
 
@@ -233,15 +234,22 @@ The learning dashboard shows `solid`, `shaky`, `seen`, `not learned`, due-now co
 
 ## Run and stop
 
+> **Stale Pages export guard:** if an `out/` directory from the old GitHub
+> Pages build exists, or if `.next/` was built with `GITHUB_PAGES=true`,
+> delete both before your first local build to avoid incorrect asset paths:
+>
+> ```bash
+> rm -rf out/ .next/
+> npm run build
+> ```
+
 ```bash
 npm install
-npm run server:dev
-npm run dev
+npm run server:dev   # backend — http://127.0.0.1:4780
+npm run dev          # frontend — http://127.0.0.1:4320
 ```
 
-`server:dev` binds `127.0.0.1:4780`. The static frontend remains on `4317`. Stop either process with `Ctrl+C`.
-
-When using the live HTTPS site (`https://minhphan156.github.io`) in Chrome, if the backend is running on this computer, allow **Apps on device** for this site in Chrome site settings so it can reach `127.0.0.1:4780`. If the backend is running but the site still shows “Browser only,” check this permission and reload.
+Stop either process with `Ctrl+C`.
 
 For a production-style local server:
 
@@ -289,7 +297,7 @@ A browser on a phone cannot reach the Mac’s `127.0.0.1:4780` server because th
 ## Security choices
 
 - The server binds loopback only, so another machine should not reach it.
-- CORS allows GitHub Pages and local `localhost`/`127.0.0.1` origins on any local port; allowed Private Network Access preflights receive `Access-Control-Allow-Private-Network: true`. Chrome also requires the user to allow **Apps on device** for `https://minhphan156.github.io` in site settings before the live site can reach the loopback server.
+- CORS allows local `localhost`/`127.0.0.1` origins on any local port; allowed Private Network Access preflights receive `Access-Control-Allow-Private-Network: true`.
 - Cross-origin writes (including `DELETE`) require `X-CIV-Client: 1`, preventing ordinary simple cross-site writes.
 - Unknown progress keys are rejected. Daily notes require UUID ids and non-empty Markdown.
 - Note Markdown is capped at 200,000 characters; JSON bodies larger than 1 MB are rejected before database work.
@@ -332,9 +340,9 @@ At this scale, put SQLite behind one local desktop story and use Postgres or ano
 
 ## If the interviewer asks
 
-**1. “Your site is static but data is dynamic — how?”**
+**1. “Your frontend and backend are two separate processes — how does data flow?”**
 
-The GitHub Pages site remains static. It calls a separate Next.js server on `127.0.0.1:4780`. The browser owns a localStorage cache, and the server owns SQLite.
+The frontend (Next.js at `127.0.0.1:4320`) does not run backend Route Handlers at runtime. Data goes through a separate local server at `127.0.0.1:4780`. The browser owns a localStorage cache, and the server owns SQLite.
 
 **2. “Two devices edit offline, then reconnect — who wins?”**
 
@@ -380,9 +388,9 @@ CORS rejects disallowed origins. The custom header is required for writes, plus 
 ## Self-check
 
 <details>
-<summary>1. Why can’t the GitHub Pages static export contain API route handlers?</summary>
+<summary>1. Why can’t the frontend Next.js app contain API route handlers for the backend?</summary>
 
-GitHub Pages serves generated files. It has no Next.js server runtime to execute `route.ts` handlers.
+The frontend runs as a local Next.js dev or production server. The backend is a separate process. Keeping them separate avoids port conflicts and mirrors a real client/server split.
 </details>
 
 <details>
@@ -446,7 +454,7 @@ Optional launchd auto-restart is not installed by default. After confirming the 
 ### Build and checks
 
 - `npm run check` runs the repository test suite, both TypeScript no-emit checks, and ESLint.
-- `GITHUB_PAGES=true npm run build` builds the static site including `/exam`; API handlers are not part of that static artifact.
+- `npm run build` builds the frontend including `/exam`.
 - `npm run server:build` builds the local Route Handler server.
 - `server/src/lib/exams.test.cjs` uses isolated temporary SQLite databases and covers migration, student payload privacy, retries/conflicts, bucket transitions, pass threshold, reteaching, appeals, backup restore, and denied MCP audit logging.
 

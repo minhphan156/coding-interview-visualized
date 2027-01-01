@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 4317",
+    "dev": "next dev -H 127.0.0.1 -p 4320",
     "build": "next build",
-    "start": "next start -p 4317",
+    "start": "next start -H 127.0.0.1 -p 4320",
     "server:dev": "next dev server -H 127.0.0.1 -p 4780",
     "server:build": "next build server",
     "server:start": "next start server -H 127.0.0.1 -p 4780",

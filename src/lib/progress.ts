@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { recordProblemDone, saveProgressValue } from "@/lib/progress-store";
+import { PROGRESS_SNAPSHOT_UPDATED_EVENT, recordProblemDone, saveProgressValue } from "@/lib/progress-store";
 
 /** Problem slug → when it was marked done, in ms since the epoch. */
 export type DoneMap = Record<string, number>;
@@ -48,10 +48,23 @@ function subscribe(onChange: () => void) {
     state = parse(e.newValue);
     onChange();
   };
+  // Same-tab localStorage writes (e.g. from a backend sync pull-down) do not
+  // fire 'storage' events. Listen for the custom event dispatched by
+  // progress-store after writeLocalSnapshot so useDoneProblems updates
+  // immediately without a page reload.
+  const onSnapshotUpdated = () => {
+    const next = parse(window.localStorage.getItem(STORAGE_KEY));
+    if (JSON.stringify(next) !== JSON.stringify(state)) {
+      state = next;
+      onChange();
+    }
+  };
   window.addEventListener("storage", onStorage);
+  window.addEventListener(PROGRESS_SNAPSHOT_UPDATED_EVENT, onSnapshotUpdated);
   return () => {
     listeners.delete(onChange);
     window.removeEventListener("storage", onStorage);
+    window.removeEventListener(PROGRESS_SNAPSHOT_UPDATED_EVENT, onSnapshotUpdated);
   };
 }
 

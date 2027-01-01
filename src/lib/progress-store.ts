@@ -6,6 +6,13 @@ import { mergeProgressSnapshots, type ProgressSnapshot } from "./progress-merge"
 export const LOCAL_BACKEND_URL = process.env.NEXT_PUBLIC_CIV_API_BASE ?? "http://127.0.0.1:4780";
 export const PROGRESS_SYNC_META_KEY = "coding-interview-visualized:sync-meta:v1";
 export const STRIDE_DATABASE_NAME = "coding-interview-visualized:stride";
+/**
+ * Dispatched on window after a remote sync writes new data into localStorage
+ * via writeLocalSnapshot. Same-tab localStorage writes do not fire the
+ * 'storage' event, so subscribers (e.g. useDoneProblems) must listen here
+ * to pick up a backend pull-down without a manual page reload.
+ */
+export const PROGRESS_SNAPSHOT_UPDATED_EVENT = "civ:progress-snapshot-updated";
 
 type ProgressEntry = { value: unknown; updatedAt: number };
 type ProgressPublisher = (key: string, entry: ProgressEntry) => Promise<void>;
@@ -91,7 +98,10 @@ function writeLocalSnapshot(snapshot: ProgressSnapshot) {
     meta[key] = entry.updatedAt;
   }
   writeMeta(meta);
+  window.dispatchEvent(new CustomEvent(PROGRESS_SNAPSHOT_UPDATED_EVENT));
 }
+
+export { writeLocalSnapshot };
 
 async function requestJson(path: string, init?: RequestInit): Promise<unknown> {
   const response = await fetch(`${LOCAL_BACKEND_URL}${path}`, {

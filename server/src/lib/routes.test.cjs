@@ -104,14 +104,14 @@ test("CORS preflight accepts local dev origins and rejects other sites", async (
   const allowed = await progressKeyRoute.OPTIONS(new Request("http://127.0.0.1/api/progress/test", {
     method: "OPTIONS",
     headers: {
-      Origin: "http://localhost:4317",
+      Origin: "http://localhost:4320",
       "Access-Control-Request-Method": "PUT",
       "Access-Control-Request-Headers": "content-type,x-civ-client",
       "Access-Control-Request-Private-Network": "true",
     },
   }));
   assert.equal(allowed.status, 204);
-  assert.equal(allowed.headers.get("Access-Control-Allow-Origin"), "http://localhost:4317");
+  assert.equal(allowed.headers.get("Access-Control-Allow-Origin"), "http://localhost:4320");
   assert.equal(allowed.headers.get("Access-Control-Allow-Private-Network"), "true");
   assert.match(allowed.headers.get("Access-Control-Allow-Headers"), /X-CIV-Client/i);
   assert.match(allowed.headers.get("Access-Control-Allow-Methods"), /DELETE/);
@@ -125,20 +125,33 @@ test("CORS preflight accepts local dev origins and rejects other sites", async (
   assert.equal((await blocked.json()).error.code, "ORIGIN_NOT_ALLOWED");
 });
 
-test("health and progress routes handle Private Network Access preflights", async () => {
-  const headers = {
-    Origin: "https://minhphan156.github.io",
-    "Access-Control-Request-Method": "GET",
-    "Access-Control-Request-Private-Network": "true",
-  };
-  const health = healthRoute.OPTIONS(new Request("http://127.0.0.1/api/health", { method: "OPTIONS", headers }));
-  const progress = progressRoute.OPTIONS(new Request("http://127.0.0.1/api/progress", { method: "OPTIONS", headers }));
+test("health and progress routes handle Private Network Access preflights from local origins", async () => {
+  for (const origin of ["http://localhost:4320", "http://127.0.0.1:4320"]) {
+    const headers = {
+      Origin: origin,
+      "Access-Control-Request-Method": "GET",
+      "Access-Control-Request-Private-Network": "true",
+    };
+    const health = healthRoute.OPTIONS(new Request("http://127.0.0.1/api/health", { method: "OPTIONS", headers }));
+    const progress = progressRoute.OPTIONS(new Request("http://127.0.0.1/api/progress", { method: "OPTIONS", headers }));
 
-  for (const response of [health, progress]) {
-    assert.equal(response.status, 204);
-    assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://minhphan156.github.io");
-    assert.equal(response.headers.get("Access-Control-Allow-Private-Network"), "true");
+    for (const response of [health, progress]) {
+      assert.equal(response.status, 204);
+      assert.equal(response.headers.get("Access-Control-Allow-Origin"), origin);
+      assert.equal(response.headers.get("Access-Control-Allow-Private-Network"), "true");
+    }
   }
+
+  const rejected = healthRoute.OPTIONS(new Request("http://127.0.0.1/api/health", {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://attacker.example",
+      "Access-Control-Request-Method": "GET",
+      "Access-Control-Request-Private-Network": "true",
+    },
+  }));
+  assert.equal(rejected.status, 403);
+  assert.equal(rejected.headers.get("Access-Control-Allow-Private-Network"), null);
 });
 
 test("GET rejects a disallowed Origin", async () => {

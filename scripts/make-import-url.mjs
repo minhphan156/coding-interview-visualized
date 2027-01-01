@@ -11,7 +11,7 @@
  *
  * and prints a URL like:
  *
- *   https://<owner>.github.io/<repo>/#import=<base64url JSON>
+ *   http://127.0.0.1:4320/#import=<base64url JSON>
  *
  * Opening that URL in the browser where you use the site writes the data
  * into that browser's localStorage (see src/components/data-import.tsx),
@@ -20,9 +20,9 @@
  * private file: don't post it, share it, or commit it.
  *
  * Usage:
- *   node scripts/make-import-url.mjs --site https://you.github.io/your-repo/ [--data .]
+ *   node scripts/make-import-url.mjs --site http://127.0.0.1:4320 [--data .]
  *
- * --site   Base URL of your deployed site (required).
+ * --site   Base URL of your local site (required).
  * --data   Directory holding progress.json / notes/.
  *          Defaults to the current directory. Missing files are skipped.
  */
@@ -37,7 +37,7 @@ function arg(name) {
 
 const site = arg("site");
 if (!site) {
-  console.error("Usage: node scripts/make-import-url.mjs --site https://you.github.io/your-repo/ [--data .]");
+  console.error("Usage: node scripts/make-import-url.mjs --site http://127.0.0.1:4320 [--data .]");
   process.exit(1);
 }
 const dataDir = path.resolve(arg("data") ?? ".");

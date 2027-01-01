@@ -1,11 +1,10 @@
 import { z } from "zod";
 
 export const MAX_BODY_BYTES = 1024 * 1024;
-const allowedFixedOrigins = new Set(["https://minhphan156.github.io"]);
+// No fixed remote origins: the app is local-only (GitHub Pages removed 2026-12-31).
 
 export function isAllowedOrigin(origin: string | null): boolean {
   if (origin === null) return true;
-  if (allowedFixedOrigins.has(origin)) return true;
   try {
     const parsed = new URL(origin);
     return parsed.protocol === "http:" &&

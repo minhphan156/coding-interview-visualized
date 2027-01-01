@@ -11,7 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Workflow
 
 1. Update the code locally.
-2. Check the change in the browser at http://localhost:4317. The dev server (`npm run dev`) reloads on save; make sure the page shows the latest version.
+2. Check the change in the browser at http://localhost:4320. The dev server (`npm run dev`) reloads on save; make sure the page shows the latest version.
 3. Run `node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json` and `npx eslint`. Both must pass.
 4. Commit and push to `main` on GitHub (`git push origin main`).
 

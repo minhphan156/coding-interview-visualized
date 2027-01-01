@@ -11,8 +11,9 @@ require.extensions[".ts"] = (module, filename) => {
 };
 
 const { DAILY_NOTES_STORAGE_KEY, LAST_VISIT_STORAGE_KEY } = require("./daily-notes.ts");
-const { createBackup, restoreBackup, synchronizeProgressSnapshot } = require("./progress-store.ts");
+const { createBackup, restoreBackup, synchronizeProgressSnapshot, PROGRESS_SNAPSHOT_UPDATED_EVENT } = require("./progress-store.ts");
 const values = new Map();
+const dispatchedEvents = [];
 global.window = {
   localStorage: {
     get length() { return values.size; },
@@ -21,9 +22,11 @@ global.window = {
     setItem(key, value) { values.set(key, String(value)); },
     removeItem(key) { values.delete(key); },
   },
-  dispatchEvent() { return true; },
+  dispatchEvent(event) { dispatchedEvents.push(event); return true; },
+  addEventListener() {},
+  removeEventListener() {},
 };
-global.CustomEvent = class CustomEvent { constructor(type) { this.type = type; } };
+global.CustomEvent = class CustomEvent { constructor(type, init) { this.type = type; this.detail = init?.detail ?? null; } };
 
 const note = (id, body, updatedAt) => ({
   id,
@@ -152,4 +155,53 @@ test("offline restore merges local browser data before reporting the ledger back
   assert.deepEqual(restoredStride.days["2025-01-01"].logs, { 1: "backup", 0: "local" });
   assert.ok(restoredStride.days["2025-01-02"]);
   assert.deepEqual(restoredStride.cards.map((card) => card.q).sort(), ["backup card", "local card"]);
+});
+
+test("pull-down: writeLocalSnapshot dispatches PROGRESS_SNAPSHOT_UPDATED_EVENT so done-map subscribers update without reload", async () => {
+  // Root cause: after syncOnce calls writeLocalSnapshot, same-tab localStorage
+  // writes do not fire the native 'storage' event, so useDoneProblems (progress.ts)
+  // never sees the remote data without a page reload.
+  // Fix: writeLocalSnapshot (the function syncOnce calls) dispatches
+  // PROGRESS_SNAPSHOT_UPDATED_EVENT after writing; progress.ts listens for it
+  // and re-reads localStorage.
+  // This test calls writeLocalSnapshot directly with a 20-entry done-map
+  // snapshot, starting from empty localStorage, and verifies:
+  //   1. The merged done-map is written to localStorage (20 entries, not 0).
+  //   2. PROGRESS_SNAPSHOT_UPDATED_EVENT is dispatched by writeLocalSnapshot
+  //      itself — removing the dispatch line from writeLocalSnapshot breaks this.
+  values.clear();
+  dispatchedEvents.length = 0;
+
+  const DONE_KEY = "coding-interview-visualized:done";
+  // Simulate 20 problems already done in the backend snapshot.
+  const remoteDone = {};
+  for (let i = 1; i <= 20; i++) remoteDone["problem-" + i] = 1700000000000 + i;
+
+  // Browser has an empty done-map (fresh local origin scenario).
+  values.set(DONE_KEY, JSON.stringify({}));
+  values.set("coding-interview-visualized:sync-meta:v1", JSON.stringify({ [DONE_KEY]: 0 }));
+
+  // Call the real production function that syncOnce uses.
+  const { writeLocalSnapshot } = require("./progress-store.ts");
+  const { mergeProgressSnapshots } = require("./progress-merge.ts");
+
+  const merged = mergeProgressSnapshots(
+    { [DONE_KEY]: { value: {}, updatedAt: 0 } },
+    { [DONE_KEY]: { value: remoteDone, updatedAt: 1700000000020 } },
+  );
+  // writeLocalSnapshot is the exact function syncOnce calls; it must write
+  // localStorage AND dispatch PROGRESS_SNAPSHOT_UPDATED_EVENT.
+  writeLocalSnapshot(merged);
+
+  // 1. localStorage must hold the 20-entry done map after the pull-down.
+  const stored = JSON.parse(values.get(DONE_KEY) ?? "{}");
+  assert.equal(Object.keys(stored).length, 20,
+    "localStorage done-map must have 20 entries after pull-down (was 0 on fresh origin)");
+
+  // 2. The event must have been dispatched by writeLocalSnapshot itself —
+  //    not by a separate manual call. Removing the dispatch from writeLocalSnapshot
+  //    must make this assertion fail.
+  const fired = dispatchedEvents.some((e) => e.type === PROGRESS_SNAPSHOT_UPDATED_EVENT);
+  assert.ok(fired,
+    'PROGRESS_SNAPSHOT_UPDATED_EVENT must be dispatched by writeLocalSnapshot so useDoneProblems subscribers update without a page reload');
 });
